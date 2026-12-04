@@ -13,7 +13,7 @@ export default function Shell({ children, admin = false }) {
     <div className={admin ? "app admin-app" : "app"}>
       <header className="topbar">
 
-        <SchoolLogo  className = "w-01 h-auto"/>
+        <SchoolLogo/>
 
         <button
           className="mobile-menu"
