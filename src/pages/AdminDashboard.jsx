@@ -20,7 +20,7 @@ const sections = [
 ];
 
 const blankSchool = { schoolName: "", email: "", password: "", schoolAddress: "", district: "", schoolPhone: "", scoutGroup: "", participantCount: 0, leaderCount: 0, otherAdultCount: 0, guardianName: "", guardianPhone: "", guardianEmail: "", guardianRole: "", contactPersonName: "", contactPersonPhone: "", contactPersonPosition: "", notes: "", status: "Draft" };
-const blankParticipant = { school: "", fullName: "", scoutRank: "", age: "", gender: "", guardianName: "", guardianPhone: "", notes: "" };
+const blankParticipant = { school: "", fullName: "", scoutRank: "", age: "", gender: "", mobileNumber: "", guardianName: "", guardianPhone: "", notes: "", reviewStatus: "Pending", eligibilityStatus: "Pending review" };
 const blankEvent = { name: "", category: "Sports", description: "", date: "", location: "", scoringMode: "both", first: 100, second: 75, third: 50, isActive: true };
 const blankScore = { school: "", event: "", category: "Sports", title: "", marks: "", maxMarks: "", position: "", points: 0, description: "", evidenceUrl: "" };
 const blankCertificate = { recipientType: "school", school: "", participant: "", title: "", certificateNumber: "", issuedDate: new Date().toISOString().slice(0, 10), description: "", fileUrl: "", pointsAwarded: 0 };
@@ -256,9 +256,9 @@ export default function AdminDashboard() {
         {section === "participants" && <section className="admin-card">
           <div className="admin-card-head"><div><span className="eyebrow dark">SCOUT DIRECTORY</span><h2>Participants</h2></div><button className="admin-primary" onClick={() => openParticipant()}><Plus size={16}/> Add participant</button></div>
           <div className="admin-toolbar"><div className="admin-search"><Search size={16}/><input placeholder="Search participant or school..." value={search} onChange={e => setSearch(e.target.value)}/></div><span>{filteredParticipants.length} participants</span></div>
-          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Participant</th><th>School</th><th>Rank</th><th>Age</th><th>Guardian</th><th>Actions</th></tr></thead><tbody>
-            {filteredParticipants.map(p => <tr key={p._id}><td><b>{p.fullName}</b><small>{p.gender || ""}</small></td><td>{p.school?.schoolName || "—"}</td><td>{p.scoutRank || "—"}</td><td>{p.age || "—"}</td><td>{p.guardianName || "—"}<small>{p.guardianPhone}</small></td><td className="admin-actions"><button onClick={() => openParticipant(p)}><Pencil size={15}/></button><button className="danger" onClick={() => remove(`/admin/participants/${p._id}`, p.fullName)}><Trash2 size={15}/></button></td></tr>)}
-            {!filteredParticipants.length && <tr><td colSpan="6" className="admin-empty">No participants yet.</td></tr>}
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Participant</th><th>School</th><th>Rank</th><th>Age</th><th>Mobile</th><th>Review</th><th>Guardian</th><th>Actions</th></tr></thead><tbody>
+            {filteredParticipants.map(p => <tr key={p._id}><td><b>{p.fullName}</b><small>{p.gender || ""}</small></td><td>{p.school?.schoolName || "—"}</td><td>{p.scoutRank || "—"}</td><td>{p.age || "—"}</td><td>{p.mobileNumber || "—"}</td><td><select value={p.reviewStatus || "Pending"} onChange={async e => { try { await api.patch(`/admin/participants/${p._id}`, { reviewStatus: e.target.value, eligibilityStatus: e.target.value === "Approved" ? "Eligible" : (p.gender === "Female" ? "Needs admin review" : "Pending review") }); message("Participant review updated."); await load(); } catch (err) { fail(err); } }}><option>Pending</option><option>Approved</option><option>Rejected</option></select>{p.gender === "Female" && <small>Eligibility flagged</small>}</td><td>{p.guardianName || "—"}<small>{p.guardianPhone}</small></td><td className="admin-actions"><button onClick={() => openParticipant(p)}><Pencil size={15}/></button><button className="danger" onClick={() => remove(`/admin/participants/${p._id}`, p.fullName)}><Trash2 size={15}/></button></td></tr>)}
+            {!filteredParticipants.length && <tr><td colSpan="8" className="admin-empty">No participants yet.</td></tr>}
           </tbody></table></div>
         </section>}
 
@@ -340,7 +340,9 @@ export default function AdminDashboard() {
         <Input label="Full name *" value={participantForm.fullName} onChange={v=>setParticipantForm(f=>({...f,fullName:v}))}/>
         <Input label="Scout rank" value={participantForm.scoutRank} onChange={v=>setParticipantForm(f=>({...f,scoutRank:v}))}/>
         <Input label="Age" type="number" value={participantForm.age} onChange={v=>setParticipantForm(f=>({...f,age:v}))}/>
-        <Input label="Gender (optional)" value={participantForm.gender} onChange={v=>setParticipantForm(f=>({...f,gender:v}))}/>
+        <SelectField label="Gender" value={participantForm.gender} onChange={v=>setParticipantForm(f=>({...f,gender:v,eligibilityStatus:v==="Female"?"Needs admin review":"Pending review",reviewStatus:"Pending"}))} options={[["","Choose gender"],["Male","Male"],["Female","Female"]]}/>
+        <Input label="Mobile number" value={participantForm.mobileNumber} onChange={v=>setParticipantForm(f=>({...f,mobileNumber:v}))}/>
+        <SelectField label="Admin review" value={participantForm.reviewStatus} onChange={v=>setParticipantForm(f=>({...f,reviewStatus:v,eligibilityStatus:v==="Approved"?"Eligible":(f.gender==="Female"?"Needs admin review":"Pending review")}))} options={["Pending","Approved","Rejected"].map(x=>[x,x])}/>
         <Input label="Guardian name" value={participantForm.guardianName} onChange={v=>setParticipantForm(f=>({...f,guardianName:v}))}/>
         <Input label="Guardian phone" value={participantForm.guardianPhone} onChange={v=>setParticipantForm(f=>({...f,guardianPhone:v}))}/>
         <TextArea label="Notes" value={participantForm.notes} onChange={v=>setParticipantForm(f=>({...f,notes:v}))}/>

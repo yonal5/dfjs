@@ -107,9 +107,10 @@ export default function SchoolPortal() {
 
           <span className="eyebrow dark">02 / PARTICIPANTS</span>
           <h2>Group details</h2>
+          <p className="muted wide">Participant totals update automatically when you add or remove people in your Profile page.</p>
 
           <div className="form-grid">
-            {field("Total participants", "participantCount", { required: true, type: "number" })}
+            <label>Total registered participants<input type="number" value={profile.participantCount ?? 0} readOnly disabled /></label>
             {field("Number of scout leaders", "leaderCount", { required: true, type: "number" })}
             {field("Other accompanying adults", "otherAdultCount", { type: "number" })}
           </div>
