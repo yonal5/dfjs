@@ -7,7 +7,6 @@ const api = axios.create({
   }
 });
 
-// Automatically attach the login token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("scout_token");
 
