@@ -27,7 +27,7 @@ export default function HomePage() {
 
             <div className="hero-actions">
               <Link className="button button-light" to="/register">
-                Register your school <ArrowRight size={17} />
+                Register to Start HIKING <ArrowRight size={17} />
               </Link>
 
               <Link className="text-link" to="/login">
@@ -42,11 +42,18 @@ export default function HomePage() {
 
           </div>
 
-          <div className="hero-stamp">
-            <Compass size={29} />
-            <span>GO<br />BEYOND</span>
-            <small>SCOUT SPIRIT · 2027</small>
-          </div>
+           <div className="hero-stamp">
+  <img
+    src="/school-logo.png"
+    alt="School Logo"
+    style={{
+      width: "285px",
+      height: "285px",
+      objectFit: "contain"
+    }}
+  />
+</div>
+         
         </section>
 
         <section className="intro">
