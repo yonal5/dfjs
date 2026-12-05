@@ -12,12 +12,12 @@ export default function HomePage() {
           <div className="hero-content">
 
             <span className="eyebrow">
-              <Leaf size={14} /> ADVENTURE STARTS HERE
+              <Leaf size={14} /> G.L.G.M.C.T ADVENTURE STARTS HERE
             </span>
 
             <h1>
-              Find your path.<br />
-              <em>Make it count.</em>
+              G.L.GALAPPATHTHI MEMORIAL CHALLENGE TROPHY<br />
+         
             </h1>
 
             <p>
@@ -45,7 +45,7 @@ export default function HomePage() {
           <div className="hero-stamp">
             <Compass size={29} />
             <span>GO<br />BEYOND</span>
-            <small>SCOUT SPIRIT · 2026</small>
+            <small>SCOUT SPIRIT · 2027</small>
           </div>
         </section>
 

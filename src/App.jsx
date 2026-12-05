@@ -7,6 +7,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import SchoolPortal from "./pages/SchoolPortal";
 import AdminDashboard from "./pages/AdminDashboard";
+import NotFound from "./pages/NotFound";
 
 function AppRoutes() {
   return (
@@ -15,7 +16,7 @@ function AppRoutes() {
 
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
-
+      <Route path="*" element={<NotFound />} />
       <Route
         path="/portal"
         element={

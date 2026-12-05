@@ -1,7 +1,15 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Mountain, LogOut, ArrowRight, Menu, X, School } from "lucide-react";
+import {
+  Mountain,
+  LogOut,
+  ArrowRight,
+  Menu,
+  X,
+  School,
+  Home
+} from "lucide-react";
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
 
@@ -12,17 +20,20 @@ export default function Shell({ children, admin = false }) {
   return (
     <div className={admin ? "app admin-app" : "app"}>
       <header className="topbar">
-
-        <SchoolLogo/>
+        <SchoolLogo />
 
         <button
           className="mobile-menu"
           onClick={() => setOpen(!open)}
+          aria-label="Toggle navigation"
         >
           {open ? <X /> : <Menu />}
         </button>
 
         <nav className={open ? "nav open" : "nav"}>
+          <Link to="/" onClick={() => setOpen(false)}>
+            <Home size={16} /> Home
+          </Link>
 
           {user ? (
             <>
@@ -34,24 +45,28 @@ export default function Shell({ children, admin = false }) {
             </>
           ) : (
             <>
-              <Link to="/login">Sign in</Link>
+              <Link to="/login" onClick={() => setOpen(false)}>
+                Sign in
+              </Link>
 
-              <Link className="nav-cta" to="/register">
+              <Link
+                className="nav-cta"
+                to="/register"
+                onClick={() => setOpen(false)}
+              >
                 Create account <ArrowRight size={15} />
               </Link>
             </>
           )}
-
         </nav>
       </header>
 
       {children}
 
       <footer className="footer">
-        <span>© 2026 ST. Servatius College· Scout Hike Programme</span>
+        <span>© 2027 ST. Servatius College · Scout Hike Programme</span>
         <span>Explore with purpose. Return with stories.</span>
       </footer>
     </div>
   );
 }
-

@@ -19,7 +19,33 @@
   font-size: 18px;
   font-weight: 700;
 }
+.hero h1 {
+  font-size: 48px;
+  line-height: 1.15;
+}
+.hero h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.15;
+}
+.hero h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.15;
+  color: #fef3e2;
+}
 
+.hero h1 em {
+  color: #fa812f;
+}
+.hero h1 {
+  font-size: clamp(20px, 2.8vw, 38px);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fef3e2;
+}
+
+.hero h1 em {
+  color: #fa812f;
+}
 
 /* Full Scout Hike admin control centre */
 .admin-layout{width:min(1500px,96%);margin:28px auto 70px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px;align-items:start}
@@ -35,3 +61,31 @@
 .admin-modal-backdrop{position:fixed;inset:0;background:#18291f99;z-index:20;display:grid;place-items:center;padding:20px}.admin-modal{background:#fbfaf5;width:min(760px,100%);max-height:90vh;overflow:auto;padding:25px;box-shadow:0 20px 70px #14251d55}.admin-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.admin-modal-head h2{font:500 25px 'Playfair Display',serif;color:#294232;margin:0}.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.admin-field{display:grid;gap:6px;font-size:10px;color:#61705c}.admin-field>span{font-weight:600}.admin-field input,.admin-field select,.admin-field textarea{padding:10px 11px;font-size:11px;background:#fffefa}.admin-field.wide,.admin-form-note.wide{grid-column:1/-1}.admin-form-note{font-size:10px;line-height:1.7;color:#8a907f;margin:0}.admin-form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;padding-top:12px;border-top:1px solid #e7e5dc;margin-top:5px}.admin-link{color:#54734e;text-decoration:underline}
 @media(max-width:1050px){.admin-layout{grid-template-columns:205px minmax(0,1fr);gap:15px}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-report-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.admin-layout{display:block;width:94%;margin:18px auto 45px}.admin-sidebar{position:static;min-height:0;padding:12px;margin-bottom:18px}.admin-side-brand{padding:4px 7px 12px}.admin-side-label,.admin-side-foot{display:none}.admin-sidebar{display:block}.admin-nav-item{display:inline-flex;width:auto;padding:9px 10px;margin:3px;font-size:10px}.admin-nav-item span:not(.nav-current){white-space:nowrap}.admin-nav-item .nav-current{display:none}.admin-content-head{align-items:flex-start;gap:10px}.admin-content-head h1{font-size:29px}.admin-head-actions{flex-direction:column;align-items:flex-end}.admin-secure{display:none}.admin-two-col,.admin-event-grid{grid-template-columns:1fr}.admin-card{padding:17px}.admin-card-head{align-items:flex-start;flex-wrap:wrap}.admin-stat-grid{gap:8px}.admin-stat{padding:13px}.admin-stat strong{font-size:26px}.admin-stat>span{font-size:9px}.admin-report-grid{grid-template-columns:1fr}.admin-form-grid{grid-template-columns:1fr}.admin-field.wide,.admin-form-note.wide,.admin-form-actions{grid-column:auto}.admin-modal{padding:18px}.admin-quick-grid{grid-template-columns:1fr 1fr}}
+
+.not-found {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 50px 20px;
+  color: #fef3e2;
+}
+
+.not-found h1 {
+  font-size: clamp(80px, 15vw, 150px);
+  margin: 10px 0;
+  color: #fa812f;
+}
+
+.not-found h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.not-found p {
+  max-width: 450px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
