@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { Compass, ArrowRight, Leaf } from "lucide-react";
 import Shell from "../components/Shell";
+import SchoolLogo from "../components/SchoolLogo";
 
 export default function HomePage() {
   return (
@@ -44,7 +45,7 @@ export default function HomePage() {
 
           <div className="hero-stamp">
             <Compass size={29} />
-            <span>GO<br />BEYOND</span>
+            <span><SchoolLogo/></span>
             <small>SCOUT SPIRIT · 2027</small>
           </div>
         </section>
