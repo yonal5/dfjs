@@ -1,23 +1,28 @@
 
 import { useEffect, useState } from "react";
-import { Compass, UploadCloud, CheckCircle2, ArrowRight, Plus, Trash2 } from "lucide-react";
+import {
+  Compass, UploadCloud, CheckCircle2, ArrowRight,
+  Plus, Trash2
+} from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
 import FormField from "../components/FormField";
 import { emptySchoolProfile } from "../constants/schoolFields";
 
-const emptyParticipant = () => ({
+const emptyPerson = () => ({
   fullName: "",
   age: "",
   gender: "",
   mobileNumber: "",
-  scoutRank: ""
+  role: ""
 });
 
 export default function SchoolPortal() {
   const [profile, setProfile] = useState(emptySchoolProfile);
   const [participants, setParticipants] = useState([]);
-  const [participantCount, setParticipantCount] = useState(0);
+  const [leaders, setLeaders] = useState([]);
+  const [guardians, setGuardians] = useState([]);
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,17 +36,20 @@ export default function SchoolPortal() {
         ]);
 
         if (profileRes.data.profile) {
+          const savedProfile = profileRes.data.profile;
+
           setProfile({
             ...emptySchoolProfile,
-            ...profileRes.data.profile
+            ...savedProfile
           });
+
+          setLeaders(savedProfile.leaders || []);
+          setGuardians(savedProfile.guardians || []);
         }
 
-        const saved = participantRes.data.participants || [];
-        setParticipants(saved);
-        setParticipantCount(saved.length);
-      } catch (err) {
-        setError("Could not load school or participant details.");
+        setParticipants(participantRes.data.participants || []);
+      } catch {
+        setError("Could not load registration details.");
       }
     };
 
@@ -55,42 +63,46 @@ export default function SchoolPortal() {
     }));
   };
 
-  const changeCount = event => {
-    const newCount = Math.max(0, Math.min(200, Number(event.target.value) || 0));
+  const updatePerson = (setter, index, name, value) => {
+    setter(current =>
+      current.map((person, i) =>
+        i === index ? { ...person, [name]: value } : person
+      )
+    );
+  };
 
-    if (newCount < participants.length) {
-      const confirmed = window.confirm(
-        `You are reducing the participant count. The last ${participants.length - newCount} participant records will be deleted when you save. Continue?`
-      );
+  const addPerson = setter => {
+    setter(current => [...current, emptyPerson()]);
+  };
 
-      if (!confirmed) return;
+  const removePerson = (setter, index) => {
+    if (!window.confirm("Remove this person's record?")) return;
+    setter(current => current.filter((_, i) => i !== index));
+  };
+
+  const changeParticipantCount = event => {
+    const count = Math.max(
+      0,
+      Math.min(200, Number(event.target.value) || 0)
+    );
+
+    if (count < participants.length) {
+      if (!window.confirm(
+        `Remove the last ${participants.length - count} scout records?`
+      )) return;
     }
 
-    setParticipantCount(newCount);
-
     setParticipants(current => {
-      if (newCount < current.length) {
-        return current.slice(0, newCount);
-      }
+      if (count < current.length) return current.slice(0, count);
 
       return [
         ...current,
         ...Array.from(
-          { length: newCount - current.length },
-          emptyParticipant
+          { length: count - current.length },
+          emptyPerson
         )
       ];
     });
-  };
-
-  const updateParticipant = (index, name, value) => {
-    setParticipants(current =>
-      current.map((participant, i) =>
-        i === index
-          ? { ...participant, [name]: value }
-          : participant
-      )
-    );
   };
 
   const save = async event => {
@@ -102,18 +114,21 @@ export default function SchoolPortal() {
     try {
       await api.put("/profile/me", {
         ...profile,
-        participantCount
+        participantCount: participants.length,
+        leaderCount: leaders.length,
+        otherAdultCount: guardians.length,
+        leaders,
+        guardians
       });
 
       await api.put("/participants/sync", {
         participants
       });
 
-      setMessage("School and participant registration saved successfully!");
+      setMessage("Registration saved successfully!");
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Could not save registration."
+        err.response?.data?.message || "Could not save registration."
       );
     } finally {
       setBusy(false);
@@ -148,9 +163,124 @@ export default function SchoolPortal() {
     />
   );
 
+  const renderPeople = (
+    title,
+    people,
+    setter,
+    type,
+    roles
+  ) => (
+    <>
+      <div className="form-divider" />
+
+      <div className="participant-heading">
+        <h2>{title}</h2>
+        <span>{people.length} registered</span>
+      </div>
+
+      {people.map((person, index) => (
+        <div className="participant-card" key={index}>
+          <div className="participant-heading">
+            <h3>{type} {index + 1}</h3>
+
+            <button
+              type="button"
+              className="delete-btn"
+              onClick={() => removePerson(setter, index)}
+            >
+              <Trash2 size={15} /> Remove
+            </button>
+          </div>
+
+          <div className="form-grid">
+            <label>
+              Full name
+              <input
+                required
+                value={person.fullName || ""}
+                onChange={e =>
+                  updatePerson(setter, index, "fullName", e.target.value)
+                }
+              />
+            </label>
+
+            <label>
+              Age
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={person.age || ""}
+                onChange={e =>
+                  updatePerson(setter, index, "age", e.target.value)
+                }
+              />
+            </label>
+
+            <label>
+              Gender
+              <select
+                required
+                value={person.gender || ""}
+                onChange={e =>
+                  updatePerson(setter, index, "gender", e.target.value)
+                }
+              >
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </label>
+
+            <label>
+              Mobile number
+              <input
+                value={person.mobileNumber || ""}
+                onChange={e =>
+                  updatePerson(setter, index, "mobileNumber", e.target.value)
+                }
+              />
+            </label>
+
+            <label className="wide">
+              {type === "Scout" ? "Scout rank / membership" : "Role / position"}
+              <select
+                required
+                value={person.role || person.scoutRank || ""}
+                onChange={e =>
+                  updatePerson(setter, index, "role", e.target.value)
+                }
+              >
+                <option value="">Select {type.toLowerCase()} role</option>
+                {roles.map(role => (
+                  <option key={role} value={role}>{role}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {type === "Scout" && person.gender === "Female" && (
+            <p className="error">
+              This participant will be flagged for admin review because this is a boys-only hike.
+            </p>
+          )}
+        </div>
+      ))}
+
+      <button
+        type="button"
+        className="button button-green"
+        onClick={() => addPerson(setter)}
+      >
+        <Plus size={16} /> Add {type}
+      </button>
+    </>
+  );
+
   return (
     <Shell>
       <main className="portal">
+
         <div className="portal-heading">
           <div>
             <span className="eyebrow dark">SCHOOL REGISTRATION PORTAL</span>
@@ -165,153 +295,156 @@ export default function SchoolPortal() {
         </div>
 
         <form className="profile-card" onSubmit={save}>
+
           <span className="eyebrow dark">01 / SCHOOL INFORMATION</span>
           <h2>School details</h2>
 
           <div className="form-grid">
             {field("School name", "schoolName", { required: true })}
             {field("School telephone", "schoolPhone", { required: true })}
-            {field("School address", "schoolAddress", { required: true, type: "textarea", wide: true })}
+            {field("School address", "schoolAddress", {
+              required: true, type: "textarea", wide: true
+            })}
             {field("District", "district", { required: true })}
             {field("Scout troop / group", "scoutGroup")}
           </div>
 
           <div className="form-divider" />
 
-          <span className="eyebrow dark">02 / PARTICIPANTS</span>
-          <h2>Group details</h2>
-          <p className="muted">
-            Enter the number of scouts participating in the hike.
-          </p>
+          <span className="eyebrow dark">02 / SCOUTS</span>
+          <h2>Scout information</h2>
 
-          <div className="form-grid">
-            <label>
-              Number of participants
-              <input
-                type="number"
-                min="0"
-                max="200"
-                value={participantCount}
-                onChange={changeCount}
-                required
-              />
-            </label>
+          <label>
+            Number of scouts
+            <input
+              type="number"
+              min="0"
+              max="200"
+              value={participants.length}
+              onChange={changeParticipantCount}
+            />
+          </label>
 
-            {field("Number of scout leaders", "leaderCount", { required: true, type: "number" })}
-            {field("Other accompanying adults", "otherAdultCount", { type: "number" })}
-          </div>
-
-          {participants.length > 0 && (
-            <>
-              <div className="form-divider" />
-
+          {participants.map((person, index) => (
+            <div className="participant-card" key={index}>
               <div className="participant-heading">
-                <h2>Scout information</h2>
-                <span>{participants.length} participants</span>
+                <h3>Scout {index + 1}</h3>
+
+                <button
+                  type="button"
+                  className="delete-btn"
+                  onClick={() => removePerson(setParticipants, index)}
+                >
+                  <Trash2 size={15} /> Remove
+                </button>
               </div>
 
-              {participants.map((participant, index) => (
-                <div className="participant-card" key={index}>
-                  <h3>Participant {index + 1}</h3>
+              <div className="form-grid">
+                <label>
+                  Full name
+                  <input
+                    required
+                    value={person.fullName || ""}
+                    onChange={e =>
+                      updatePerson(setParticipants, index, "fullName", e.target.value)
+                    }
+                  />
+                </label>
 
-                  <div className="form-grid">
-                    <label>
-                      Full name
-                      <input
-                        required
-                        value={participant.fullName}
-                        onChange={e => updateParticipant(index, "fullName", e.target.value)}
-                      />
-                    </label>
+                <label>
+                  Age
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    required
+                    value={person.age || ""}
+                    onChange={e =>
+                      updatePerson(setParticipants, index, "age", e.target.value)
+                    }
+                  />
+                </label>
 
-                    <label>
-                      Age
-                      <input
-                        type="number"
-                        min="1"
-                        max="100"
-                        required
-                        value={participant.age}
-                        onChange={e => updateParticipant(index, "age", e.target.value)}
-                      />
-                    </label>
+                <label>
+                  Gender
+                  <select
+                    required
+                    value={person.gender || ""}
+                    onChange={e =>
+                      updatePerson(setParticipants, index, "gender", e.target.value)
+                    }
+                  >
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </label>
 
-                    <label>
-                      Gender
-                      <select
-                        required
-                        value={participant.gender}
-                        onChange={e => updateParticipant(index, "gender", e.target.value)}
-                      >
-                        <option value="">Select gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                      </select>
-                    </label>
+                <label>
+                  Mobile number
+                  <input
+                    value={person.mobileNumber || ""}
+                    onChange={e =>
+                      updatePerson(setParticipants, index, "mobileNumber", e.target.value)
+                    }
+                  />
+                </label>
 
-                    <label>
-                      Mobile number (optional)
-                      <input
-                        value={participant.mobileNumber}
-                        onChange={e => updateParticipant(index, "mobileNumber", e.target.value)}
-                      />
-                    </label>
+                <label className="wide">
+                  Scout rank / membership
+                  <select
+                    required
+                    value={person.scoutRank || person.role || ""}
+                    onChange={e =>
+                      updatePerson(setParticipants, index, "scoutRank", e.target.value)
+                    }
+                  >
+                    <option value="">Select membership</option>
+                    <option value="Cub Scout">Cub Scout</option>
+                    <option value="Scout">Scout</option>
+                    <option value="Senior Scout">Senior Scout</option>
+                    <option value="Rover Scout">Rover Scout</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+              </div>
 
-                    <label>
-                      Scout rank / membership
-                      <select
-                        required
-                        value={participant.scoutRank}
-                        onChange={e =>
-                          updateParticipant(index, "scoutRank", e.target.value)
-                        }
-                      >
-                        <option value="">Select membership</option>
-                        <option value="Cub Scout">Cub Scout</option>
-                        <option value="Scout">Scout</option>
-                        <option value="Senior Scout">Senior Scout</option>
-                        <option value="Rover Scout">Rover Scout</option>
-                        <option value="Scout Leader">Scout Leader</option>
-                        <option value="Assistant Scout Leader">Assistant Scout Leader</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </label>
-                  </div>
+              {person.gender === "Female" && (
+                <p className="error">
+                  This participant will be flagged for admin review because this is a boys-only hike.
+                </p>
+              )}
+            </div>
+          ))}
 
-                  {participant.gender === "Female" && (
-                    <p className="error">
-                      This participant will be flagged for admin review because this is a boys-only hike.
-                    </p>
-                  )}
-                </div>
-              ))}
-            </>
+          {renderPeople(
+            "Scout leaders",
+            leaders,
+            setLeaders,
+            "Leader",
+            ["Scout Leader", "Assistant Scout Leader", "Group Scout Leader", "Other"]
+          )}
+
+          {renderPeople(
+            "Guardians / accompanying adults",
+            guardians,
+            setGuardians,
+            "Guardian",
+            ["Parent / Guardian", "Teacher", "Scout Leader", "Other"]
           )}
 
           <div className="form-divider" />
 
-          <span className="eyebrow dark">03 / GUARDIAN</span>
-          <h2>Responsible adult</h2>
-
-          <div className="form-grid">
-            {field("Guardian / responsible leader name", "guardianName", { required: true })}
-            {field("Guardian contact number", "guardianPhone", { required: true })}
-            {field("Guardian email", "guardianEmail", { type: "email" })}
-            {field("Relationship / position", "guardianRole", {
-              options: ["Scout Leader", "Teacher", "Parent / Guardian", "Other"]
-            })}
-          </div>
-
-          <div className="form-divider" />
-
-          <span className="eyebrow dark">04 / MAIN CONTACT</span>
+          <span className="eyebrow dark">03 / MAIN CONTACT</span>
           <h2>Contact details</h2>
 
           <div className="form-grid">
             {field("Contact person's full name", "contactPersonName", { required: true })}
             {field("Contact number", "contactPersonPhone", { required: true })}
             {field("Position at school", "contactPersonPosition", { wide: true })}
-            {field("Additional information", "notes", { type: "textarea", wide: true })}
+            {field("Additional information", "notes", {
+              type: "textarea", wide: true
+            })}
           </div>
 
           <div className="upload-row">
@@ -345,6 +478,7 @@ export default function SchoolPortal() {
             {busy ? "Saving..." : "Save school registration"}
             <ArrowRight size={16} />
           </button>
+
         </form>
       </main>
     </Shell>
