@@ -45,7 +45,7 @@ export default function HomePage() {
 
           <div className="hero-stamp">
             <Compass size={29} />
-            <span><SchoolLogo/></span>
+            <img src="/school-logo.png" alt="" />
             <small>SCOUT SPIRIT · 2027</small>
           </div>
         </section>
