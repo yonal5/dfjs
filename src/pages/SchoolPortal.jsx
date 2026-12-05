@@ -258,11 +258,23 @@ export default function SchoolPortal() {
                     </label>
 
                     <label>
-                      Scout rank
-                      <input
+                      Scout rank / membership
+                      <select
+                        required
                         value={participant.scoutRank}
-                        onChange={e => updateParticipant(index, "scoutRank", e.target.value)}
-                      />
+                        onChange={e =>
+                          updateParticipant(index, "scoutRank", e.target.value)
+                        }
+                      >
+                        <option value="">Select membership</option>
+                        <option value="Cub Scout">Cub Scout</option>
+                        <option value="Scout">Scout</option>
+                        <option value="Senior Scout">Senior Scout</option>
+                        <option value="Rover Scout">Rover Scout</option>
+                        <option value="Scout Leader">Scout Leader</option>
+                        <option value="Assistant Scout Leader">Assistant Scout Leader</option>
+                        <option value="Other">Other</option>
+                      </select>
                     </label>
                   </div>
 
