@@ -6,7 +6,7 @@ export default function SchoolLogo() {
         src="/school-logo.png"
         alt="St. Servatius' College Scout Association"
       />
-      <span>St. Servatius' College Scout Association</span>
+      <span>St. Servatius' College Scout Association<br/> G.L.G.M.C.T </span>
     </div>
   );
 }
