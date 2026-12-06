@@ -2232,3 +2232,148 @@ select {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* FINAL RESPONSIVE FIXES
+   These rules intentionally come last to override older duplicate media queries.
+*/
+
+/* Keep the hero logo/stamp correctly sized and prevent flex shrinking. */
+.hero-stamp {
+  box-sizing: border-box;
+  flex: 0 0 125px;
+}
+
+.hero-stamp img,
+.hero-stamp svg {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.school-logo {
+  min-width: 0;
+}
+
+.school-logo img {
+  display: block;
+  flex: 0 0 65px;
+  width: 65px;
+  height: 65px;
+  max-width: none;
+  object-fit: contain;
+}
+
+/* Tablet and mobile navigation/layout refinements. */
+@media (max-width: 900px) {
+  .hero-stamp {
+    flex-basis: 105px;
+    width: 105px;
+    height: 105px;
+  }
+
+  .admin-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-stamp {
+    width: 100px !important;
+    height: 100px !important;
+    flex: 0 0 100px;
+    right: 6%;
+    bottom: 22px;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .hero-stamp img {
+    width: 66px !important;
+    height: 66px !important;
+    max-width: none !important;
+    flex: 0 0 66px;
+    object-fit: contain;
+  }
+
+  .hero-stamp svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .school-logo img {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+  }
+
+  .admin-content,
+  .admin-card,
+  .profile-card,
+  .participant-card {
+    min-width: 0;
+  }
+
+  .admin-content-head,
+  .admin-card-head,
+  .profile-section-heading {
+    min-width: 0;
+  }
+
+  .admin-head-actions {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-stamp {
+    width: 120px !important;
+    height: 120px !important;
+    flex-basis: 120px;
+    right: 5%;
+    bottom: 18px;
+  }
+
+  .hero-stamp img {
+    width: 80px !important;
+    height: 80px !important;
+    flex-basis: 80px;
+  }
+
+  .school-logo img {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  .school-logo span {
+    font-size: 14px;
+  }
+}
+/* Avoid oversized page elements causing horizontal scrolling. */
+@media (max-width: 760px) {
+  .form-grid > *,
+  .admin-form-grid > *,
+  .school-details-grid > *,
+  .stats-grid > *,
+  .admin-stat-grid > *,
+  .profile-stat-grid > * {
+    min-width: 0;
+  }
+
+  .upload-row,
+  .admin-toolbar,
+  .admin-form-actions {
+    max-width: 100%;
+  }
+
+  .admin-table-wrap,
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
