@@ -1408,7 +1408,14 @@ td small { font-size: 10px; color: var(--muted); margin-top: 5px; }
 @media(max-width:760px) {
   .topbar { height: 70px; padding: 0 5%; }
   .mobile-menu { display: block; }
-
+.hero-stamp {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
   .nav {
     display: none;
     position: absolute;
@@ -1493,4 +1500,735 @@ td small { font-size: 10px; color: var(--muted); margin-top: 5px; }
   .profile-page { width: 92%; margin-top: 35px; }
   .profile-page .form-grid { grid-template-columns: 1fr; }
   .profile-page .wide { grid-column: auto; }
+}
+
+
+
+/* =========================================================
+   RESPONSIVE IMPROVEMENTS
+   Keeps the existing desktop design while adapting layouts
+   for tablets and phones.
+   ========================================================= */
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+.button,
+.nav-cta,
+.nav-logout,
+.admin-primary,
+.admin-secondary {
+  min-height: 40px;
+}
+
+input,
+textarea,
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Laptop and smaller desktop screens */
+@media (max-width: 1100px) {
+  .topbar {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+
+  .hero {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+
+  .intro,
+  .feature-row {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+
+  .admin-layout {
+    width: 97%;
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .admin-sidebar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .admin-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .nav {
+    gap: 14px;
+  }
+
+  .hero {
+    min-height: 520px;
+    padding-top: 70px;
+    padding-bottom: 100px;
+  }
+
+  .hero h1 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(28px, 5vw, 42px);
+  }
+
+  .hero-content {
+    max-width: min(600px, 100%);
+  }
+
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .intro h2 {
+    font-size: clamp(30px, 5vw, 40px);
+  }
+
+  .auth-wrap {
+    padding: 45px 6%;
+    gap: 30px;
+  }
+
+  .auth-aside {
+    padding: 38px 30px;
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+    min-height: 0;
+  }
+
+  .admin-side-foot {
+    display: none;
+  }
+
+  .admin-nav-item {
+    width: auto;
+    display: inline-flex;
+    margin: 3px;
+  }
+
+  .admin-two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portal,
+  .admin-main {
+    width: 92%;
+  }
+}
+
+/* Phones */
+@media (max-width: 760px) {
+  .topbar {
+    min-height: 66px;
+    height: auto;
+    padding: 10px 4%;
+    gap: 12px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .brand small {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    cursor: pointer;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 14px 5%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    background: var(--primary);
+    border-top: 1px solid #ffffff18;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .nav > * {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 11px 12px;
+  }
+
+  .hero {
+    min-height: 570px;
+    padding: 58px 6% 145px;
+    background-position: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(29px, 8vw, 42px);
+    line-height: 1.12;
+    white-space: normal;
+    letter-spacing: -0.8px;
+    margin: 18px 0;
+  }
+
+  .hero-content > p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    flex-wrap: wrap;
+  }
+
+  .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 24px;
+  }
+
+  .hero-actions .button,
+  .hero-actions .text-link {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .hero-note {
+    margin-top: 28px;
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-stamp {
+    width: 76px;
+    height: 76px;
+    right: 6%;
+    bottom: 22px;
+    gap: 3px;
+  }
+
+  .hero-stamp img {
+    width: 38px !important;
+    height: 38px !important;
+    max-width: 70%;
+    object-fit: contain;
+  }
+
+  .hero-stamp svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .hero-stamp span {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .hero-stamp small {
+    font-size: 5px;
+    letter-spacing: .5px;
+  }
+
+  .intro {
+    padding: 48px 6%;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .intro h2 {
+    font-size: clamp(29px, 7vw, 37px);
+  }
+
+  .intro p {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .feature-row {
+    padding: 0 6% 48px;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .feature-row h3 {
+    font-size: 19px;
+  }
+
+  .feature-row p {
+    max-width: none;
+    font-size: 12px;
+  }
+
+  .footer {
+    padding: 18px 6%;
+    flex-direction: column;
+    gap: 8px;
+    line-height: 1.6;
+  }
+
+  .auth-wrap {
+    min-height: 0;
+    padding: 28px 5% 45px;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .auth-aside {
+    min-height: 250px;
+    padding: 28px 24px;
+  }
+
+  .auth-aside h1 {
+    font-size: clamp(34px, 9vw, 43px);
+    line-height: 1.08;
+  }
+
+  .auth-aside p {
+    font-size: 12px;
+  }
+
+  .contour {
+    left: 24px;
+    bottom: 20px;
+  }
+
+  .auth-card {
+    max-width: 100%;
+    padding: 8px 2%;
+  }
+
+  .auth-card h2,
+  .profile-card h2,
+  .admin-panel h2 {
+    font-size: 27px;
+  }
+
+  .portal,
+  .admin-main {
+    width: 92%;
+    margin: 30px auto 48px;
+  }
+
+  .portal-heading,
+  .admin-welcome {
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 25px;
+  }
+
+  .portal-heading h1,
+  .admin-welcome h1 {
+    font-size: clamp(32px, 8vw, 43px);
+    line-height: 1.1;
+  }
+
+  .portal-heading p,
+  .admin-welcome p {
+    font-size: 12px;
+  }
+
+  .portal-badge,
+  .admin-orbit {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+  }
+
+  .portal-badge span,
+  .admin-orbit span {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+
+  .profile-card,
+  .admin-panel {
+    padding: 20px 15px;
+  }
+
+  .form-grid,
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .wide,
+  .admin-field.wide,
+  .admin-form-note.wide,
+  .admin-form-actions {
+    grid-column: auto;
+  }
+
+  .form-title,
+  .panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stats-grid,
+  .admin-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stat-card,
+  .admin-stat {
+    min-width: 0;
+    padding: 13px;
+  }
+
+  .stat-card strong,
+  .admin-stat strong {
+    font-size: 26px;
+  }
+
+  .stat-card span,
+  .admin-stat > span {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .upload-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .upload-row > div {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .admin-layout {
+    display: block;
+    width: 94%;
+    margin: 14px auto 38px;
+  }
+
+  .admin-sidebar {
+    position: static;
+    min-height: 0;
+    padding: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .admin-side-brand {
+    padding: 4px 7px 12px;
+  }
+
+  .admin-side-label,
+  .admin-side-foot {
+    display: none;
+  }
+
+  .admin-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 9px;
+  }
+
+  .admin-nav-item {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    padding: 9px 10px;
+    margin: 0;
+    font-size: 10px;
+  }
+
+  .admin-nav-item span:not(.nav-current) {
+    white-space: normal;
+  }
+
+  .admin-nav-item .nav-current {
+    display: none;
+  }
+
+  .admin-content-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .admin-content-head h1 {
+    font-size: 29px;
+  }
+
+  .admin-head-actions {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .admin-secure {
+    display: none;
+  }
+
+  .admin-two-col,
+  .admin-event-grid,
+  .admin-report-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-card {
+    padding: 16px;
+  }
+
+  .admin-card-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .admin-search {
+    width: 100%;
+    max-width: none;
+  }
+
+  .admin-table-wrap,
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table,
+  table {
+    min-width: 620px;
+  }
+
+  .admin-modal-backdrop {
+    padding: 10px;
+    align-items: end;
+  }
+
+  .admin-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 17px;
+  }
+
+  .admin-modal-head h2 {
+    font-size: 21px;
+  }
+
+  .admin-form-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-form-actions button {
+    flex: 1 1 120px;
+  }
+
+  .school-details-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .profile-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .profile-stat {
+    padding: 15px;
+    min-width: 0;
+  }
+
+  .profile-stat strong {
+    font-size: 30px;
+  }
+
+  .profile-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .profile-section-heading h2 {
+    font-size: 23px;
+  }
+
+  .profile-page {
+    width: 92%;
+    margin-top: 28px;
+  }
+
+  .participant-card {
+    padding: 16px;
+    margin: 14px 0;
+  }
+
+  .participant-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .participant-actions {
+    flex-wrap: wrap;
+  }
+
+  .not-found {
+    padding: 35px 6%;
+  }
+
+  .not-found h2 {
+    font-size: 23px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 420px) {
+  .brand {
+    font-size: 10px;
+    letter-spacing: .6px;
+  }
+
+  .brand small {
+    font-size: 6px;
+  }
+
+  .hero {
+    min-height: 590px;
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .hero h1 {
+    font-size: 29px;
+  }
+
+  .hero-stamp {
+    width: 66px;
+    height: 66px;
+    right: 5%;
+    bottom: 18px;
+  }
+
+  .hero-stamp img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .portal,
+  .admin-main {
+    width: 94%;
+  }
+
+  .portal-heading h1,
+  .admin-welcome h1 {
+    font-size: 30px;
+  }
+
+  .portal-badge,
+  .admin-orbit {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+  }
+
+  .stats-grid,
+  .admin-stat-grid,
+  .profile-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-card,
+  .admin-stat,
+  .profile-stat {
+    padding: 11px;
+  }
+
+  .admin-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .button,
+  .admin-primary,
+  .admin-secondary {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
