@@ -2232,6 +2232,7 @@ select {
     transition-duration: .01ms !important;
   }
 }
+<<<<<<< HEAD
 
 
 /* FINAL RESPONSIVE FIXES
@@ -2777,3 +2778,5 @@ select {
     padding: 10px;
   }
 }
+=======
+>>>>>>> 1421421 (Build school profile and participant management page)
