@@ -104,9 +104,10 @@ export default function SchoolPortal() {
   const [guardians, setGuardians] = useState([]);
   const [records, setRecords] = useState([]);
 
-  const [activeCategory, setActiveCategory] = useState("");
-  const [selectedPersonKey, setSelectedPersonKey] = useState("");
-
+  const [activeCategory, setActiveCategory] = useState([]);
+  const [selectedPersonKey, setSelectedPersonKey] = useState([]);
+  const [observationScouts, setObservationScouts] = useState([]);
+  const [challengeScouts, setChallengeScouts] = useState([]);
   const [recordForm, setRecordForm] = useState(emptyRecordForm);
 
   const [message, setMessage] = useState("");
