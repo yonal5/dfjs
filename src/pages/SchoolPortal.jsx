@@ -1,6 +1,17 @@
 
 import { useEffect, useState } from "react";
-import {  Compass,UploadCloud, CheckCircle2, ArrowRight, Plus,Trash2, Eye, Target,CalendarDays,UserCheck } from "lucide-react";
+import {
+  Compass,
+  UploadCloud,
+  CheckCircle2,
+  ArrowRight,
+  Plus,
+  Trash2,
+  Eye,
+  Target,
+  CalendarDays,
+  UserCheck
+} from "lucide-react";
 
 import api from "../api";
 import Shell from "../components/Shell";
@@ -91,7 +102,6 @@ export default function SchoolPortal() {
   const [participants, setParticipants] = useState([]);
   const [leaders, setLeaders] = useState([]);
   const [guardians, setGuardians] = useState([]);
-
   const [records, setRecords] = useState([]);
 
   const [activeCategory, setActiveCategory] = useState("");
@@ -159,7 +169,6 @@ export default function SchoolPortal() {
         );
 
         setRecords(recordsRes.data.records || []);
-
       } catch (err) {
         if (mounted) {
           setError(
@@ -179,7 +188,7 @@ export default function SchoolPortal() {
     };
   }, []);
 
-  // Selected scout lookup.
+  // Currently selected scout.
   const selectedScout = participants.find(
     scout => `Scout:${scout.clientKey}` === selectedPersonKey
   );
@@ -272,9 +281,7 @@ export default function SchoolPortal() {
       return;
     }
 
-    if (
-      selectedPersonKey === `Scout:${scout.clientKey}`
-    ) {
+    if (selectedPersonKey === `Scout:${scout.clientKey}`) {
       setSelectedPersonKey("");
       setActiveCategory("");
       setRecordForm(emptyRecordForm());
@@ -311,9 +318,9 @@ export default function SchoolPortal() {
     return "";
   };
 
-  // Find a scout's assigned category.
+  // Find the category already assigned to a saved scout.
   const getScoutCategory = scout => {
-    if (!scout._id) return "";
+    if (!scout?._id) return "";
 
     const record = records.find(item =>
       String(getRecordParticipantId(item)) ===
@@ -323,21 +330,63 @@ export default function SchoolPortal() {
     return record?.category || "";
   };
 
-  // Select scout for Observation or Challenge.
-  const selectScoutForCategory = (scout, category) => {
-    if (!scout.fullName?.trim()) {
-      setError("Enter the scout's name first.");
+  // Check whether a scout is already selected in the other dropdown.
+  const isSelectedInOtherCategory = (scout, category) => {
+    return (
+      activeCategory !== "" &&
+      activeCategory !== category &&
+      selectedPersonKey === `Scout:${scout.clientKey}`
+    );
+  };
+
+  // Handle the Observation / Challenge dropdown.
+  const handleCategoryScoutChange = (event, category) => {
+    const clientKey = event.target.value;
+
+    setMessage("");
+    setError("");
+
+    // Clear selection.
+    if (!clientKey) {
+      if (activeCategory === category) {
+        setSelectedPersonKey("");
+        setActiveCategory("");
+        setRecordForm(emptyRecordForm());
+      }
+
       return;
     }
 
-    const assignedCategory = getScoutCategory(scout);
+    const scout = participants.find(
+      person => person.clientKey === clientKey
+    );
 
+    if (!scout) return;
+
+    if (!scout.fullName?.trim()) {
+      setError("Please enter the scout's name in the Scouts section first.");
+      return;
+    }
+
+    // Prevent a scout from entering both categories.
+    const savedCategory = getScoutCategory(scout);
+
+    if (savedCategory && savedCategory !== category) {
+      setError(
+        `${scout.fullName} is already assigned to ${savedCategory}. This scout cannot be assigned to ${category}.`
+      );
+      return;
+    }
+
+    // Prevent switching a draft assignment into the other category
+    // without first clearing its original dropdown.
     if (
-      assignedCategory &&
-      assignedCategory !== category
+      activeCategory &&
+      activeCategory !== category &&
+      selectedPersonKey === `Scout:${scout.clientKey}`
     ) {
       setError(
-        `${scout.fullName} is already assigned to ${assignedCategory}.`
+        `${scout.fullName} is already selected for ${activeCategory}.`
       );
       return;
     }
@@ -345,9 +394,6 @@ export default function SchoolPortal() {
     setSelectedPersonKey(`Scout:${scout.clientKey}`);
     setActiveCategory(category);
     setRecordForm(emptyRecordForm());
-
-    setMessage("");
-    setError("");
   };
 
   // Save school profile.
@@ -538,7 +584,6 @@ export default function SchoolPortal() {
       setMessage(
         `${activeCategory} saved successfully for ${savedScout.fullName}!`
       );
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -731,84 +776,111 @@ export default function SchoolPortal() {
     </>
   );
 
-  // Render scouts in an Observation or Challenge panel.
+  // Observation / Challenge dropdown panel.
   const renderScoutAssignments = category => {
-    const assignedCount = records.filter(
-      record => record.category === category
-    ).length;
+    const isObservation = category === "Observation";
+
+    const assignedScouts = participants.filter(
+      scout => getScoutCategory(scout) === category
+    );
+
+    const dropdownValue =
+      activeCategory === category
+        ? selectedPersonKey.replace("Scout:", "")
+        : "";
 
     return (
-      <div className="participant-card">
-        <div className="participant-heading">
-          <h2>
-            {category === "Observation" ? (
-              <Eye size={20} />
+      <div className="participant-card assignment-panel">
+        <div className="assignment-panel-heading">
+          <div className="assignment-icon">
+            {isObservation ? (
+              <Eye size={22} />
             ) : (
-              <Target size={20} />
+              <Target size={22} />
             )}
-            {" "}
-            {category}
-          </h2>
+          </div>
 
-          <span>{assignedCount} assigned</span>
+          <div>
+            <h3>{category}</h3>
+
+            <small>
+              {assignedScouts.length} scout(s) assigned
+            </small>
+          </div>
         </div>
 
-        {participants.length === 0 && (
-          <p>
-            No scouts registered yet. Add scouts in the Scouts section above.
-          </p>
+        <label className="assignment-select-label">
+          Select scout
+
+          <select
+            value={dropdownValue}
+            onChange={event =>
+              handleCategoryScoutChange(event, category)
+            }
+          >
+            <option value="">
+              Choose a scout...
+            </option>
+
+            {participants.map((scout, index) => {
+              const savedCategory = getScoutCategory(scout);
+
+              const selectedElsewhere =
+                isSelectedInOtherCategory(scout, category);
+
+              const unavailable =
+                (savedCategory && savedCategory !== category) ||
+                selectedElsewhere;
+
+              let suffix = "";
+
+              if (savedCategory && savedCategory !== category) {
+                suffix = ` — Already in ${savedCategory}`;
+              } else if (selectedElsewhere) {
+                suffix = ` — Selected for ${activeCategory}`;
+              }
+
+              return (
+                <option
+                  key={scout.clientKey}
+                  value={scout.clientKey}
+                  disabled={Boolean(unavailable)}
+                >
+                  {scout.fullName?.trim()
+                    ? scout.fullName
+                    : `Scout ${index + 1} (Name required)`}
+                  {suffix}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+
+        {assignedScouts.length > 0 && (
+          <div className="assigned-scout-list">
+            <strong>Already assigned</strong>
+
+            {assignedScouts.map(scout => (
+              <div
+                className="assigned-scout-item"
+                key={scout.clientKey}
+              >
+                <CheckCircle2 size={15} />
+                <span>{scout.fullName}</span>
+              </div>
+            ))}
+          </div>
         )}
 
-        {participants.map((scout, index) => {
-          const assignedCategory = getScoutCategory(scout);
+        {activeCategory === category && selectedScout && (
+          <div className="current-scout-selection">
+            <UserCheck size={16} />
 
-          const belongsHere =
-            assignedCategory === category;
-
-          const belongsElsewhere =
-            assignedCategory !== "" &&
-            assignedCategory !== category;
-
-          const disabled =
-            !scout.fullName?.trim() ||
-            belongsElsewhere;
-
-          return (
-            <div
-              className="participant-heading scout-assignment-row"
-              key={scout.clientKey}
-            >
-              <div>
-                <strong>
-                  {scout.fullName || "Unnamed scout"}
-                </strong>
-
-                <small>
-                  Scout {index + 1}
-                </small>
-              </div>
-
-              <button
-                type="button"
-                className={
-                  belongsHere
-                    ? "button button-green"
-                    : "button"
-                }
-                disabled={disabled}
-                onClick={() =>
-                  selectScoutForCategory(scout, category)
-                }
-              >
-                {belongsHere
-                  ? "Assigned"
-                  : belongsElsewhere
-                    ? `In ${assignedCategory}`
-                    : "Select scout"}
-              </button>
-            </div>
-          );
-        })}
+            <span>
+              Selected: <strong>{selectedScout.fullName}</strong>
+            </span>
+          </div>
+        )}
       </div>
     );
   };
@@ -854,6 +926,7 @@ export default function SchoolPortal() {
 
           <div className="portal-badge">
             <Compass size={28} />
+
             <span>
               SCHOOL<br />
               PROFILE
@@ -1056,7 +1129,7 @@ export default function SchoolPortal() {
             );
           })}
 
-          {/* ADD SCOUT BUTTON - CORRECT LOCATION */}
+          {/* ADD SCOUT */}
           <div className="participant-card">
             <div className="participant-heading">
               <div>
@@ -1123,36 +1196,23 @@ export default function SchoolPortal() {
           <h2>Observations & Challenges</h2>
 
           <p>
-            Each scout can be assigned to Observation or Challenge,
-            but never both.
+            Select each scout from the relevant dropdown. A scout can
+            belong to Observation or Challenge, but cannot belong to both.
           </p>
 
-          {renderScoutAssignments("Observation")}
-
-          {renderScoutAssignments("Challenge")}
+          {/* SIDE-BY-SIDE CATEGORY PANELS */}
+          <div className="scout-development-grid">
+            {renderScoutAssignments("Observation")}
+            {renderScoutAssignments("Challenge")}
+          </div>
 
           {/* RECORD ENTRY */}
           {selectedScout && activeCategory && (
             <div className="participant-card selected-scout-record">
               <div className="participant-heading">
-                
-
-               
-
-              <button
-                type="button"
-                className="button button-green"
-                disabled={recordBusy}
-                onClick={saveScoutRecord}
-              >
-                <Plus size={16} />
-
-                {recordBusy
-                  ? "Saving..."
-                  : `Save ${activeCategory}`}
-              </button>
-            </div>
-            </div>
+             
+           
+            </div></div>
           )}
 
           {!selectedScout && (
@@ -1163,7 +1223,7 @@ export default function SchoolPortal() {
 
               <p>
                 Choose a scout from the Observation or Challenge
-                section above to add their record.
+                dropdown above to add their record.
               </p>
             </div>
           )}
