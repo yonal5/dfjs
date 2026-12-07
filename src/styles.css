@@ -2377,3 +2377,78 @@ select {
     overflow-x: auto;
   }
 }
+
+.record-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.scout-hotbar {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 3px 18px;
+  margin-bottom: 16px;
+  scrollbar-width: thin;
+}
+
+.scout-hotbar-item {
+  flex: 0 0 auto;
+  min-width: 125px;
+  max-width: 190px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: 0.2s ease;
+}
+
+.scout-hotbar-item span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.scout-hotbar-item strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scout-hotbar-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.scout-hotbar-item.active {
+  background: var(--primary);
+  border-color: var(--accent);
+  color: var(--text-light);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.scout-hotbar-item.active span {
+  color: var(--accent);
+}
+
+@media (max-width: 420px) {
+  .record-tabs {
+    gap: 8px;
+  }
+
+  .record-tabs button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .scout-hotbar-item {
+    min-width: 115px;
+  }
+}
