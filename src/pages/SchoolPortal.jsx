@@ -110,12 +110,418 @@ export default function SchoolPortal() {
   const [challengeScouts, setChallengeScouts] = useState([]);
   const [observationLeaders, setObservationLeaders] = useState([]);
   const [challengeLeaders, setChallengeLeaders] = useState([]);
-
+  const emptyDocuments = {
+    birthCertificate: false,
+    postalIdentity: false,
+    parentsAcceptance: false,
+    healthApplication: false
+  };
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+function ApplicationDocuments({ documents, onChange }) {
+  const documentList = [
+    {
+      key: "birthCertificate",
+      number: "01",
+      title: "Birth Certificate",
+      description: "A copy of the participant's birth certificate.",
+      short: "Birth certificate"
+    },
+    {
+      key: "postalIdentity",
+      number: "02",
+      title: "Postal Identity Card / International Identity Document",
+      description: "A copy of the participant's postal identity card or international identity document.",
+      short: "Identity document"
+    },
+    {
+      key: "parentsAcceptance",
+      number: "03",
+      title: "Parent's Acceptance Form",
+      description: "The completed and signed parent or guardian acceptance form.",
+      short: "Parent acceptance"
+    },
+    {
+      key: "healthApplication",
+      number: "04",
+      title: "Health Application Form",
+      description: "The completed health information and application form.",
+      short: "Health application"
+    }
+  ];
 
+  const completed = documentList.filter(
+    document => Boolean(documents?.[document.key])
+  ).length;
+
+  const percentage = (completed / documentList.length) * 100;
+
+  return (
+    <section className="application-documents">
+      <style>{`
+        .application-documents {
+          margin-top: 25px;
+        }
+
+        .documents-overview {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          padding: 22px;
+          margin-bottom: 22px;
+          border: 1px solid rgba(43, 43, 33, 0.10);
+          border-radius: 18px;
+          background: linear-gradient(135deg, #f5f1e7, #fffdf8);
+        }
+
+        .documents-overview h3 {
+          margin: 0 0 6px;
+          font-size: 17px;
+          color: #20251e;
+        }
+
+        .documents-overview p {
+          margin: 0;
+          font-size: 13px;
+          color: #77796f;
+        }
+
+        .documents-counter {
+          min-width: 65px;
+          height: 65px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          border-radius: 17px;
+          background: #20291f;
+          color: #fff;
+          flex-shrink: 0;
+        }
+
+        .documents-counter strong {
+          font-size: 23px;
+          line-height: 1;
+        }
+
+        .documents-counter span {
+          margin-top: 5px;
+          font-size: 10px;
+          opacity: .75;
+        }
+
+        .documents-progress-track {
+          height: 7px;
+          margin-top: 16px;
+          overflow: hidden;
+          border-radius: 30px;
+          background: #e3e0d6;
+        }
+
+        .documents-progress-fill {
+          height: 100%;
+          width: var(--progress);
+          border-radius: inherit;
+          background: linear-gradient(90deg, #6c875b, #a3bd76);
+          transition: width .55s cubic-bezier(.2,.8,.2,1);
+        }
+
+        .documents-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+
+        .document-item {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          min-height: 205px;
+          padding: 21px;
+          overflow: hidden;
+          border: 1px solid rgba(43, 43, 33, .12);
+          border-radius: 17px;
+          background: #fffefa;
+          cursor: pointer;
+          transition:
+            transform .3s ease,
+            box-shadow .3s ease,
+            border-color .3s ease,
+            background .3s ease;
+          animation: documentEnter .55s both;
+          animation-delay: var(--delay);
+        }
+
+        @keyframes documentEnter {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .document-item:hover {
+          transform: translateY(-5px);
+          border-color: #879d6e;
+          box-shadow: 0 13px 30px rgba(32, 41, 31, .09);
+        }
+
+        .document-item.is-complete {
+          border-color: rgba(105, 139, 79, .55);
+          background: linear-gradient(145deg, #fbfff7, #f4f8ed);
+        }
+
+        .document-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 22px;
+        }
+
+        .document-number {
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+          color: #a29d8e;
+        }
+
+        .document-icon {
+          width: 42px;
+          height: 42px;
+          display: grid;
+          place-items: center;
+          border-radius: 13px;
+          background: #f0eee5;
+          color: #535c48;
+          transition: transform .3s ease, background .3s ease;
+        }
+
+        .document-item:hover .document-icon {
+          transform: rotate(-7deg) scale(1.08);
+        }
+
+        .document-item.is-complete .document-icon {
+          background: #e3efd8;
+          color: #537a3f;
+        }
+
+        .document-item h3 {
+          margin: 0 0 8px;
+          color: #24291f;
+          font-size: 16px;
+          line-height: 1.4;
+        }
+
+        .document-item p {
+          margin: 0 0 20px;
+          color: #818176;
+          font-size: 12px;
+          line-height: 1.65;
+        }
+
+        .document-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          margin-top: auto;
+          padding-top: 13px;
+          border-top: 1px solid rgba(43, 43, 33, .09);
+        }
+
+        .document-status {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 11px;
+          font-weight: 700;
+          color: #a17c45;
+        }
+
+        .is-complete .document-status {
+          color: #548043;
+        }
+
+        .document-toggle {
+          position: relative;
+          width: 43px;
+          height: 24px;
+          flex-shrink: 0;
+        }
+
+        .document-toggle input {
+          position: absolute;
+          opacity: 0;
+          width: 1px;
+          height: 1px;
+        }
+
+        .document-toggle-track {
+          position: absolute;
+          inset: 0;
+          border-radius: 30px;
+          background: #d9d6cc;
+          transition: background .25s ease;
+        }
+
+        .document-toggle-track::after {
+          content: "";
+          position: absolute;
+          top: 3px;
+          left: 3px;
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          background: white;
+          box-shadow: 0 1px 4px rgba(0,0,0,.18);
+          transition: transform .25s ease;
+        }
+
+        .document-toggle input:checked + .document-toggle-track {
+          background: #718d5c;
+        }
+
+        .document-toggle input:checked + .document-toggle-track::after {
+          transform: translateX(19px);
+        }
+
+        .document-toggle input:focus-visible + .document-toggle-track {
+          outline: 3px solid rgba(113, 141, 92, .3);
+          outline-offset: 3px;
+        }
+
+        .documents-complete-message {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 15px 17px;
+          margin-top: 18px;
+          border: 1px solid #c9dfba;
+          border-radius: 13px;
+          background: #f1f8eb;
+          color: #4e713e;
+          font-size: 13px;
+          font-weight: 600;
+          animation: documentEnter .4s ease both;
+        }
+
+        @media (max-width: 650px) {
+          .documents-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .document-item {
+            min-height: 185px;
+          }
+
+          .documents-overview {
+            padding: 17px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .document-item,
+          .documents-complete-message {
+            animation: none;
+          }
+
+          .document-item,
+          .documents-progress-fill,
+          .document-icon,
+          .document-toggle-track,
+          .document-toggle-track::after {
+            transition: none;
+          }
+        }
+      `}</style>
+
+      <div className="documents-overview">
+        <div style={{ flex: 1 }}>
+          <h3>Document submission progress</h3>
+          <p>
+            {completed === 4
+              ? "All required documents have been marked as submitted."
+              : `${completed} of 4 required documents completed.`}
+          </p>
+
+          <div className="documents-progress-track">
+            <div
+              className="documents-progress-fill"
+              style={{ "--progress": `${percentage}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="documents-counter">
+          <strong>{completed}/4</strong>
+          <span>COMPLETE</span>
+        </div>
+      </div>
+
+      <div className="documents-grid">
+        {documentList.map((document, index) => {
+          const isComplete = Boolean(documents?.[document.key]);
+
+          return (
+            <label
+              key={document.key}
+              className={`document-item ${isComplete ? "is-complete" : ""}`}
+              style={{ "--delay": `${index * 90}ms` }}
+            >
+              <div className="document-top">
+                <span className="document-number">
+                  DOC / {document.number}
+                </span>
+
+                <div className="document-icon">
+                  {isComplete
+                    ? <CheckCircle2 size={22} />
+                    : <UploadCloud size={21} />}
+                </div>
+              </div>
+
+              <h3>{document.title}</h3>
+              <p>{document.description}</p>
+
+              <div className="document-bottom">
+                <span className="document-status">
+                  <CheckCircle2 size={14} />
+                  {isComplete ? "Submitted" : "Not submitted"}
+                </span>
+
+                <span className="document-toggle">
+                  <input
+                    type="checkbox"
+                    checked={isComplete}
+                    onChange={event =>
+                      onChange(document.key, event.target.checked)
+                    }
+                    aria-label={`Mark ${document.short} as submitted`}
+                  />
+                  <span className="document-toggle-track" />
+                </span>
+              </div>
+            </label>
+          );
+        })}
+      </div>
+
+      {completed === 4 && (
+        <div className="documents-complete-message">
+          <CheckCircle2 size={19} />
+          Excellent! All four required documents are marked as submitted.
+        </div>
+      )}
+    </section>
+  );
+}
   // LOAD DATA
   useEffect(() => {
     let mounted = true;
@@ -1110,7 +1516,28 @@ export default function SchoolPortal() {
           )}
 
           <div className="form-divider" />
+          <div className="form-divider" />
+
           <span className="eyebrow dark">04 / APPLICATION DOCUMENTS</span>
+          <h2>Required documents</h2>
+          <p>
+            Mark each document once the school has provided it.
+            You can update these statuses before saving your registration.
+          </p>
+
+          <ApplicationDocuments
+            documents={profile.applicationDocuments}
+            onChange={(key, checked) =>
+              setProfile(current => ({
+                ...current,
+                applicationDocuments: {
+                  ...emptyDocuments,
+                  ...(current.applicationDocuments || {}),
+                  [key]: checked
+                }
+              }))
+            }
+          />
           <h2>Required documents</h2>
           <p>Tick each document when the school has provided it.</p>
 
