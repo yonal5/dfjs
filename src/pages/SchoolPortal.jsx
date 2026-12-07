@@ -33,12 +33,6 @@ const emptyPerson = () => ({
   scoutRank: ""
 });
 
-const emptyRecordForm = () => ({
-  title: "",
-  description: "",
-  recordDate: new Date().toISOString().slice(0, 10)
-});
-
 const emptyDocuments = {
   postalIdentity: false,
   parentsAcceptance: false,
@@ -93,31 +87,33 @@ const attachClientKeys = (original, saved) => {
 const getRecordParticipantId = record =>
   record.participant?._id || record.participant;
 
+const getAssignmentStorageKey = profileId =>
+  `scout-development-assignments-${profileId || "school"}`;
+
 export default function SchoolPortal() {
   const [profile, setProfile] = useState({
     ...emptySchoolProfile,
     applicationDocuments: { ...emptyDocuments }
   });
 
+  const [profileId, setProfileId] = useState("");
+
   const [participants, setParticipants] = useState([]);
   const [leaders, setLeaders] = useState([]);
   const [guardians, setGuardians] = useState([]);
   const [records, setRecords] = useState([]);
 
-  const [activeCategory, setActiveCategory] = useState([]);
-  const [selectedPersonKey, setSelectedPersonKey] = useState([]);
+  // Independent category selections.
   const [observationScouts, setObservationScouts] = useState([]);
   const [challengeScouts, setChallengeScouts] = useState([]);
-  const [recordForm, setRecordForm] = useState(emptyRecordForm);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const [busy, setBusy] = useState(false);
-  const [recordBusy, setRecordBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Load school information, scouts and records.
+  // Load school information, scouts, records and saved assignments.
   useEffect(() => {
     let mounted = true;
 
@@ -132,44 +128,106 @@ export default function SchoolPortal() {
 
         if (!mounted) return;
 
-        if (profileRes.data.profile) {
-          const savedProfile = profileRes.data.profile;
+        const savedProfile = profileRes.data.profile || {};
+        const savedRecords = recordsRes.data.records || [];
 
-          setProfile({
-            ...emptySchoolProfile,
-            ...savedProfile,
-            applicationDocuments: {
-              ...emptyDocuments,
-              ...(savedProfile.applicationDocuments || {})
-            }
-          });
+        const schoolId = savedProfile._id || "school";
+        const storageKey = getAssignmentStorageKey(schoolId);
 
-          setLeaders(
-            (savedProfile.leaders || []).map((person, index) => ({
-              ...person,
-              clientKey: person._id
-                ? `saved-leader-${person._id}`
-                : `leader-${index}-${Date.now()}-${Math.random()}`
-            }))
-          );
+        setProfileId(schoolId);
 
-          setGuardians(
-            (savedProfile.guardians || []).map(person => ({
-              ...person,
-              clientKey: person._id
-                ? `saved-guardian-${person._id}`
-                : createClientKey()
-            }))
-          );
-        }
+        setProfile({
+          ...emptySchoolProfile,
+          ...savedProfile,
+          applicationDocuments: {
+            ...emptyDocuments,
+            ...(savedProfile.applicationDocuments || {})
+          }
+        });
 
-        setParticipants(
-          prepareParticipants(
-            participantRes.data.participants || []
-          )
+        setLeaders(
+          (savedProfile.leaders || []).map((person, index) => ({
+            ...person,
+            clientKey: person._id
+              ? `saved-leader-${person._id}`
+              : `leader-${index}-${Date.now()}-${Math.random()}`
+          }))
         );
 
-        setRecords(recordsRes.data.records || []);
+        setGuardians(
+          (savedProfile.guardians || []).map(person => ({
+            ...person,
+            clientKey: person._id
+              ? `saved-guardian-${person._id}`
+              : createClientKey()
+          }))
+        );
+
+        const loadedParticipants = prepareParticipants(
+          participantRes.data.participants || []
+        );
+
+        setParticipants(loadedParticipants);
+        setRecords(savedRecords);
+
+        // Restore category selections saved in this browser.
+        let storedAssignments = {
+          observation: [],
+          challenge: []
+        };
+
+        try {
+          const stored = localStorage.getItem(storageKey);
+
+          if (stored) {
+            storedAssignments = {
+              ...storedAssignments,
+              ...JSON.parse(stored)
+            };
+          }
+        } catch {
+          console.warn("Could not read saved scout assignments.");
+        }
+
+        // Existing server records also count as assignments.
+        const observationFromRecords = savedRecords
+          .filter(record => record.category === "Observation")
+          .map(record => {
+            const participantId = getRecordParticipantId(record);
+
+            return loadedParticipants.find(
+              scout => String(scout._id) === String(participantId)
+            )?.clientKey;
+          })
+          .filter(Boolean);
+
+        const challengeFromRecords = savedRecords
+          .filter(record => record.category === "Challenge")
+          .map(record => {
+            const participantId = getRecordParticipantId(record);
+
+            return loadedParticipants.find(
+              scout => String(scout._id) === String(participantId)
+            )?.clientKey;
+          })
+          .filter(Boolean);
+
+        const savedObservation = [
+          ...new Set([
+            ...(storedAssignments.observation || []),
+            ...observationFromRecords
+          ])
+        ];
+
+        const savedChallenge = [
+          ...new Set([
+            ...(storedAssignments.challenge || []),
+            ...challengeFromRecords
+          ])
+        ].filter(key => !savedObservation.includes(key));
+
+        setObservationScouts(savedObservation);
+        setChallengeScouts(savedChallenge);
       } catch (err) {
         if (mounted) {
           setError(
@@ -189,10 +247,23 @@ export default function SchoolPortal() {
     };
   }, []);
 
-  // Currently selected scout.
-  const selectedScout = participants.find(
-    scout => `Scout:${scout.clientKey}` === selectedPersonKey
-  );
+  // Save category assignments in this browser.
+  const persistAssignments = (
+    observation,
+    challenge
+  ) => {
+    try {
+      localStorage.setItem(
+        getAssignmentStorageKey(profileId),
+        JSON.stringify({
+          observation,
+          challenge
+        })
+      );
+    } catch {
+      console.warn("Could not save scout assignments.");
+    }
+  };
 
   // School profile fields.
   const change = event => {
@@ -224,18 +295,6 @@ export default function SchoolPortal() {
   const removePerson = (setter, index, type) => {
     if (!window.confirm(`Remove this ${type.toLowerCase()}?`)) {
       return;
-    }
-
-    const person =
-      (type === "Leader" ? leaders : guardians)[index];
-
-    if (
-      type === "Leader" &&
-      selectedPersonKey === `Leader:${person?.clientKey}`
-    ) {
-      setSelectedPersonKey("");
-      setActiveCategory("");
-      setRecordForm(emptyRecordForm());
     }
 
     setter(current =>
@@ -273,7 +332,7 @@ export default function SchoolPortal() {
       )
     ) {
       setError(
-        `${scout.fullName} already has an Observation or Challenge. Delete that record first.`
+        `${scout.fullName} already has a saved Observation or Challenge record. Delete that record first.`
       );
       return;
     }
@@ -282,11 +341,18 @@ export default function SchoolPortal() {
       return;
     }
 
-    if (selectedPersonKey === `Scout:${scout.clientKey}`) {
-      setSelectedPersonKey("");
-      setActiveCategory("");
-      setRecordForm(emptyRecordForm());
-    }
+    const nextObservation = observationScouts.filter(
+      key => key !== scout.clientKey
+    );
+
+    const nextChallenge = challengeScouts.filter(
+      key => key !== scout.clientKey
+    );
+
+    setObservationScouts(nextObservation);
+    setChallengeScouts(nextChallenge);
+
+    persistAssignments(nextObservation, nextChallenge);
 
     setParticipants(current =>
       current.filter((_, i) => i !== index)
@@ -319,44 +385,49 @@ export default function SchoolPortal() {
     return "";
   };
 
-  // Find the category already assigned to a saved scout.
+  // Find a scout's existing saved category.
   const getScoutCategory = scout => {
-    if (!scout?._id) return "";
+    if (!scout) return "";
 
-    const record = records.find(item =>
-      String(getRecordParticipantId(item)) ===
-      String(scout._id)
-    );
+    if (
+      records.some(record =>
+        String(getRecordParticipantId(record)) ===
+          String(scout._id) &&
+        record.category === "Observation"
+      )
+    ) {
+      return "Observation";
+    }
 
-    return record?.category || "";
+    if (
+      records.some(record =>
+        String(getRecordParticipantId(record)) ===
+          String(scout._id) &&
+        record.category === "Challenge"
+      )
+    ) {
+      return "Challenge";
+    }
+
+    if (observationScouts.includes(scout.clientKey)) {
+      return "Observation";
+    }
+
+    if (challengeScouts.includes(scout.clientKey)) {
+      return "Challenge";
+    }
+
+    return "";
   };
 
-  // Check whether a scout is already selected in the other dropdown.
-  const isSelectedInOtherCategory = (scout, category) => {
-    return (
-      activeCategory !== "" &&
-      activeCategory !== category &&
-      selectedPersonKey === `Scout:${scout.clientKey}`
-    );
-  };
-
-  // Handle the Observation / Challenge dropdown.
+  // Add a scout to one category without affecting the other.
   const handleCategoryScoutChange = (event, category) => {
     const clientKey = event.target.value;
 
     setMessage("");
     setError("");
 
-    // Clear selection.
-    if (!clientKey) {
-      if (activeCategory === category) {
-        setSelectedPersonKey("");
-        setActiveCategory("");
-        setRecordForm(emptyRecordForm());
-      }
-
-      return;
-    }
+    if (!clientKey) return;
 
     const scout = participants.find(
       person => person.clientKey === clientKey
@@ -365,36 +436,85 @@ export default function SchoolPortal() {
     if (!scout) return;
 
     if (!scout.fullName?.trim()) {
-      setError("Please enter the scout's name in the Scouts section first.");
-      return;
-    }
-
-    // Prevent a scout from entering both categories.
-    const savedCategory = getScoutCategory(scout);
-
-    if (savedCategory && savedCategory !== category) {
       setError(
-        `${scout.fullName} is already assigned to ${savedCategory}. This scout cannot be assigned to ${category}.`
+        "Please enter the scout's name in the Scouts section first."
       );
       return;
     }
 
-    // Prevent switching a draft assignment into the other category
-    // without first clearing its original dropdown.
+    const assignedCategory = getScoutCategory(scout);
+
+    if (assignedCategory && assignedCategory !== category) {
+      setError(
+        `${scout.fullName} is already assigned to ${assignedCategory}. A scout cannot belong to both categories.`
+      );
+      return;
+    }
+
+    if (assignedCategory === category) {
+      setMessage(`${scout.fullName} is already in ${category}.`);
+      return;
+    }
+
+    let nextObservation = [...observationScouts];
+    let nextChallenge = [...challengeScouts];
+
+    if (category === "Observation") {
+      nextObservation = [...nextObservation, clientKey];
+      setObservationScouts(nextObservation);
+    } else {
+      nextChallenge = [...nextChallenge, clientKey];
+      setChallengeScouts(nextChallenge);
+    }
+
+    persistAssignments(nextObservation, nextChallenge);
+
+    setMessage(`${scout.fullName} added to ${category}.`);
+  };
+
+  // Remove a scout from an unsaved category assignment.
+  const removeScoutAssignment = (scout, category) => {
+    if (!scout) return;
+
+    // A saved server record must be deleted using its record button.
+    const hasSavedRecord = records.some(record =>
+      String(getRecordParticipantId(record)) ===
+        String(scout._id) &&
+      record.category === category
+    );
+
+    if (hasSavedRecord) {
+      setError(
+        `Delete ${scout.fullName}'s saved ${category} record first.`
+      );
+      return;
+    }
+
     if (
-      activeCategory &&
-      activeCategory !== category &&
-      selectedPersonKey === `Scout:${scout.clientKey}`
+      !window.confirm(
+        `Remove ${scout.fullName} from ${category}?`
+      )
     ) {
-      setError(
-        `${scout.fullName} is already selected for ${activeCategory}.`
-      );
       return;
     }
 
-    setSelectedPersonKey(`Scout:${scout.clientKey}`);
-    setActiveCategory(category);
-    setRecordForm(emptyRecordForm());
+    const nextObservation =
+      category === "Observation"
+        ? observationScouts.filter(key => key !== scout.clientKey)
+        : observationScouts;
+
+    const nextChallenge =
+      category === "Challenge"
+        ? challengeScouts.filter(key => key !== scout.clientKey)
+        : challengeScouts;
+
+    setObservationScouts(nextObservation);
+    setChallengeScouts(nextChallenge);
+
+    persistAssignments(nextObservation, nextChallenge);
+
+    setMessage(`${scout.fullName} removed from ${category}.`);
+    setError("");
   };
 
   // Save school profile.
@@ -415,14 +535,45 @@ export default function SchoolPortal() {
 
   // Save all 8 scouts.
   const syncScouts = async () => {
+    const originalParticipants = participants;
+
     const result = await api.put("/participants/sync", {
-      participants
+      participants: originalParticipants
     });
 
     const savedParticipants = attachClientKeys(
-      participants,
+      originalParticipants,
       result.data.participants || []
     );
+
+    // Update category keys if a new scout receives a database ID.
+    const remapKeys = oldKeys =>
+      oldKeys.map(oldKey => {
+        const original = originalParticipants.find(
+          scout => scout.clientKey === oldKey
+        );
+
+        if (!original) return oldKey;
+
+        const saved = savedParticipants.find(
+          scout =>
+            scout._id &&
+            original._id &&
+            String(scout._id) === String(original._id)
+        ) || savedParticipants.find(
+          scout => scout.clientKey === oldKey
+        );
+
+        return saved?.clientKey || oldKey;
+      });
+
+    const nextObservation = remapKeys(observationScouts);
+    const nextChallenge = remapKeys(challengeScouts);
+
+    setObservationScouts(nextObservation);
+    setChallengeScouts(nextChallenge);
+
+    persistAssignments(nextObservation, nextChallenge);
 
     setParticipants(savedParticipants);
 
@@ -440,24 +591,6 @@ export default function SchoolPortal() {
 
     if (scoutError) {
       setError(scoutError);
-      return;
-    }
-
-    const scoutsWithoutRecords = participants.filter(scout => {
-      if (!scout._id) return true;
-
-      return !records.some(record =>
-        String(getRecordParticipantId(record)) ===
-        String(scout._id)
-      );
-    });
-
-    if (scoutsWithoutRecords.length) {
-      setError(
-        `Every scout must have at least one Observation or Challenge. Missing: ${scoutsWithoutRecords
-          .map(scout => scout.fullName || "Unnamed scout")
-          .join(", ")}`
-      );
       return;
     }
 
@@ -503,100 +636,7 @@ export default function SchoolPortal() {
     }
   };
 
-  // Save Observation or Challenge for a scout.
-  const saveScoutRecord = async () => {
-    setMessage("");
-    setError("");
-
-    if (!selectedScout) {
-      setError("Please select a scout first.");
-      return;
-    }
-
-    if (!activeCategory) {
-      setError("Please select Observation or Challenge.");
-      return;
-    }
-
-    if (!recordForm.title.trim()) {
-      setError("Please enter a title.");
-      return;
-    }
-
-    if (!recordForm.description.trim()) {
-      setError("Please enter the details.");
-      return;
-    }
-
-    if (!recordForm.recordDate) {
-      setError("Please select a date.");
-      return;
-    }
-
-    const scoutError = validateScouts();
-
-    if (scoutError) {
-      setError(scoutError);
-      return;
-    }
-
-    const assignedCategory = getScoutCategory(selectedScout);
-
-    if (
-      assignedCategory &&
-      assignedCategory !== activeCategory
-    ) {
-      setError(
-        `${selectedScout.fullName} is already assigned to ${assignedCategory}.`
-      );
-      return;
-    }
-
-    setRecordBusy(true);
-
-    try {
-      await saveProfile();
-
-      const savedParticipants = await syncScouts();
-
-      const savedScout = savedParticipants.find(
-        scout => scout.clientKey === selectedScout.clientKey
-      );
-
-      if (!savedScout?._id) {
-        throw new Error("Could not find the saved scout.");
-      }
-
-      const response = await api.post("/scout-records", {
-        participantId: savedScout._id,
-        category: activeCategory,
-        title: recordForm.title.trim(),
-        description: recordForm.description.trim(),
-        recordDate: recordForm.recordDate
-      });
-
-      setRecords(current => [
-        response.data.record,
-        ...current
-      ]);
-
-      setRecordForm(emptyRecordForm());
-
-      setMessage(
-        `${activeCategory} saved successfully for ${savedScout.fullName}!`
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.message ||
-        "Could not save the record."
-      );
-    } finally {
-      setRecordBusy(false);
-    }
-  };
-
-  // Delete Observation or Challenge.
+  // Delete an existing Observation or Challenge record.
   const deleteScoutRecord = async id => {
     if (!window.confirm("Delete this record?")) return;
 
@@ -606,9 +646,56 @@ export default function SchoolPortal() {
     try {
       await api.delete(`/scout-records/${id}`);
 
-      setRecords(current =>
-        current.filter(record => record._id !== id)
+      const deletedRecord = records.find(
+        record => record._id === id
       );
+
+      const deletedScoutId = deletedRecord
+        ? getRecordParticipantId(deletedRecord)
+        : null;
+
+      const deletedScout = participants.find(
+        scout =>
+          scout._id &&
+          String(scout._id) === String(deletedScoutId)
+      );
+
+      const nextRecords = records.filter(
+        record => record._id !== id
+      );
+
+      setRecords(nextRecords);
+
+      // Remove the category assignment only if no other record
+      // remains for that scout in the same category.
+      if (deletedScout && deletedRecord) {
+        const stillHasCategoryRecord = nextRecords.some(record =>
+          String(getRecordParticipantId(record)) ===
+            String(deletedScoutId) &&
+          record.category === deletedRecord.category
+        );
+
+        if (!stillHasCategoryRecord) {
+          const nextObservation =
+            deletedRecord.category === "Observation"
+              ? observationScouts.filter(
+                  key => key !== deletedScout.clientKey
+                )
+              : observationScouts;
+
+          const nextChallenge =
+            deletedRecord.category === "Challenge"
+              ? challengeScouts.filter(
+                  key => key !== deletedScout.clientKey
+                )
+              : challengeScouts;
+
+          setObservationScouts(nextObservation);
+          setChallengeScouts(nextChallenge);
+
+          persistAssignments(nextObservation, nextChallenge);
+        }
+      }
 
       setMessage("Record deleted successfully.");
     } catch (err) {
@@ -777,18 +864,23 @@ export default function SchoolPortal() {
     </>
   );
 
-  // Observation / Challenge dropdown panel.
+  // Observation / Challenge assignment panel.
   const renderScoutAssignments = category => {
     const isObservation = category === "Observation";
 
-    const assignedScouts = participants.filter(
-      scout => getScoutCategory(scout) === category
-    );
+    const selectedKeys = isObservation
+      ? observationScouts
+      : challengeScouts;
 
-    const dropdownValue =
-      activeCategory === category
-        ? selectedPersonKey.replace("Scout:", "")
-        : "";
+    const otherKeys = isObservation
+      ? challengeScouts
+      : observationScouts;
+
+    const assignedScouts = participants.filter(
+      scout =>
+        selectedKeys.includes(scout.clientKey) ||
+        getScoutCategoryFromRecords(scout, category)
+    );
 
     return (
       <div className="participant-card assignment-panel">
@@ -811,10 +903,10 @@ export default function SchoolPortal() {
         </div>
 
         <label className="assignment-select-label">
-          Select scout
+          Add scout
 
           <select
-            value={dropdownValue}
+            value=""
             onChange={event =>
               handleCategoryScoutChange(event, category)
             }
@@ -824,21 +916,33 @@ export default function SchoolPortal() {
             </option>
 
             {participants.map((scout, index) => {
-              const savedCategory = getScoutCategory(scout);
+              const savedCategory =
+                getScoutCategoryFromRecords(scout, category);
 
-              const selectedElsewhere =
-                isSelectedInOtherCategory(scout, category);
+              const otherSavedCategory =
+                getScoutCategoryFromRecords(
+                  scout,
+                  isObservation ? "Challenge" : "Observation"
+                );
+
+              const selectedInThisCategory =
+                selectedKeys.includes(scout.clientKey) ||
+                savedCategory;
+
+              const selectedInOtherCategory =
+                otherKeys.includes(scout.clientKey) ||
+                otherSavedCategory;
 
               const unavailable =
-                (savedCategory && savedCategory !== category) ||
-                selectedElsewhere;
+                selectedInThisCategory ||
+                selectedInOtherCategory;
 
               let suffix = "";
 
-              if (savedCategory && savedCategory !== category) {
-                suffix = ` — Already in ${savedCategory}`;
-              } else if (selectedElsewhere) {
-                suffix = ` — Selected for ${activeCategory}`;
+              if (selectedInThisCategory) {
+                suffix = ` — Already in ${category}`;
+              } else if (selectedInOtherCategory) {
+                suffix = ` — Already in ${isObservation ? "Challenge" : "Observation"}`;
               }
 
               return (
@@ -859,38 +963,52 @@ export default function SchoolPortal() {
 
         {assignedScouts.length > 0 && (
           <div className="assigned-scout-list">
-            <strong>Already assigned</strong>
+            <strong>Assigned scouts</strong>
 
-            {assignedScouts.map(scout => (
-              <div
-                className="assigned-scout-item"
-                key={scout.clientKey}
-              >
-                <CheckCircle2 size={15} />
-                <span>{scout.fullName}</span>
-              </div>
-            ))}
-          </div>
-        )}
+            {assignedScouts.map(scout => {
+              const hasSavedRecord =
+                getScoutCategoryFromRecords(scout, category);
 
-        {activeCategory === category && selectedScout && (
-          <div className="current-scout-selection">
-            <UserCheck size={16} />
+              return (
+                <div
+                  className="assigned-scout-item"
+                  key={scout.clientKey}
+                >
+                  <CheckCircle2 size={15} />
 
-            <span>
-              Selected: <strong>{selectedScout.fullName}</strong>
-            </span>
+                  <span>{scout.fullName}</span>
+
+                  {!hasSavedRecord && (
+                    <button
+                      type="button"
+                      className="delete-btn"
+                      onClick={() =>
+                        removeScoutAssignment(scout, category)
+                      }
+                      title={`Remove from ${category}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
     );
   };
 
-  const filteredRecords = records.filter(
-    record =>
-      !activeCategory ||
-      record.category === activeCategory
-  );
+  // Check only server records, separately from browser selections.
+  function getScoutCategoryFromRecords(scout, category) {
+    if (!scout?._id) return false;
+
+    return records.some(record =>
+      String(getRecordParticipantId(record)) ===
+        String(scout._id) &&
+      record.category === category
+    );
+  }
 
   if (loading) {
     return (
@@ -987,24 +1105,27 @@ export default function SchoolPortal() {
           </p>
 
           {participants.map((person, index) => {
-            const isSelected =
-              selectedPersonKey === `Scout:${person.clientKey}`;
+            const isObservation =
+              observationScouts.includes(person.clientKey) ||
+              getScoutCategoryFromRecords(person, "Observation");
+
+            const isChallenge =
+              challengeScouts.includes(person.clientKey) ||
+              getScoutCategoryFromRecords(person, "Challenge");
 
             return (
               <div
-                className={`participant-card scout-select-card ${
-                  isSelected ? "selected" : ""
-                }`}
+                className="participant-card scout-select-card"
                 key={person.clientKey}
               >
                 <div className="participant-heading">
                   <div>
                     <h3>Scout {index + 1}</h3>
 
-                    {isSelected && (
+                    {(isObservation || isChallenge) && (
                       <span className="scout-selected-label">
                         <UserCheck size={14} />
-                        Selected for records
+                        {isObservation ? "Observation" : "Challenge"}
                       </span>
                     )}
                   </div>
@@ -1197,61 +1318,61 @@ export default function SchoolPortal() {
           <h2>Observations & Challenges</h2>
 
           <p>
-            Select each scout from the relevant dropdown. A scout can
-            belong to Observation or Challenge, but cannot belong to both.
+            Add multiple scouts to either category. Each scout can
+            belong to Observation or Challenge, but not both.
           </p>
 
-          {/* SIDE-BY-SIDE CATEGORY PANELS */}
           <div className="scout-development-grid">
             {renderScoutAssignments("Observation")}
             {renderScoutAssignments("Challenge")}
           </div>
 
+          {/* EXISTING SAVED RECORDS */}
+          {records.length > 0 && (
+            <>
+              <div className="form-divider" />
 
-          
-          {/* SAVED RECORDS */}
-         
+              <h2>Saved records</h2>
 
-          {filteredRecords.map(record => (
-            <div
-              className="participant-card"
-              key={record._id}
-            >
-              <div className="participant-heading">
-                <div>
-                  <h3>
-                    {record.scoutName ||
-                      record.participant?.fullName ||
-                      "Unknown scout"}
-                  </h3>
-
-                  <strong>{record.title}</strong>
-
-                  <small>{record.category}</small>
-                </div>
-
-                <button
-                  type="button"
-                  className="delete-btn"
-                  onClick={() => deleteScoutRecord(record._id)}
+              {records.map(record => (
+                <div
+                  className="participant-card"
+                  key={record._id}
                 >
-                  <Trash2 size={15} />
-                  Delete
-                </button>
-              </div>
+                  <div className="participant-heading">
+                    <div>
+                      <h3>
+                        {record.scoutName ||
+                          record.participant?.fullName ||
+                          "Unknown scout"}
+                      </h3>
 
+                      <strong>{record.title}</strong>
 
-              <small>
-                <CalendarDays size={13} />
-                {" "}
-                {record.recordDate
-                  ? new Date(record.recordDate).toLocaleDateString()
-                  : ""}
-              </small>
-            </div>
-          ))}
+                      <small>{record.category}</small>
+                    </div>
 
-          
+                    <button
+                      type="button"
+                      className="delete-btn"
+                      onClick={() => deleteScoutRecord(record._id)}
+                    >
+                      <Trash2 size={15} />
+                      Delete
+                    </button>
+                  </div>
+
+                  <small>
+                    <CalendarDays size={13} />
+                    {" "}
+                    {record.recordDate
+                      ? new Date(record.recordDate).toLocaleDateString()
+                      : ""}
+                  </small>
+                </div>
+              ))}
+            </>
+          )}
 
           {/* APPLICATION DOCUMENTS */}
           <div className="form-divider" />
