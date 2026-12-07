@@ -9,7 +9,8 @@ import {
   Trash2,
   Eye,
   Target,
-  CalendarDays
+  CalendarDays,
+  UserCheck
 } from "lucide-react";
 
 import api from "../api";
@@ -112,7 +113,7 @@ export default function SchoolPortal() {
     }));
   };
 
-  // Update leader / guardian information
+  // Update leader / guardian / scout information
   const updatePerson = (setter, index, name, value) => {
     setter(current =>
       current.map((person, i) =>
@@ -171,13 +172,17 @@ export default function SchoolPortal() {
   const removeScout = index => {
     const scout = participants[index];
 
-    const hasRecords = records.some(
-      record =>
-        String(record.participant) === String(scout?._id)
-    );
+    const hasRecords = records.some(record => {
+      const recordParticipant =
+        record.participant?._id || record.participant;
+
+      return (
+        String(recordParticipant) === String(scout?._id)
+      );
+    });
 
     const warning = hasRecords
-      ? "This scout has observation or challenge records. Removing the scout will make those records unavailable from the scout selector. Continue?"
+      ? "This scout has observation or challenge records. Removing this scout may affect the link to those records. Continue?"
       : "Remove this scout?";
 
     if (!window.confirm(warning)) return;
@@ -191,7 +196,22 @@ export default function SchoolPortal() {
       String(selectedScoutId) === String(scout._id)
     ) {
       setSelectedScoutId("");
+      setRecordForm(emptyRecordForm());
     }
+  };
+
+  // Select a scout directly from their information card
+  const selectScout = scout => {
+    if (!scout._id) {
+      setError(
+        "Please save your school registration first before selecting this scout."
+      );
+      return;
+    }
+
+    setSelectedScoutId(scout._id);
+    setMessage("");
+    setError("");
   };
 
   // Save school registration and scouts
@@ -343,7 +363,7 @@ export default function SchoolPortal() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Could not delete record."
+        "Could not delete scout record."
       );
     }
   };
@@ -590,6 +610,11 @@ export default function SchoolPortal() {
 
           <h2>Scout information</h2>
 
+          <p>
+            Fill in each scout's details. You can select a scout
+            directly from their information card below.
+          </p>
+
           <label>
             Number of scouts
 
@@ -602,138 +627,182 @@ export default function SchoolPortal() {
             />
           </label>
 
-          {participants.map((person, index) => (
-            <div
-              className="participant-card"
-              key={person._id || `new-scout-${index}`}
-            >
-              <div className="participant-heading">
-                <h3>Scout {index + 1}</h3>
+          {participants.map((person, index) => {
+            const isSelected =
+              Boolean(person._id) &&
+              String(selectedScoutId) === String(person._id);
 
-                <button
-                  type="button"
-                  className="delete-btn"
-                  onClick={() => removeScout(index)}
-                >
-                  <Trash2 size={15} /> Remove
-                </button>
-              </div>
+            return (
+              <div
+                className={`participant-card scout-select-card ${
+                  isSelected ? "selected" : ""
+                }`}
+                key={person._id || `new-scout-${index}`}
+              >
+                <div className="participant-heading">
+                  <div>
+                    <h3>Scout {index + 1}</h3>
 
-              <div className="form-grid">
-                <label>
-                  Full name
+                    {isSelected && (
+                      <span className="scout-selected-label">
+                        <UserCheck size={14} />
+                        Selected for records
+                      </span>
+                    )}
+                  </div>
 
-                  <input
-                    required
-                    value={person.fullName || ""}
-                    onChange={e =>
-                      updatePerson(
-                        setParticipants,
-                        index,
-                        "fullName",
-                        e.target.value
-                      )
-                    }
-                  />
-                </label>
-
-                <label>
-                  Age
-
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    required
-                    value={person.age || ""}
-                    onChange={e =>
-                      updatePerson(
-                        setParticipants,
-                        index,
-                        "age",
-                        e.target.value
-                      )
-                    }
-                  />
-                </label>
-
-                <label>
-                  Gender
-
-                  <select
-                    required
-                    value={person.gender || ""}
-                    onChange={e =>
-                      updatePerson(
-                        setParticipants,
-                        index,
-                        "gender",
-                        e.target.value
-                      )
-                    }
+                  <button
+                    type="button"
+                    className="delete-btn"
+                    onClick={() => removeScout(index)}
                   >
-                    <option value="">Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                  </select>
-                </label>
+                    <Trash2 size={15} /> Remove
+                  </button>
+                </div>
 
-                <label>
-                  Mobile number
+                <div className="form-grid">
+                  <label>
+                    Full name
 
-                  <input
-                    value={person.mobileNumber || ""}
-                    onChange={e =>
-                      updatePerson(
-                        setParticipants,
-                        index,
-                        "mobileNumber",
-                        e.target.value
-                      )
+                    <input
+                      required
+                      value={person.fullName || ""}
+                      onChange={e =>
+                        updatePerson(
+                          setParticipants,
+                          index,
+                          "fullName",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    Age
+
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      required
+                      value={person.age || ""}
+                      onChange={e =>
+                        updatePerson(
+                          setParticipants,
+                          index,
+                          "age",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    Gender
+
+                    <select
+                      required
+                      value={person.gender || ""}
+                      onChange={e =>
+                        updatePerson(
+                          setParticipants,
+                          index,
+                          "gender",
+                          e.target.value
+                        )
+                      }
+                    >
+                      <option value="">Select gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Mobile number
+
+                    <input
+                      value={person.mobileNumber || ""}
+                      onChange={e =>
+                        updatePerson(
+                          setParticipants,
+                          index,
+                          "mobileNumber",
+                          e.target.value
+                        )
+                      }
+                    />
+                  </label>
+
+                  <label className="wide">
+                    Scout rank / membership
+
+                    <select
+                      required
+                      value={
+                        person.scoutRank ||
+                        person.role ||
+                        ""
+                      }
+                      onChange={e =>
+                        updatePerson(
+                          setParticipants,
+                          index,
+                          "scoutRank",
+                          e.target.value
+                        )
+                      }
+                    >
+                      <option value="">
+                        Select membership
+                      </option>
+
+                      <option value="Cub Scout">Cub Scout</option>
+                      <option value="Scout">Scout</option>
+                      <option value="Senior Scout">Senior Scout</option>
+                      <option value="Rover Scout">Rover Scout</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </label>
+                </div>
+
+                {person.gender === "Female" && (
+                  <p className="error">
+                    This participant will be flagged for admin review
+                    because this is a boys-only hike.
+                  </p>
+                )}
+
+                {/* SELECT SCOUT FROM THIS SAME INFORMATION CARD */}
+                <div className="scout-select-action">
+                  <button
+                    type="button"
+                    className={
+                      isSelected
+                        ? "button button-green"
+                        : "button"
                     }
-                  />
-                </label>
-
-                <label className="wide">
-                  Scout rank / membership
-
-                  <select
-                    required
-                    value={
-                      person.scoutRank ||
-                      person.role ||
-                      ""
-                    }
-                    onChange={e =>
-                      updatePerson(
-                        setParticipants,
-                        index,
-                        "scoutRank",
-                        e.target.value
-                      )
-                    }
+                    disabled={!person._id}
+                    aria-pressed={isSelected}
+                    onClick={() => selectScout(person)}
                   >
-                    <option value="">
-                      Select membership
-                    </option>
+                    <UserCheck size={17} />
 
-                    <option value="Cub Scout">Cub Scout</option>
-                    <option value="Scout">Scout</option>
-                    <option value="Senior Scout">Senior Scout</option>
-                    <option value="Rover Scout">Rover Scout</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </label>
+                    {isSelected
+                      ? "Scout selected"
+                      : "Select this scout"}
+                  </button>
+
+                  {!person._id && (
+                    <small>
+                      Save your school registration first to select this scout.
+                    </small>
+                  )}
+                </div>
               </div>
-
-              {person.gender === "Female" && (
-                <p className="error">
-                  This participant will be flagged for admin review
-                  because this is a boys-only hike.
-                </p>
-              )}
-            </div>
-          ))}
+            );
+          })}
 
           {/* LEADERS */}
           {renderPeople(
@@ -773,8 +842,8 @@ export default function SchoolPortal() {
           <h2>Observations & Challenges</h2>
 
           <p>
-            Select a registered scout and add their observations
-            or challenges.
+            Select a scout using their information card above.
+            Then add an observation or challenge for that scout.
           </p>
 
           <div className="record-tabs">
@@ -813,59 +882,25 @@ export default function SchoolPortal() {
             </button>
           </div>
 
-          <h3>Select a scout</h3>
-
-          <div className="scout-hotbar">
-            {participants
-              .filter(scout => scout._id && scout.fullName?.trim())
-              .map((scout, index) => (
-                <button
-                  type="button"
-                  key={scout._id}
-                  className={
-                    `scout-hotbar-item ${
-                      String(selectedScoutId) === String(scout._id)
-                        ? "active"
-                        : ""
-                    }`
-                  }
-                  onClick={() => {
-                    setSelectedScoutId(scout._id);
-                    setMessage("");
-                    setError("");
-                  }}
-                >
-                  <span>
-                    {String(index + 1).padStart(2, "0")}
+          {/* SELECTED SCOUT RECORD FORM */}
+          {selectedScout ? (
+            <div className="participant-card selected-scout-record">
+              <div className="participant-heading">
+                <div>
+                  <span className="eyebrow dark">
+                    SELECTED SCOUT
                   </span>
 
-                  <strong>{scout.fullName}</strong>
-                </button>
-              ))}
-          </div>
+                  <h3>{selectedScout.fullName}</h3>
 
-          {participants.length === 0 && (
-            <p className="error">
-              Add scouts to your school registration first.
-            </p>
-          )}
+                  <small>
+                    {selectedScout.scoutRank || "Scout"}
+                    {" · "}
+                    {activeCategory}
+                  </small>
+                </div>
 
-          {participants.length > 0 &&
-            !participants.some(scout => scout._id) && (
-              <p className="error">
-                Save your school registration first to register
-                your scouts in the database.
-              </p>
-            )}
-
-          {selectedScout && (
-            <div className="participant-card">
-              <div className="participant-heading">
-                <h3>{selectedScout.fullName}</h3>
-
-                <span>
-                  {activeCategory}
-                </span>
+                <UserCheck size={24} />
               </div>
 
               <div className="form-grid">
@@ -934,6 +969,24 @@ export default function SchoolPortal() {
                   : `Save ${activeCategory}`}
               </button>
             </div>
+          ) : (
+            <div className="participant-card scout-selection-empty">
+              <UserCheck size={30} />
+
+              <h3>No scout selected</h3>
+
+              <p>
+                Go to the Scout Information section above and
+                click "Select this scout" inside the scout's card.
+              </p>
+
+              {participants.some(scout => !scout._id) && (
+                <p className="error">
+                  Some scouts have not been saved yet.
+                  Save your school registration first.
+                </p>
+              )}
+            </div>
           )}
 
           {/* SAVED RECORDS */}
@@ -954,7 +1007,11 @@ export default function SchoolPortal() {
             >
               <div className="participant-heading">
                 <div>
-                  <h3>{record.scoutName}</h3>
+                  <h3>
+                    {record.participant?.fullName ||
+                      record.scoutName}
+                  </h3>
+
                   <strong>{record.title}</strong>
                 </div>
 
