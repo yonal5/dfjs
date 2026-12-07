@@ -87,7 +87,10 @@ const attachClientKeys = (original, saved) => {
 export default function SchoolPortal() {
   const [profile, setProfile] = useState(emptySchoolProfile);
 
-  const [participants, setParticipants] = useState([]);
+  const [participants, setParticipants] = useState(
+    () => Array.from({ length: MAX_SCOUTS }, emptyPerson)
+  );
+
   const [leaders, setLeaders] = useState([]);
   const [guardians, setGuardians] = useState([]);
 
@@ -104,6 +107,10 @@ export default function SchoolPortal() {
   const [busy, setBusy] = useState(false);
   const [recordBusy, setRecordBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Prevent accidental saving if the database already contains
+  // more than the permitted 8 scouts.
+  const [invalidScoutCount, setInvalidScoutCount] = useState(false);
 
   // Load school information, scouts, leaders and records.
   useEffect(() => {
@@ -140,11 +147,26 @@ export default function SchoolPortal() {
           setGuardians(savedProfile.guardians || []);
         }
 
-        setParticipants(
-          prepareParticipants(
-            participantRes.data.participants || []
-          )
+        const loadedScouts = prepareParticipants(
+          participantRes.data.participants || []
         );
+
+        if (loadedScouts.length > MAX_SCOUTS) {
+          setParticipants(loadedScouts.slice(0, MAX_SCOUTS));
+          setInvalidScoutCount(true);
+
+          setError(
+            "This school currently has more than 8 saved scouts. Please contact the administrator to correct the registration."
+          );
+        } else {
+          setParticipants([
+            ...loadedScouts,
+            ...Array.from(
+              { length: MAX_SCOUTS - loadedScouts.length },
+              emptyPerson
+            )
+          ]);
+        }
 
         setRecords(recordsRes.data.records || []);
       } catch (err) {
@@ -206,12 +228,12 @@ export default function SchoolPortal() {
     );
   };
 
-  // Add a person.
+  // Add leaders and guardians.
   const addPerson = setter => {
     setter(current => [...current, emptyPerson()]);
   };
 
-  // Remove a leader, guardian or other person.
+  // Remove leaders and guardians.
   const removePerson = (setter, index, type) => {
     const person = (
       type === "Leader" ? leaders : guardians
@@ -233,79 +255,7 @@ export default function SchoolPortal() {
     );
   };
 
-  // Change the number of scouts. Maximum is 8.
-  const changeParticipantCount = event => {
-    const count = Math.max(
-      0,
-      Math.min(MAX_SCOUTS, Number(event.target.value) || 0)
-    );
-
-    if (count < participants.length) {
-      if (!window.confirm(
-        `Remove the last ${participants.length - count} scout records?`
-      )) {
-        return;
-      }
-    }
-
-    const next = count < participants.length
-      ? participants.slice(0, count)
-      : [
-          ...participants,
-          ...Array.from(
-            { length: count - participants.length },
-            emptyPerson
-          )
-        ];
-
-    setParticipants(next);
-
-    if (
-      !next.some(
-        scout =>
-          `Scout:${scout.clientKey}` === selectedPersonKey
-      )
-    ) {
-      setSelectedPersonKey("");
-      setActiveCategory("");
-      setRecordForm(emptyRecordForm());
-    }
-  };
-
-  // Remove a scout.
-  const removeScout = index => {
-    const scout = participants[index];
-
-    const hasRecords = records.some(record => {
-      const recordParticipant =
-        record.participant?._id || record.participant;
-
-      return (
-        scout?._id &&
-        String(recordParticipant) === String(scout._id)
-      );
-    });
-
-    const warning = hasRecords
-      ? "This scout has observation or challenge records. Removing this scout may affect their record link. Continue?"
-      : "Remove this scout?";
-
-    if (!window.confirm(warning)) return;
-
-    setParticipants(current =>
-      current.filter((_, i) => i !== index)
-    );
-
-    if (
-      selectedPersonKey === `Scout:${scout?.clientKey}`
-    ) {
-      setSelectedPersonKey("");
-      setActiveCategory("");
-      setRecordForm(emptyRecordForm());
-    }
-  };
-
-  // Select a scout or leader directly from their information card.
+  // Select a scout or leader directly from their card.
   const selectPerson = (person, type) => {
     if (!person.fullName?.trim()) {
       setError(
@@ -321,9 +271,46 @@ export default function SchoolPortal() {
     setError("");
   };
 
+  // Validate all 8 scouts.
+  const validateScouts = () => {
+    if (invalidScoutCount) {
+      return "The saved registration has more than 8 scouts. Please contact the administrator.";
+    }
+
+    if (participants.length !== MAX_SCOUTS) {
+      return "Exactly 8 scouts are required.";
+    }
+
+    const incompleteScouts = participants.filter(scout =>
+      !scout.fullName?.trim() ||
+      scout.age === "" ||
+      scout.age === null ||
+      scout.age === undefined ||
+      !Number.isFinite(Number(scout.age)) ||
+      !scout.gender ||
+      !scout.scoutRank
+    );
+
+    if (incompleteScouts.length > 0) {
+      return `Please complete all information for the 8 scouts. ${incompleteScouts.length} scout(s) still need information.`;
+    }
+
+    return "";
+  };
+
   // Save school registration and scouts.
   const save = async event => {
     event.preventDefault();
+
+    setMessage("");
+    setError("");
+
+    const scoutError = validateScouts();
+
+    if (scoutError) {
+      setError(scoutError);
+      return;
+    }
 
     // Every scout must have at least one record.
     const scoutsWithoutRecords = participants.filter(scout => {
@@ -338,14 +325,17 @@ export default function SchoolPortal() {
     });
 
     // Every leader must have at least one record.
-    const leadersWithoutRecords = leaders.filter(leader => {
-      return !records.some(record =>
+    const leadersWithoutRecords = leaders.filter(leader =>
+      !records.some(record =>
         record.subjectType === "Leader" &&
         record.leaderName?.trim() === leader.fullName?.trim()
-      );
-    });
+      )
+    );
 
-    if (scoutsWithoutRecords.length || leadersWithoutRecords.length) {
+    if (
+      scoutsWithoutRecords.length ||
+      leadersWithoutRecords.length
+    ) {
       const missingNames = [
         ...scoutsWithoutRecords.map(
           person => person.fullName || "Unnamed scout"
@@ -362,19 +352,12 @@ export default function SchoolPortal() {
       return;
     }
 
-    if (participants.length > MAX_SCOUTS) {
-      setError("A maximum of 8 scouts can be registered.");
-      return;
-    }
-
     setBusy(true);
-    setMessage("");
-    setError("");
 
     try {
       await api.put("/profile/me", {
         ...profile,
-        participantCount: participants.length,
+        participantCount: MAX_SCOUTS,
         leaderCount: leaders.length,
         otherAdultCount: guardians.length,
         leaders,
@@ -462,6 +445,14 @@ export default function SchoolPortal() {
       return;
     }
 
+    // Do not sync incomplete or incorrectly counted scouts.
+    const scoutError = validateScouts();
+
+    if (scoutError) {
+      setError(scoutError);
+      return;
+    }
+
     setRecordBusy(true);
 
     try {
@@ -470,33 +461,31 @@ export default function SchoolPortal() {
       if (selected.personType === "Scout") {
         let scoutToSave = selected;
 
-        // Save a new scout before creating their record.
-        if (!scoutToSave._id) {
-          await api.put("/profile/me", {
-            ...profile,
-            participantCount: participants.length,
-            leaderCount: leaders.length,
-            otherAdultCount: guardians.length,
-            leaders,
-            guardians
-          });
+        // Save the school profile and all 8 scouts first.
+        await api.put("/profile/me", {
+          ...profile,
+          participantCount: MAX_SCOUTS,
+          leaderCount: leaders.length,
+          otherAdultCount: guardians.length,
+          leaders,
+          guardians
+        });
 
-          const participantRes = await api.put(
-            "/participants/sync",
-            { participants }
-          );
+        const participantRes = await api.put(
+          "/participants/sync",
+          { participants }
+        );
 
-          const savedParticipants = attachClientKeys(
-            participants,
-            participantRes.data.participants || []
-          );
+        const savedParticipants = attachClientKeys(
+          participants,
+          participantRes.data.participants || []
+        );
 
-          setParticipants(savedParticipants);
+        setParticipants(savedParticipants);
 
-          scoutToSave = savedParticipants.find(
-            scout => scout.clientKey === selected.clientKey
-          );
-        }
+        scoutToSave = savedParticipants.find(
+          scout => scout.clientKey === selected.clientKey
+        );
 
         if (!scoutToSave?._id) {
           throw new Error(
@@ -512,7 +501,7 @@ export default function SchoolPortal() {
         // Save the school profile before creating a leader record.
         await api.put("/profile/me", {
           ...profile,
-          participantCount: participants.length,
+          participantCount: MAX_SCOUTS,
           leaderCount: leaders.length,
           otherAdultCount: guardians.length,
           leaders,
@@ -652,6 +641,7 @@ export default function SchoolPortal() {
             <div className="form-grid">
               <label>
                 Full name
+
                 <input
                   required
                   value={person.fullName || ""}
@@ -668,11 +658,10 @@ export default function SchoolPortal() {
 
               <label>
                 Age
+
                 <input
                   type="number"
-                  min="1"
-                  max="100"
-                  value={person.age || ""}
+                  value={person.age ?? ""}
                   onChange={e =>
                     updatePerson(
                       setter,
@@ -686,6 +675,7 @@ export default function SchoolPortal() {
 
               <label>
                 Gender
+
                 <select
                   required
                   value={person.gender || ""}
@@ -706,6 +696,7 @@ export default function SchoolPortal() {
 
               <label>
                 Mobile number
+
                 <input
                   value={person.mobileNumber || ""}
                   onChange={e =>
@@ -721,6 +712,7 @@ export default function SchoolPortal() {
 
               <label className="wide">
                 Role / position
+
                 <select
                   required
                   value={person.role || ""}
@@ -874,25 +866,20 @@ export default function SchoolPortal() {
 
           <div className="participant-heading">
             <h2>Scout information</h2>
-            <span>{participants.length}/{MAX_SCOUTS} scouts</span>
+            <span>{MAX_SCOUTS}/{MAX_SCOUTS} scouts required</span>
           </div>
 
           <p>
-            A maximum of 8 scouts can be registered.
+            Exactly 8 scouts must be registered.
             Select a scout directly from their information card.
           </p>
 
-          <label>
-            Number of scouts
-
-            <input
-              type="number"
-              min="0"
-              max={MAX_SCOUTS}
-              value={participants.length}
-              onChange={changeParticipantCount}
-            />
-          </label>
+          <div className="participant-count-display">
+            <strong>8 Scouts Required</strong>
+            <span>
+              All 8 scout information cards must be completed.
+            </span>
+          </div>
 
           {participants.map((person, index) => {
             const isSelected =
@@ -916,14 +903,6 @@ export default function SchoolPortal() {
                       </span>
                     )}
                   </div>
-
-                  <button
-                    type="button"
-                    className="delete-btn"
-                    onClick={() => removeScout(index)}
-                  >
-                    <Trash2 size={15} /> Remove
-                  </button>
                 </div>
 
                 <div className="form-grid">
@@ -949,10 +928,8 @@ export default function SchoolPortal() {
 
                     <input
                       type="number"
-                      min="1"
-                      max="100"
                       required
-                      value={person.age || ""}
+                      value={person.age ?? ""}
                       onChange={e =>
                         updatePerson(
                           setParticipants,
@@ -1123,7 +1100,9 @@ export default function SchoolPortal() {
 
                     <h3>{selectedPersonDetails.fullName}</h3>
 
-                    <small>{selectedPersonDetails.personType}</small>
+                    <small>
+                      {selectedPersonDetails.personType}
+                    </small>
                   </div>
 
                   <UserCheck size={24} />
@@ -1403,7 +1382,7 @@ export default function SchoolPortal() {
           <button
             type="submit"
             className="button button-green"
-            disabled={busy}
+            disabled={busy || invalidScoutCount}
           >
             {busy
               ? "Saving..."
