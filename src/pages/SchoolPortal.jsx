@@ -1206,11 +1206,6 @@ export default function SchoolPortal() {
             {renderScoutAssignments("Challenge")}
           </div>
 
-          {/* RECORD ENTRY */}
-          {selectedScout && activeCategory && (
-            <div className="participant-card selected-scout-record">
-              </div>
-          )}
 
           {!selectedScout && (
             <div className="participant-card scout-selection-empty">
