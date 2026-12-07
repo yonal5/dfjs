@@ -18,12 +18,17 @@ import Shell from "../components/Shell";
 import FormField from "../components/FormField";
 import { emptySchoolProfile } from "../constants/schoolFields";
 
+const createClientKey = () =>
+  `scout-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 const emptyPerson = () => ({
+  clientKey: createClientKey(),
   fullName: "",
   age: "",
   gender: "",
   mobileNumber: "",
-  role: ""
+  role: "",
+  scoutRank: ""
 });
 
 const emptyRecordForm = () => ({
@@ -32,6 +37,54 @@ const emptyRecordForm = () => ({
   recordDate: new Date().toISOString().slice(0, 10)
 });
 
+// Give every scout a stable frontend key.
+// This allows new, unsaved scouts to be selected.
+const prepareParticipants = participants =>
+  participants.map(person => ({
+    ...person,
+    clientKey: person._id
+      ? `saved-${person._id}`
+      : person.clientKey || createClientKey()
+  }));
+
+// Match saved scouts back to their original frontend keys.
+const attachClientKeys = (original, saved) => {
+  const used = new Set();
+
+  return saved.map((savedScout, savedIndex) => {
+    let originalIndex = original.findIndex((person, index) =>
+      !used.has(index) &&
+      person._id &&
+      String(person._id) === String(savedScout._id)
+    );
+
+    if (originalIndex === -1) {
+      originalIndex = original.findIndex((person, index) =>
+        !used.has(index) &&
+        person.fullName?.trim() === savedScout.fullName?.trim() &&
+        Number(person.age) === Number(savedScout.age) &&
+        person.gender === savedScout.gender &&
+        (person.mobileNumber || "") ===
+          (savedScout.mobileNumber || "") &&
+        (person.scoutRank || "") ===
+          (savedScout.scoutRank || "")
+      );
+    }
+
+    if (originalIndex !== -1) {
+      used.add(originalIndex);
+    }
+
+    return {
+      ...savedScout,
+      clientKey:
+        originalIndex !== -1
+          ? original[originalIndex].clientKey
+          : `saved-${savedScout._id || savedIndex}`
+    };
+  });
+};
+
 export default function SchoolPortal() {
   const [profile, setProfile] = useState(emptySchoolProfile);
 
@@ -39,7 +92,6 @@ export default function SchoolPortal() {
   const [leaders, setLeaders] = useState([]);
   const [guardians, setGuardians] = useState([]);
 
-  // Observation and challenge state
   const [records, setRecords] = useState([]);
   const [activeCategory, setActiveCategory] = useState("Observation");
   const [selectedScoutId, setSelectedScoutId] = useState("");
@@ -80,7 +132,9 @@ export default function SchoolPortal() {
         }
 
         setParticipants(
-          participantRes.data.participants || []
+          prepareParticipants(
+            participantRes.data.participants || []
+          )
         );
 
         setRecords(recordsRes.data.records || []);
@@ -113,7 +167,7 @@ export default function SchoolPortal() {
     }));
   };
 
-  // Update leader / guardian / scout information
+  // Update person information
   const updatePerson = (setter, index, name, value) => {
     setter(current =>
       current.map((person, i) =>
@@ -153,7 +207,17 @@ export default function SchoolPortal() {
 
     setParticipants(current => {
       if (count < current.length) {
-        return current.slice(0, count);
+        const remaining = current.slice(0, count);
+
+        if (
+          !remaining.some(
+            scout => scout.clientKey === selectedScoutId
+          )
+        ) {
+          setSelectedScoutId("");
+        }
+
+        return remaining;
       }
 
       return [
@@ -164,8 +228,6 @@ export default function SchoolPortal() {
         )
       ];
     });
-
-    setSelectedScoutId("");
   };
 
   // Remove a scout
@@ -182,7 +244,7 @@ export default function SchoolPortal() {
     });
 
     const warning = hasRecords
-      ? "This scout has observation or challenge records. Removing this scout may affect the link to those records. Continue?"
+      ? "This scout has observation or challenge records. Removing this scout may affect their record link. Continue?"
       : "Remove this scout?";
 
     if (!window.confirm(warning)) return;
@@ -191,25 +253,21 @@ export default function SchoolPortal() {
       current.filter((_, i) => i !== index)
     );
 
-    if (
-      scout?._id &&
-      String(selectedScoutId) === String(scout._id)
-    ) {
+    if (scout?.clientKey === selectedScoutId) {
       setSelectedScoutId("");
       setRecordForm(emptyRecordForm());
     }
   };
 
-  // Select a scout directly from their information card
+  // Select a scout directly from their information card.
+  // No MongoDB ID is required at this stage.
   const selectScout = scout => {
-    if (!scout._id) {
-      setError(
-        "Please save your school registration first before selecting this scout."
-      );
+    if (!scout.fullName?.trim()) {
+      setError("Please enter the scout's name first.");
       return;
     }
 
-    setSelectedScoutId(scout._id);
+    setSelectedScoutId(scout.clientKey);
     setMessage("");
     setError("");
   };
@@ -237,16 +295,17 @@ export default function SchoolPortal() {
         { participants }
       );
 
-      const savedParticipants =
-        participantRes.data.participants || [];
+      const savedParticipants = attachClientKeys(
+        participants,
+        participantRes.data.participants || []
+      );
 
       setParticipants(savedParticipants);
 
-      // Keep selected scout valid after saving
       if (
         selectedScoutId &&
         !savedParticipants.some(
-          scout => String(scout._id) === String(selectedScoutId)
+          scout => scout.clientKey === selectedScoutId
         )
       ) {
         setSelectedScoutId("");
@@ -289,13 +348,22 @@ export default function SchoolPortal() {
     }
   };
 
-  // Create observation or challenge
+  // Save a scout first if they are new, then save the record.
   const saveScoutRecord = async () => {
     setMessage("");
     setError("");
 
-    if (!selectedScoutId) {
+    const selectedScout = participants.find(
+      scout => scout.clientKey === selectedScoutId
+    );
+
+    if (!selectedScout) {
       setError("Please select a scout first.");
+      return;
+    }
+
+    if (!selectedScout.fullName?.trim()) {
+      setError("Enter the scout's name first.");
       return;
     }
 
@@ -317,8 +385,45 @@ export default function SchoolPortal() {
     setRecordBusy(true);
 
     try {
+      let scoutToSave = selectedScout;
+
+      // If the scout has not been saved yet,
+      // automatically save the school profile and scouts.
+      if (!selectedScout._id) {
+        await api.put("/profile/me", {
+          ...profile,
+          participantCount: participants.length,
+          leaderCount: leaders.length,
+          otherAdultCount: guardians.length,
+          leaders,
+          guardians
+        });
+
+        const participantRes = await api.put(
+          "/participants/sync",
+          { participants }
+        );
+
+        const savedParticipants = attachClientKeys(
+          participants,
+          participantRes.data.participants || []
+        );
+
+        setParticipants(savedParticipants);
+
+        scoutToSave = savedParticipants.find(
+          scout => scout.clientKey === selectedScoutId
+        );
+
+        if (!scoutToSave?._id) {
+          throw new Error(
+            "Could not find the saved scout. Please reload the page."
+          );
+        }
+      }
+
       const response = await api.post("/scout-records", {
-        participantId: selectedScoutId,
+        participantId: scoutToSave._id,
         category: activeCategory,
         title: recordForm.title.trim(),
         description: recordForm.description.trim(),
@@ -333,11 +438,12 @@ export default function SchoolPortal() {
       setRecordForm(emptyRecordForm());
 
       setMessage(
-        `${activeCategory} saved successfully!`
+        `${activeCategory} saved successfully for ${scoutToSave.fullName}!`
       );
     } catch (err) {
       setError(
         err.response?.data?.message ||
+        err.message ||
         "Could not save scout record."
       );
     } finally {
@@ -363,7 +469,7 @@ export default function SchoolPortal() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Could not delete scout record."
+        "Could not delete record."
       );
     }
   };
@@ -519,13 +625,12 @@ export default function SchoolPortal() {
     </>
   );
 
-  // Filter records by category
   const filteredRecords = records.filter(
     record => record.category === activeCategory
   );
 
   const selectedScout = participants.find(
-    scout => String(scout._id) === String(selectedScoutId)
+    scout => scout.clientKey === selectedScoutId
   );
 
   if (loading) {
@@ -570,9 +675,9 @@ export default function SchoolPortal() {
           </div>
         </div>
 
-        {/* SCHOOL REGISTRATION FORM */}
         <form className="profile-card" onSubmit={save}>
 
+          {/* SCHOOL INFORMATION */}
           <span className="eyebrow dark">
             01 / SCHOOL INFORMATION
           </span>
@@ -601,7 +706,7 @@ export default function SchoolPortal() {
             {field("Scout troop / group", "scoutGroup")}
           </div>
 
-          {/* SCOUTS */}
+          {/* SCOUT INFORMATION */}
           <div className="form-divider" />
 
           <span className="eyebrow dark">
@@ -611,8 +716,9 @@ export default function SchoolPortal() {
           <h2>Scout information</h2>
 
           <p>
-            Fill in each scout's details. You can select a scout
-            directly from their information card below.
+            Fill in the scout information below. You can select
+            any scout immediately by clicking the button inside
+            their information card.
           </p>
 
           <label>
@@ -629,15 +735,14 @@ export default function SchoolPortal() {
 
           {participants.map((person, index) => {
             const isSelected =
-              Boolean(person._id) &&
-              String(selectedScoutId) === String(person._id);
+              person.clientKey === selectedScoutId;
 
             return (
               <div
                 className={`participant-card scout-select-card ${
                   isSelected ? "selected" : ""
                 }`}
-                key={person._id || `new-scout-${index}`}
+                key={person.clientKey}
               >
                 <div className="participant-heading">
                   <div>
@@ -774,7 +879,7 @@ export default function SchoolPortal() {
                   </p>
                 )}
 
-                {/* SELECT SCOUT FROM THIS SAME INFORMATION CARD */}
+                {/* SELECT DIRECTLY FROM THIS SCOUT CARD */}
                 <div className="scout-select-action">
                   <button
                     type="button"
@@ -783,7 +888,7 @@ export default function SchoolPortal() {
                         ? "button button-green"
                         : "button"
                     }
-                    disabled={!person._id}
+                    disabled={!person.fullName?.trim()}
                     aria-pressed={isSelected}
                     onClick={() => selectScout(person)}
                   >
@@ -794,9 +899,9 @@ export default function SchoolPortal() {
                       : "Select this scout"}
                   </button>
 
-                  {!person._id && (
+                  {!person.fullName?.trim() && (
                     <small>
-                      Save your school registration first to select this scout.
+                      Enter the scout's name to select them.
                     </small>
                   )}
                 </div>
@@ -842,8 +947,8 @@ export default function SchoolPortal() {
           <h2>Observations & Challenges</h2>
 
           <p>
-            Select a scout using their information card above.
-            Then add an observation or challenge for that scout.
+            Select a scout from their information card above,
+            then create an observation or challenge for them.
           </p>
 
           <div className="record-tabs">
@@ -882,7 +987,7 @@ export default function SchoolPortal() {
             </button>
           </div>
 
-          {/* SELECTED SCOUT RECORD FORM */}
+          {/* RECORD FORM */}
           {selectedScout ? (
             <div className="participant-card selected-scout-record">
               <div className="participant-heading">
@@ -976,16 +1081,9 @@ export default function SchoolPortal() {
               <h3>No scout selected</h3>
 
               <p>
-                Go to the Scout Information section above and
-                click "Select this scout" inside the scout's card.
+                Click "Select this scout" inside any scout's
+                information card above.
               </p>
-
-              {participants.some(scout => !scout._id) && (
-                <p className="error">
-                  Some scouts have not been saved yet.
-                  Save your school registration first.
-                </p>
-              )}
             </div>
           )}
 
