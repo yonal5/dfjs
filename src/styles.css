@@ -2232,3 +2232,407 @@ select {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* FINAL RESPONSIVE FIXES
+   These rules intentionally come last to override older duplicate media queries.
+*/
+
+/* Keep the hero logo/stamp correctly sized and prevent flex shrinking. */
+.hero-stamp {
+  box-sizing: border-box;
+  flex: 0 0 125px;
+}
+
+.hero-stamp img,
+.hero-stamp svg {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.school-logo {
+  min-width: 0;
+}
+
+.school-logo img {
+  display: block;
+  flex: 0 0 65px;
+  width: 65px;
+  height: 65px;
+  max-width: none;
+  object-fit: contain;
+}
+
+/* Tablet and mobile navigation/layout refinements. */
+@media (max-width: 900px) {
+  .hero-stamp {
+    flex-basis: 105px;
+    width: 105px;
+    height: 105px;
+  }
+
+  .admin-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-stamp {
+    width: 100px !important;
+    height: 100px !important;
+    flex: 0 0 100px;
+    right: 6%;
+    bottom: 22px;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .hero-stamp img {
+    width: 66px !important;
+    height: 66px !important;
+    max-width: none !important;
+    flex: 0 0 66px;
+    object-fit: contain;
+  }
+
+  .hero-stamp svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .school-logo img {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+  }
+
+  .admin-content,
+  .admin-card,
+  .profile-card,
+  .participant-card {
+    min-width: 0;
+  }
+
+  .admin-content-head,
+  .admin-card-head,
+  .profile-section-heading {
+    min-width: 0;
+  }
+
+  .admin-head-actions {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-stamp {
+    width: 120px !important;
+    height: 120px !important;
+    flex-basis: 120px;
+    right: 5%;
+    bottom: 18px;
+  }
+
+  .hero-stamp img {
+    width: 80px !important;
+    height: 80px !important;
+    flex-basis: 80px;
+  }
+
+  .school-logo img {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  .school-logo span {
+    font-size: 14px;
+  }
+}
+/* Avoid oversized page elements causing horizontal scrolling. */
+@media (max-width: 760px) {
+  .form-grid > *,
+  .admin-form-grid > *,
+  .school-details-grid > *,
+  .stats-grid > *,
+  .admin-stat-grid > *,
+  .profile-stat-grid > * {
+    min-width: 0;
+  }
+
+  .upload-row,
+  .admin-toolbar,
+  .admin-form-actions {
+    max-width: 100%;
+  }
+
+  .admin-table-wrap,
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+.record-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.scout-hotbar {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 3px 18px;
+  margin-bottom: 16px;
+  scrollbar-width: thin;
+}
+
+.scout-hotbar-item {
+  flex: 0 0 auto;
+  min-width: 125px;
+  max-width: 190px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: 0.2s ease;
+}
+
+.scout-hotbar-item span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.scout-hotbar-item strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scout-hotbar-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.scout-hotbar-item.active {
+  background: var(--primary);
+  border-color: var(--accent);
+  color: var(--text-light);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.scout-hotbar-item.active span {
+  color: var(--accent);
+}
+
+@media (max-width: 420px) {
+  .record-tabs {
+    gap: 8px;
+  }
+
+  .record-tabs button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .scout-hotbar-item {
+    min-width: 115px;
+  }
+}
+
+/* Selectable scout information cards */
+
+.scout-select-card {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.scout-select-card.selected {
+  border: 2px solid var(--accent, #D9A621);
+  box-shadow: 0 0 0 3px rgba(217, 166, 33, 0.15);
+}
+
+.scout-select-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.scout-select-action small {
+  color: var(--muted, #737A73);
+  font-size: 0.82rem;
+}
+
+.scout-selected-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #247747;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.selected-scout-record {
+  border: 2px solid var(--accent, #D9A621);
+}
+
+.scout-selection-empty {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.scout-selection-empty > svg {
+  margin-bottom: 10px;
+}
+
+.scout-selection-empty p {
+  max-width: 500px;
+  margin: 8px auto;
+}
+
+.scout-select-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scout-select-card.selected,
+.selected-scout-record {
+  border: 2px solid var(--accent, #D9A621);
+  box-shadow: 0 0 0 3px rgba(217, 166, 33, 0.15);
+}
+
+.scout-select-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.scout-select-action small {
+  color: var(--muted, #737A73);
+  font-size: 0.82rem;
+}
+
+.scout-selected-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #247747;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.scout-selection-empty {
+  text-align: center;
+  padding: 30px 20px;
+}
+/* ADMIN DEPARTMENT ACCESS */
+
+.admin-access-section {
+  padding: 75px 7%;
+  background: var(--surface, #F5F4ED);
+}
+
+.admin-access-heading {
+  max-width: 650px;
+  margin-bottom: 35px;
+}
+
+.admin-access-heading h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 12px 0;
+}
+
+.admin-access-heading p {
+  color: #777;
+  line-height: 1.7;
+}
+
+.admin-access-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-access-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 220px;
+  padding: 25px;
+  border: 1px solid rgba(20, 26, 20, 0.1);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--primary, #141A14);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-access-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+}
+
+.admin-access-card > svg {
+  color: #B58A18;
+  margin-bottom: 20px;
+}
+
+.admin-access-card h3 {
+  font-size: 17px;
+  margin: 0 0 9px;
+}
+
+.admin-access-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #777;
+  margin: 0 0 20px;
+}
+
+.admin-access-card span {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #997512;
+}
+
+@media (max-width: 1000px) {
+  .admin-access-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .admin-access-section {
+    padding: 50px 5%;
+  }
+
+  .admin-access-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-access-card {
+    min-height: 180px;
+  }
+}

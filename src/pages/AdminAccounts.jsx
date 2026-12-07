@@ -1,0 +1,241 @@
+import { useEffect, useState } from "react";
+import { ShieldCheck, Save, RefreshCw } from "lucide-react";
+import api from "../api";
+import Shell from "../components/Shell";
+
+const departments = [
+  {
+    id: "registration",
+    name: "Registration Centre Organisers"
+  },
+  {
+    id: "event",
+    name: "Event Organisers"
+  },
+  {
+    id: "checkpoint",
+    name: "Checkpoint Assessors / Point Officers"
+  }
+];
+
+export default function AdminAccounts() {
+  const [accounts, setAccounts] = useState([]);
+  const [forms, setForms] = useState({});
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const loadAccounts = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data } = await api.get("/admin/accounts");
+
+      setAccounts(data.accounts || []);
+
+      const nextForms = {};
+
+      departments.forEach(department => {
+        const account = (data.accounts || []).find(
+          item => item.adminType === department.id
+        );
+
+        nextForms[department.id] = {
+          name: account?.name || "",
+          email: account?.email || "",
+          password: ""
+        };
+      });
+
+      setForms(nextForms);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Could not load admin accounts."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAccounts();
+  }, []);
+
+  const changeField = (department, field, value) => {
+    setForms(previous => ({
+      ...previous,
+      [department]: {
+        ...previous[department],
+        [field]: value
+      }
+    }));
+  };
+
+  const saveAccount = async department => {
+    const form = forms[department];
+
+    if (!form?.name?.trim() || !form?.email?.trim()) {
+      setError("Please enter the department name and email.");
+      return;
+    }
+
+    setBusy(department);
+    setMessage("");
+    setError("");
+
+    try {
+      const { data } = await api.put(
+        `/admin/accounts/${department}`,
+        form
+      );
+
+      setMessage(data.message);
+      await loadAccounts();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Could not save this account."
+      );
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <Shell admin>
+      <main className="admin-content" style={{ minHeight: "75vh" }}>
+        <span className="eyebrow dark">
+          MAIN ADMINISTRATION
+        </span>
+
+        <h1>Department accounts</h1>
+
+        <p>
+          Create and update the shared login credentials for
+          each administration department.
+        </p>
+
+        {message && <div className="success">{message}</div>}
+        {error && <div className="error">{error}</div>}
+
+        {loading ? (
+          <p>Loading accounts...</p>
+        ) : (
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: 20,
+            marginTop: 25
+          }}>
+            {departments.map(department => {
+              const form = forms[department.id] || {};
+              const exists = accounts.some(
+                account => account.adminType === department.id
+              );
+
+              return (
+                <section
+                  className="admin-card"
+                  key={department.id}
+                >
+                  <ShieldCheck size={25} />
+
+                  <h2>{department.name}</h2>
+
+                  <p>
+                    {exists
+                      ? "Update the existing shared account."
+                      : "Create the shared department account."}
+                  </p>
+
+                  <form
+                    onSubmit={event => {
+                      event.preventDefault();
+                      saveAccount(department.id);
+                    }}
+                  >
+                    <label>
+                      Account name
+                      <input
+                        value={form.name || ""}
+                        onChange={event =>
+                          changeField(
+                            department.id,
+                            "name",
+                            event.target.value
+                          )
+                        }
+                        required
+                      />
+                    </label>
+
+                    <label>
+                      Department email
+                      <input
+                        type="email"
+                        value={form.email || ""}
+                        onChange={event =>
+                          changeField(
+                            department.id,
+                            "email",
+                            event.target.value
+                          )
+                        }
+                        required
+                      />
+                    </label>
+
+                    <label>
+                      {exists
+                        ? "New password (leave blank to keep current)"
+                        : "Password"}
+                      <input
+                        type="password"
+                        minLength={8}
+                        value={form.password || ""}
+                        onChange={event =>
+                          changeField(
+                            department.id,
+                            "password",
+                            event.target.value
+                          )
+                        }
+                        required={!exists}
+                        autoComplete="new-password"
+                      />
+                    </label>
+
+                    <button
+                      className="button button-green full"
+                      type="submit"
+                      disabled={busy === department.id}
+                    >
+                      <Save size={16} />
+                      {busy === department.id
+                        ? "Saving..."
+                        : exists
+                          ? "Update account"
+                          : "Create account"}
+                    </button>
+                  </form>
+                </section>
+              );
+            })}
+          </div>
+        )}
+
+        <button
+          className="button"
+          style={{ marginTop: 20 }}
+          onClick={loadAccounts}
+          disabled={loading}
+        >
+          <RefreshCw size={16} /> Refresh accounts
+        </button>
+      </main>
+    </Shell>
+  );
+}

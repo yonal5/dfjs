@@ -1,12 +1,20 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import { AuthProvider } from "./auth";
-import ProfilePage from "./pages/ProfilePage";
-import ProtectedRoute from "./components/ProtectedRoute";
+
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
+import AdminLogin from "./pages/AdminLogin";
+
 import SchoolPortal from "./pages/SchoolPortal";
+import ProfilePage from "./pages/ProfilePage";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminAccounts from "./pages/AdminAccounts";
+import RegistrationDashboard from "./pages/RegistrationDashboard";
+import EventDashboard from "./pages/EventDashboard";
+import CheckpointDashboard from "./pages/CheckpointDashboard";
+
+import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 
 function AppRoutes() {
@@ -14,9 +22,39 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
 
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
-      <Route path="*" element={<NotFound />} />
+      {/* School account pages */}
+      <Route
+        path="/login"
+        element={<AuthPage mode="login" />}
+      />
+
+      <Route
+        path="/register"
+        element={<AuthPage mode="register" />}
+      />
+
+      {/* Separate administrator login pages */}
+      <Route
+        path="/admin/login/main"
+        element={<AdminLogin adminType="main" />}
+      />
+
+      <Route
+        path="/admin/login/registration"
+        element={<AdminLogin adminType="registration" />}
+      />
+
+      <Route
+        path="/admin/login/event"
+        element={<AdminLogin adminType="event" />}
+      />
+
+      <Route
+        path="/admin/login/checkpoint"
+        element={<AdminLogin adminType="checkpoint" />}
+      />
+
+      {/* School portal */}
       <Route
         path="/portal"
         element={
@@ -25,6 +63,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/profile"
         element={
@@ -33,17 +72,53 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+      {/* Main Admin */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute admin>
+          <ProtectedRoute adminType="main">
             <AdminDashboard />
           </ProtectedRoute>
         }
       />
+      <Route
+          path="/admin/accounts"
+          element={
+            <ProtectedRoute adminType="main">
+              <AdminAccounts />
+            </ProtectedRoute>
+          }
+        />
+      {/* Department dashboards */}
+      <Route
+        path="/admin/registration"
+        element={
+          <ProtectedRoute adminType="registration">
+            <RegistrationDashboard />
+          </ProtectedRoute>
+        }
+      />
 
-      {/* Redirect every unknown page to homepage */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="/admin/events"
+        element={
+          <ProtectedRoute adminType="event">
+            <EventDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin/checkpoints"
+        element={
+          <ProtectedRoute adminType="checkpoint">
+            <CheckpointDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
