@@ -1207,19 +1207,7 @@ export default function SchoolPortal() {
           </div>
 
 
-          {!selectedScout && (
-            <div className="participant-card scout-selection-empty">
-              <UserCheck size={30} />
-
-              <h3>Select a scout</h3>
-
-              <p>
-                Choose a scout from the Observation or Challenge
-                dropdown above to add their record.
-              </p>
-            </div>
-          )}
-
+          
           {/* SAVED RECORDS */}
           <div className="form-divider" />
 
