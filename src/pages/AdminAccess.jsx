@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import {
   ShieldCheck,
@@ -87,11 +88,9 @@ export default function AdminAccess() {
 
                 <div className="department-card-content">
                   <h2>{department.title}</h2>
-
                   <p className="department-description">
                     {department.description}
                   </p>
-
                   <p className="department-detail">
                     {department.detail}
                   </p>
