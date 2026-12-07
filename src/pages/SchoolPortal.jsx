@@ -1209,10 +1209,7 @@ export default function SchoolPortal() {
           {/* RECORD ENTRY */}
           {selectedScout && activeCategory && (
             <div className="participant-card selected-scout-record">
-              <div className="participant-heading">
-             
-           
-            </div></div>
+              </div>
           )}
 
           {!selectedScout && (
