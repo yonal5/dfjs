@@ -1486,7 +1486,50 @@ export default function SchoolPortal() {
               }))
             }
           />
+
+          {/* REGISTRATION SUBMISSION */}
+          <div className="form-divider" />
+
+          {error && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
+
+          {message && (
+            <div className="success" role="status">
+              <CheckCircle2 size={18} />
+              {message}
+            </div>
+          )}
+
+          <div className="registration-submit">
+            <div>
+              <h3>Ready to submit?</h3>
+              <p>
+                Review your school information and all 8 scouts
+                before saving your registration.
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              className="button button-green"
+              disabled={busy}
+            >
+              {busy ? (
+                "Saving registration..."
+              ) : (
+                <>
+                  <CheckCircle2 size={17} />
+                  Register / Save Registration
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+          </div>
         </form>
+
       </main>
     </Shell>
   );
