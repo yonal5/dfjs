@@ -1,3 +1,4 @@
+
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 
@@ -20,49 +21,18 @@ export default function ProtectedRoute({
     return <Navigate to="/login" replace />;
   }
 
+  // Every admin account can access every admin department.
   if (admin || adminType) {
     if (user.role !== "admin") {
       return <Navigate to="/portal" replace />;
     }
 
-    // Main Admin can open every department dashboard.
-    if (
-      adminType &&
-      user.adminType !== "main" &&
-      user.adminType !== adminType
-    ) {
-      const destinations = {
-        main: "/admin",
-        registration: "/admin/registration",
-        event: "/admin/events",
-        checkpoint: "/admin/checkpoints"
-      };
-
-      return (
-        <Navigate
-          to={destinations[user.adminType] || "/"}
-          replace
-        />
-      );
-    }
-
     return children;
   }
 
+  // Keep school accounts out of admin pages.
   if (user.role === "admin") {
-    const destinations = {
-      main: "/admin",
-      registration: "/admin/registration",
-      event: "/admin/events",
-      checkpoint: "/admin/checkpoints"
-    };
-
-    return (
-      <Navigate
-        to={destinations[user.adminType] || "/admin"}
-        replace
-      />
-    );
+    return <Navigate to="/admin" replace />;
   }
 
   return children;
