@@ -83,13 +83,13 @@ function AppRoutes() {
         }
       />
       <Route
-          path="/admin/accounts"
-          element={
-            <ProtectedRoute adminType="main">
-              <AdminAccounts />
-            </ProtectedRoute>
-          }
-        />
+        path="/admin/accounts"
+        element={
+          <ProtectedRoute mainOnly>
+            <AdminAccounts />
+          </ProtectedRoute>
+        }
+      />
       {/* Department dashboards */}
       <Route
         path="/admin/registration"

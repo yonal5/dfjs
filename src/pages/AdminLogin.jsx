@@ -50,36 +50,34 @@ export default function AdminLogin({ adminType }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const submit = async event => {
-    event.preventDefault();
+  
+const submit = async event => {
+  event.preventDefault();
 
-    setBusy(true);
-    setError("");
+  setBusy(true);
+  setError("");
 
-    try {
-      const user = await loginAdmin(
-        adminType,
-        email,
-        password
-      );
+  try {
+    await loginAdmin(adminType, email, password);
 
-      const destinations = {
-        main: "/admin",
-        registration: "/admin/registration",
-        event: "/admin/events",
-        checkpoint: "/admin/checkpoints"
-      };
+    const destinations = {
+      main: "/admin",
+      registration: "/admin/registration",
+      event: "/admin/events",
+      checkpoint: "/admin/checkpoints"
+    };
 
-      navigate(destinations[user.adminType] || "/");
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to sign in. Please check your credentials."
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+    navigate(destinations[adminType] || "/admin");
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Unable to sign in. Please check your credentials."
+    );
+  } finally {
+    setBusy(false);
+  }
+};
+
 
   if (!department) {
     return <div>Invalid administrator department.</div>;

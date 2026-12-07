@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -45,17 +46,21 @@ export function AuthProvider({ children }) {
       password
     });
 
+  // School login only.
   const login = (email, password) =>
     authenticate("/auth/login", {
       email,
-      password
+      password,
+      loginMode: "school"
     });
 
+  // Any administrator can use any department login page.
   const loginAdmin = (adminType, email, password) =>
     authenticate("/auth/login", {
       email,
       password,
-      expectedAdminType: adminType
+      loginMode: "admin",
+      requestedDepartment: adminType
     });
 
   const logout = () => {

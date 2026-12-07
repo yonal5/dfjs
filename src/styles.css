@@ -2600,94 +2600,311 @@ select {
   text-align: center;
   padding: 30px 20px;
 }
-/* ADMIN DEPARTMENT ACCESS */
 
-.admin-access-section {
-  padding: 75px 7%;
-  background: var(--surface, #F5F4ED);
-}
 
-.admin-access-heading {
-  max-width: 650px;
-  margin-bottom: 35px;
-}
+/* SCOUT DEVELOPMENT ASSIGNMENTS */
 
-.admin-access-heading h2 {
-  font-family: "Playfair Display", serif;
-  font-size: clamp(30px, 4vw, 44px);
-  margin: 12px 0;
-}
-
-.admin-access-heading p {
-  color: #777;
-  line-height: 1.7;
-}
-
-.admin-access-grid {
+.scout-development-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
 }
 
-.admin-access-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 220px;
-  padding: 25px;
-  border: 1px solid rgba(20, 26, 20, 0.1);
+.assignment-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(43, 43, 33, 0.12);
   border-radius: 16px;
   background: #fff;
-  color: var(--primary, #141A14);
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.admin-access-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+.observation-panel {
+  border-top: 4px solid #66866a;
 }
 
-.admin-access-card > svg {
-  color: #B58A18;
-  margin-bottom: 20px;
+.challenge-panel {
+  border-top: 4px solid #c18a43;
 }
 
-.admin-access-card h3 {
-  font-size: 17px;
-  margin: 0 0 9px;
+.assignment-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
 }
 
-.admin-access-card p {
-  font-size: 13px;
-  line-height: 1.6;
+.assignment-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #f1f3ec;
+  color: #393e46;
+}
+
+.assignment-panel-heading h3 {
+  margin: 0 0 4px;
+}
+
+.assignment-panel-heading small {
   color: #777;
-  margin: 0 0 20px;
 }
 
-.admin-access-card span {
-  margin-top: auto;
-  font-size: 13px;
+.assignment-count {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1f3ec;
   font-weight: 700;
-  color: #997512;
 }
 
-@media (max-width: 1000px) {
-  .admin-access-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.assignment-add-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
 }
 
-@media (max-width: 550px) {
-  .admin-access-section {
-    padding: 50px 5%;
-  }
+.assignment-add-grid label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
 
-  .admin-access-grid {
+.assignment-add-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #deded6;
+  border-radius: 9px;
+  background: #fff;
+  color: #393e46;
+  font: inherit;
+  outline: none;
+}
+
+.assignment-add-grid select:focus {
+  border-color: #66866a;
+}
+
+.assigned-people-area {
+  margin-top: 24px;
+}
+
+.assigned-people-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  font-size: 13px;
+  color: #555;
+}
+
+.assigned-people-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.assigned-person-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e9e9e2;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.assigned-person-card:hover {
+  border-color: #b7c4ae;
+  transform: translateY(-1px);
+}
+
+.leader-assigned-card {
+  background: #faf9f5;
+}
+
+.assigned-person-avatar {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e9eee5;
+  color: #393e46;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.leader-assigned-card .assigned-person-avatar {
+  background: #f2e9d9;
+}
+
+.assigned-person-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.assigned-person-info strong {
+  overflow: hidden;
+  color: #30352e;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assigned-person-info span {
+  color: #858579;
+  font-size: 11px;
+}
+
+.assignment-remove-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #f7eeee;
+  color: #a64d42;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.assignment-remove-btn:hover {
+  background: #f0dada;
+}
+
+.assigned-saved-icon {
+  display: grid;
+  place-items: center;
+  color: #66866a;
+}
+
+.assignment-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 14px;
+  border: 1px dashed #d8d8ce;
+  border-radius: 12px;
+  color: #99998e;
+  text-align: center;
+}
+
+.assignment-empty p {
+  margin: 10px 0 4px;
+  color: #555;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.assignment-empty small {
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .scout-development-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .admin-access-card {
-    min-height: 180px;
+@media (max-width: 420px) {
+  .assignment-panel {
+    padding: 15px;
   }
+
+  .assigned-person-card {
+    padding: 10px;
+  }
+}
+/* Admin cards - 2 × 2 layout */
+.hero-content {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.hero-content .admin-access-card {
+  flex: 0 0 calc(50% - 10px);
+  width: calc(50% - 10px);
+  min-width: 0;
+  min-height: 145px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.hero-content .admin-access-card > svg {
+  width: 21px;
+  height: 21px;
+}
+
+.hero-content .admin-access-card h3 {
+  font-size: 14px;
+  margin: 3px 0;
+}
+
+.hero-content .admin-access-card p {
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.hero-content .admin-access-card span {
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .hero-content .admin-access-card {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
+/* Soft, matching admin access cards */
+.hero-content .admin-access-card {
+  background: #F5F4ED;
+  color: #393E32;
+  border: 1px solid rgba(217, 166, 33, 0.35);
+  box-shadow: 0 5px 15px rgba(20, 26, 20, 0.07);
+  border-radius: 14px;
+  transition: all 0.25s ease;
+}
+
+.hero-content .admin-access-card > svg {
+  color: #B58A24;
+}
+
+.hero-content .admin-access-card h3 {
+  color: #2B3529;
+}
+
+.hero-content .admin-access-card p {
+  color: #77796D;
+}
+
+.hero-content .admin-access-card span {
+  color: #A47C1C;
+  font-weight: 600;
+}
+
+.hero-content .admin-access-card:hover {
+  background: #EEEDE2;
+  border-color: #D9A621;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(20, 26, 20, 0.1);
 }
