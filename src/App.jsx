@@ -5,7 +5,7 @@ import { AuthProvider } from "./auth";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
-
+import AdminAccess from "./pages/AdminAccess";
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -122,7 +122,7 @@ function AppRoutes() {
     </Routes>
   );
 }
-
+<Route path="/admin-access" element={<AdminAccess />} />
 export default function App() {
   return (
     <AuthProvider>
