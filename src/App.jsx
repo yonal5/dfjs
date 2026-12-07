@@ -1,13 +1,15 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+
+import { Routes, Route } from "react-router-dom";
 
 import { AuthProvider } from "./auth";
 
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
-import AdminAccess from "./pages/AdminAccess";
+
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
+
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminAccounts from "./pages/AdminAccounts";
 import RegistrationDashboard from "./pages/RegistrationDashboard";
@@ -22,7 +24,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
 
-      {/* School account pages */}
+      {/* School authentication */}
       <Route
         path="/login"
         element={<AuthPage mode="login" />}
@@ -54,7 +56,7 @@ function AppRoutes() {
         element={<AdminLogin adminType="checkpoint" />}
       />
 
-      {/* School portal */}
+      {/* School pages */}
       <Route
         path="/portal"
         element={
@@ -73,7 +75,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Main Admin */}
+      {/* Main Administrator */}
       <Route
         path="/admin"
         element={
@@ -82,15 +84,17 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/admin/accounts"
         element={
           <ProtectedRoute mainOnly>
             <AdminAccounts />
           </ProtectedRoute>
-        }   
+        }
       />
-      {/* Department dashboards */}
+
+      {/* Registration Centre */}
       <Route
         path="/admin/registration"
         element={
@@ -100,6 +104,7 @@ function AppRoutes() {
         }
       />
 
+      {/* Event Organiser */}
       <Route
         path="/admin/events"
         element={
@@ -109,6 +114,7 @@ function AppRoutes() {
         }
       />
 
+      {/* Checkpoint Assessor */}
       <Route
         path="/admin/checkpoints"
         element={
@@ -122,7 +128,7 @@ function AppRoutes() {
     </Routes>
   );
 }
-<Route path="/admin-access" element={<AdminAccess />} />
+
 export default function App() {
   return (
     <AuthProvider>

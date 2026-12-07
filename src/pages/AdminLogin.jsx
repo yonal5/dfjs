@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -16,25 +17,29 @@ const departments = {
   main: {
     title: "Main Administrator",
     subtitle: "Complete system management and control.",
-    icon: ShieldCheck
+    icon: ShieldCheck,
+    destination: "/admin"
   },
 
   registration: {
     title: "Registration Centre",
     subtitle: "Manage schools, scouts and registrations.",
-    icon: ClipboardList
+    icon: ClipboardList,
+    destination: "/admin/registration"
   },
 
   event: {
     title: "Event Organiser",
     subtitle: "Manage Scout Hike events and participants.",
-    icon: CalendarDays
+    icon: CalendarDays,
+    destination: "/admin/events"
   },
 
   checkpoint: {
     title: "Checkpoint Assessor",
     subtitle: "Manage checkpoint assessments and scores.",
-    icon: MapPinCheck
+    icon: MapPinCheck,
+    destination: "/admin/checkpoints"
   }
 };
 
@@ -43,45 +48,39 @@ export default function AdminLogin({ adminType }) {
   const navigate = useNavigate();
 
   const department = departments[adminType];
-  const Icon = department?.icon || ShieldCheck;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  
-const submit = async event => {
-  event.preventDefault();
+  const submit = async event => {
+    event.preventDefault();
 
-  setBusy(true);
-  setError("");
+    setBusy(true);
+    setError("");
 
-  try {
-    await loginAdmin(adminType, email, password);
+    try {
+      await loginAdmin(adminType, email.trim(), password);
 
-    const destinations = {
-      main: "/admin",
-      registration: "/admin/registration",
-      event: "/admin/events",
-      checkpoint: "/admin/checkpoints"
-    };
-
-    navigate(destinations[adminType] || "/admin");
-  } catch (err) {
-    setError(
-      err.response?.data?.message ||
-      "Unable to sign in. Please check your credentials."
-    );
-  } finally {
-    setBusy(false);
-  }
-};
-
+      navigate(department.destination, {
+        replace: true
+      });
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Unable to sign in. Please check your credentials."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (!department) {
     return <div>Invalid administrator department.</div>;
   }
+
+  const Icon = department.icon;
 
   return (
     <Shell>
@@ -92,10 +91,7 @@ const submit = async event => {
             SCOUT HIKE ADMINISTRATION
           </span>
 
-          <h1>
-            Admin<br />
-            <em>access.</em>
-          </h1>
+          <h1>Admin<br /><em>access.</em></h1>
 
           <p>
             Secure access for authorised Scout Hike programme
@@ -133,6 +129,7 @@ const submit = async event => {
               <h2 style={{ margin: 0 }}>
                 {department.title}
               </h2>
+
               <p style={{ margin: "5px 0 0", fontSize: 13 }}>
                 {department.subtitle}
               </p>
@@ -164,11 +161,10 @@ const submit = async event => {
               />
             </label>
 
-            {error && (
-              <div className="error">{error}</div>
-            )}
+            {error && <div className="error">{error}</div>}
 
             <button
+              type="submit"
               className="button button-green full"
               disabled={busy}
             >

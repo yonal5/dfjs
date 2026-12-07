@@ -2,6 +2,13 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 
+const destinations = {
+  main: "/admin",
+  registration: "/admin/registration",
+  event: "/admin/events",
+  checkpoint: "/admin/checkpoints"
+};
+
 export default function ProtectedRoute({
   children,
   admin = false,
@@ -9,15 +16,13 @@ export default function ProtectedRoute({
   mainOnly = false
 }) {
   const { user, loading } = useAuth();
-  const destinations = {
-    main: "/admin",
-    registration: "/admin/registration",
-    event: "/admin/events",
-    checkpoint: "/admin/checkpoints"
-  };
 
   if (loading) {
     return <div className="loading">Preparing your trail...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
   }
 
   if (admin || adminType || mainOnly) {
@@ -26,7 +31,12 @@ export default function ProtectedRoute({
     }
 
     if (mainOnly && user.adminType !== "main") {
-      return <Navigate to={destinations[user.adminType] || "/admin"} replace />;
+      return (
+        <Navigate
+          to={destinations[user.adminType] || "/"}
+          replace
+        />
+      );
     }
 
     if (
@@ -34,15 +44,24 @@ export default function ProtectedRoute({
       user.adminType !== "main" &&
       user.adminType !== adminType
     ) {
-      return <Navigate to={destinations[user.adminType] || "/"} replace />;
+      return (
+        <Navigate
+          to={destinations[user.adminType] || "/"}
+          replace
+        />
+      );
     }
 
     return children;
   }
 
-  // Keep school accounts out of admin pages.
   if (user.role === "admin") {
-    return <Navigate to={destinations[user.adminType] || "/admin"} replace />;
+    return (
+      <Navigate
+        to={destinations[user.adminType] || "/"}
+        replace
+      />
+    );
   }
 
   return children;
