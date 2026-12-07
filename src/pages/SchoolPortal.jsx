@@ -1259,13 +1259,7 @@ export default function SchoolPortal() {
             </div>
           ))}
 
-          {filteredRecords.length === 0 && (
-            <p>
-              No {activeCategory
-                ? activeCategory.toLowerCase()
-                : ""} records yet.
-            </p>
-          )}
+          
 
           {/* APPLICATION DOCUMENTS */}
           <div className="form-divider" />
