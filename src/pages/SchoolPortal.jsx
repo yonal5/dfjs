@@ -1209,15 +1209,7 @@ export default function SchoolPortal() {
 
           
           {/* SAVED RECORDS */}
-          <div className="form-divider" />
-
-          <div className="participant-heading">
-            <h3>
-              {activeCategory || "All"} records
-            </h3>
-
-            <span>{filteredRecords.length} records</span>
-          </div>
+         
 
           {filteredRecords.map(record => (
             <div
