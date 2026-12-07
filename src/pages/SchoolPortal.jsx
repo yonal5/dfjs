@@ -1,26 +1,13 @@
-
 import { useEffect, useState } from "react";
 import {
-  Compass,
-  UploadCloud,
-  CheckCircle2,
-  ArrowRight,
-  Plus,
-  Trash2,
-  Eye,
-  Target,
-  CalendarDays,
-  UserCheck,
-  Users,
-  FileText
+  ArrowRight, CalendarDays, CheckCircle2, Compass, Eye, Plus,
+  Target, Trash2, UploadCloud
 } from "lucide-react";
 
 import api from "../api";
 import Shell from "../components/Shell";
 import FormField from "../components/FormField";
 import { emptySchoolProfile } from "../constants/schoolFields";
-
-const MAX_SCOUTS = 8;
 
 const emptyDocuments = {
   birthCertificate: false,
@@ -38,458 +25,57 @@ const emptyPerson = () => ({
   age: "",
   gender: "",
   mobileNumber: "",
-  role: "",
-  scoutRank: ""
+  role: ""
 });
 
-const prepareParticipants = participants =>
-  participants.map(person => ({
-    ...person,
-    clientKey: person._id
-      ? `saved-${person._id}`
-      : person.clientKey || createClientKey()
-  }));
+const emptyRecordForm = () => ({
+  title: "",
+  description: "",
+  recordDate: new Date().toISOString().slice(0, 10)
+});
 
-const prepareLeaders = leaders =>
-  leaders.map((person, index) => ({
-    ...person,
-    clientKey: person._id
-      ? `saved-leader-${person._id}`
-      : person.clientKey || `leader-${index}-${createClientKey()}`
-  }));
-
-const attachClientKeys = (original, saved) => {
-  const used = new Set();
-
-  return saved.map((savedPerson, savedIndex) => {
-    let originalIndex = original.findIndex((person, index) =>
-      !used.has(index) &&
-      person._id &&
-      String(person._id) === String(savedPerson._id)
-    );
-
-    if (originalIndex === -1) {
-      originalIndex = original.findIndex((person, index) =>
-        !used.has(index) &&
-        person.fullName?.trim() === savedPerson.fullName?.trim() &&
-        Number(person.age) === Number(savedPerson.age) &&
-        person.gender === savedPerson.gender &&
-        (person.mobileNumber || "") === (savedPerson.mobileNumber || "") &&
-        (person.scoutRank || "") === (savedPerson.scoutRank || "")
-      );
-    }
-
-    if (originalIndex !== -1) used.add(originalIndex);
-
-    return {
-      ...savedPerson,
-      clientKey: originalIndex !== -1
-        ? original[originalIndex].clientKey
-        : `saved-${savedPerson._id || savedIndex}`
-    };
-  });
-};
-
-const getRecordParticipantId = record =>
-  record.participant?._id || record.participant;
-
-const getAssignmentStorageKey = profileId =>
-  `scout-development-assignments-${profileId || "school"}`;
-
-// APPLICATION DOCUMENTS COMPONENT
-function ApplicationDocuments({ documents, onChange }) {
-  const documentList = [
-    {
-      key: "birthCertificate",
-      number: "01",
-      title: "Birth Certificate",
-      description: "A copy of the participant's birth certificate."
-    },
-    {
-      key: "postalIdentity",
-      number: "02",
-      title: "Postal Identity Card / International Identity Document",
-      description: "A copy of the participant's identity document."
-    },
-    {
-      key: "parentsAcceptance",
-      number: "03",
-      title: "Parent's Acceptance Form",
-      description: "The completed and signed parent or guardian acceptance form."
-    },
-    {
-      key: "healthApplication",
-      number: "04",
-      title: "Health Application Form",
-      description: "The completed health information and application form."
-    }
-  ];
-
-  const completed = documentList.filter(
-    document => Boolean(documents?.[document.key])
-  ).length;
-
-  const percentage = (completed / documentList.length) * 100;
-
-  return (
-    <section className="application-documents">
-      <style>{`
-        .application-documents {
-          margin-top: 22px;
-        }
-
-        .documents-overview {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 18px;
-          padding: 22px;
-          margin-bottom: 20px;
-          border: 1px solid rgba(43, 43, 33, 0.12);
-          border-radius: 16px;
-          background: #f7f5ed;
-        }
-
-        .documents-overview h3 {
-          margin: 0 0 6px;
-          font-size: 16px;
-          color: #20251e;
-        }
-
-        .documents-overview p {
-          margin: 0;
-          font-size: 13px;
-          color: #77796f;
-        }
-
-        .documents-counter {
-          min-width: 65px;
-          height: 65px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          border-radius: 14px;
-          background: #20291f;
-          color: #fff;
-          flex-shrink: 0;
-        }
-
-        .documents-counter strong {
-          font-size: 22px;
-          line-height: 1;
-        }
-
-        .documents-counter span {
-          margin-top: 5px;
-          font-size: 10px;
-          opacity: .8;
-        }
-
-        .documents-progress-track {
-          height: 7px;
-          margin-top: 16px;
-          overflow: hidden;
-          border-radius: 30px;
-          background: #e3e0d6;
-        }
-
-        .documents-progress-fill {
-          height: 100%;
-          border-radius: inherit;
-          background: #81976a;
-          transition: width .2s ease;
-        }
-
-        .documents-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 15px;
-        }
-
-        .document-item {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          min-height: 190px;
-          padding: 20px;
-          border: 1px solid rgba(43, 43, 33, .13);
-          border-radius: 15px;
-          background: #fffefa;
-          cursor: pointer;
-          transition: border-color .2s ease, background .2s ease;
-        }
-
-        .document-item:hover {
-          border-color: #879d6e;
-        }
-
-        .document-item.is-complete {
-          border-color: #9ab58a;
-          background: #f5f9f0;
-        }
-
-        .document-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 18px;
-        }
-
-        .document-number {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1.4px;
-          color: #999587;
-        }
-
-        .document-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          border-radius: 12px;
-          background: #f0eee5;
-          color: #535c48;
-        }
-
-        .document-item.is-complete .document-icon {
-          background: #e3efd8;
-          color: #537a3f;
-        }
-
-        .document-item h3 {
-          margin: 0 0 8px;
-          color: #24291f;
-          font-size: 15px;
-          line-height: 1.45;
-        }
-
-        .document-item p {
-          margin: 0 0 18px;
-          color: #818176;
-          font-size: 12px;
-          line-height: 1.6;
-        }
-
-        .document-bottom {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin-top: auto;
-          padding-top: 13px;
-          border-top: 1px solid rgba(43, 43, 33, .09);
-        }
-
-        .document-status {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          font-size: 11px;
-          font-weight: 700;
-          color: #a17c45;
-        }
-
-        .document-item.is-complete .document-status {
-          color: #548043;
-        }
-
-        .document-toggle {
-          position: relative;
-          width: 43px;
-          height: 24px;
-          flex-shrink: 0;
-        }
-
-        .document-toggle input {
-          position: absolute;
-          opacity: 0;
-          width: 1px;
-          height: 1px;
-        }
-
-        .document-toggle-track {
-          position: absolute;
-          inset: 0;
-          border-radius: 30px;
-          background: #d9d6cc;
-          transition: background .2s ease;
-        }
-
-        .document-toggle-track::after {
-          content: "";
-          position: absolute;
-          top: 3px;
-          left: 3px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: white;
-          box-shadow: 0 1px 4px rgba(0,0,0,.18);
-          transition: transform .2s ease;
-        }
-
-        .document-toggle input:checked + .document-toggle-track {
-          background: #718d5c;
-        }
-
-        .document-toggle input:checked + .document-toggle-track::after {
-          transform: translateX(19px);
-        }
-
-        .document-toggle input:focus-visible + .document-toggle-track {
-          outline: 3px solid rgba(113, 141, 92, .3);
-          outline-offset: 3px;
-        }
-
-        .documents-complete-message {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 15px 17px;
-          margin-top: 18px;
-          border: 1px solid #c9dfba;
-          border-radius: 12px;
-          background: #f1f8eb;
-          color: #4e713e;
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-        @media (max-width: 650px) {
-          .documents-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .documents-overview {
-            padding: 16px;
-          }
-        }
-      `}</style>
-
-      <div className="documents-overview">
-        <div style={{ flex: 1 }}>
-          <h3>Document submission progress</h3>
-          <p>
-            {completed === 4
-              ? "All required documents have been marked as submitted."
-              : `${completed} of 4 required documents completed.`}
-          </p>
-
-          <div className="documents-progress-track">
-            <div
-              className="documents-progress-fill"
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="documents-counter">
-          <strong>{completed}/4</strong>
-          <span>COMPLETE</span>
-        </div>
-      </div>
-
-      <div className="documents-grid">
-        {documentList.map(document => {
-          const isComplete = Boolean(documents?.[document.key]);
-
-          return (
-            <label
-              key={document.key}
-              className={`document-item ${isComplete ? "is-complete" : ""}`}
-            >
-              <div className="document-top">
-                <span className="document-number">
-                  DOC / {document.number}
-                </span>
-
-                <div className="document-icon">
-                  {isComplete
-                    ? <CheckCircle2 size={22} />
-                    : <FileText size={21} />}
-                </div>
-              </div>
-
-              <h3>{document.title}</h3>
-              <p>{document.description}</p>
-
-              <div className="document-bottom">
-                <span className="document-status">
-                  <CheckCircle2 size={14} />
-                  {isComplete ? "Submitted" : "Not submitted"}
-                </span>
-
-                <span className="document-toggle">
-                  <input
-                    type="checkbox"
-                    checked={isComplete}
-                    onChange={event =>
-                      onChange(document.key, event.target.checked)
-                    }
-                    aria-label={`Mark ${document.title} as submitted`}
-                  />
-                  <span className="document-toggle-track" />
-                </span>
-              </div>
-            </label>
-          );
-        })}
-      </div>
-
-      {completed === 4 && (
-        <div className="documents-complete-message">
-          <CheckCircle2 size={19} />
-          All four required documents are marked as submitted.
-        </div>
-      )}
-    </section>
-  );
-}
+const getErrorMessage = (error, fallback) =>
+  error.response?.data?.message || fallback;
 
 export default function SchoolPortal() {
-  const [profile, setProfile] = useState({
-    ...emptySchoolProfile,
-    applicationDocuments: { ...emptyDocuments }
-  });
-
-  const [profileId, setProfileId] = useState("");
+  const [profile, setProfile] = useState(emptySchoolProfile);
   const [participants, setParticipants] = useState([]);
   const [leaders, setLeaders] = useState([]);
   const [guardians, setGuardians] = useState([]);
   const [records, setRecords] = useState([]);
-
-  const [observationScouts, setObservationScouts] = useState([]);
-  const [challengeScouts, setChallengeScouts] = useState([]);
-  const [observationLeaders, setObservationLeaders] = useState([]);
-  const [challengeLeaders, setChallengeLeaders] = useState([]);
-
+  const [activeCategory, setActiveCategory] = useState("Observation");
+  const [selectedScoutId, setSelectedScoutId] = useState("");
+  const [recordForm, setRecordForm] = useState(emptyRecordForm);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [recordBusy, setRecordBusy] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  // LOAD DATA
   useEffect(() => {
     let mounted = true;
 
     const load = async () => {
       try {
-        const [profileRes, participantRes, recordsRes] =
-          await Promise.all([
-            api.get("/profile/me"),
-            api.get("/participants/me"),
-            api.get("/scout-records/me")
-          ]);
+        const profileRes = await api.get("/profile/me");
 
         if (!mounted) return;
 
         const savedProfile = profileRes.data.profile || {};
-        const savedRecords = recordsRes.data.records || [];
-        const schoolId = savedProfile._id || "school";
+        let savedParticipants = [];
+        let savedRecords = [];
 
-        setProfileId(schoolId);
+        if (profileRes.data.profile) {
+          const [participantRes, recordsRes] = await Promise.all([
+            api.get("/participants/me"),
+            api.get("/scout-records/me")
+          ]);
+          savedParticipants = participantRes.data.participants || [];
+          savedRecords = recordsRes.data.records || [];
+        }
+
+        if (!mounted) return;
 
         setProfile({
           ...emptySchoolProfile,
@@ -499,88 +85,20 @@ export default function SchoolPortal() {
             ...(savedProfile.applicationDocuments || {})
           }
         });
-
-        const loadedLeaders = prepareLeaders(savedProfile.leaders || []);
-        const loadedParticipants = prepareParticipants(
-          participantRes.data.participants || []
-        );
-
-        setLeaders(loadedLeaders);
-
-        setGuardians(
-          (savedProfile.guardians || []).map(person => ({
-            ...person,
-            clientKey: person._id
-              ? `saved-guardian-${person._id}`
-              : createClientKey()
-          }))
-        );
-
-        setParticipants(loadedParticipants);
+        setParticipants(savedParticipants);
+        setLeaders((savedProfile.leaders || []).map(person => ({
+          ...person,
+          clientKey: person.clientKey || createClientKey()
+        })));
+        setGuardians((savedProfile.guardians || []).map(person => ({
+          ...person,
+          clientKey: person.clientKey || createClientKey()
+        })));
         setRecords(savedRecords);
-
-        let stored = {};
-
-        try {
-          stored = JSON.parse(
-            localStorage.getItem(getAssignmentStorageKey(schoolId)) || "{}"
-          );
-        } catch {
-          stored = {};
-        }
-
-        const observationFromRecords = savedRecords
-          .filter(record => record.category === "Observation")
-          .map(record => {
-            const id = getRecordParticipantId(record);
-            return loadedParticipants.find(
-              scout => String(scout._id) === String(id)
-            )?.clientKey;
-          })
-          .filter(Boolean);
-
-        const challengeFromRecords = savedRecords
-          .filter(record => record.category === "Challenge")
-          .map(record => {
-            const id = getRecordParticipantId(record);
-            return loadedParticipants.find(
-              scout => String(scout._id) === String(id)
-            )?.clientKey;
-          })
-          .filter(Boolean);
-
-        const obsScouts = [
-          ...new Set([
-            ...(stored.observationScouts || stored.observation || []),
-            ...observationFromRecords
-          ])
-        ];
-
-        const chScouts = [
-          ...new Set([
-            ...(stored.challengeScouts || stored.challenge || []),
-            ...challengeFromRecords
-          ])
-        ].filter(key => !obsScouts.includes(key));
-
-        const obsLeaders = [
-          ...new Set(stored.observationLeaders || [])
-        ];
-
-        const chLeaders = [
-          ...new Set(stored.challengeLeaders || [])
-        ].filter(key => !obsLeaders.includes(key));
-
-        setObservationScouts(obsScouts);
-        setChallengeScouts(chScouts);
-        setObservationLeaders(obsLeaders);
-        setChallengeLeaders(chLeaders);
-      } catch (err) {
+        setSelectedScoutId(savedParticipants[0]?._id || "");
+      } catch (loadError) {
         if (mounted) {
-          setError(
-            err.response?.data?.message ||
-            "Could not load registration details."
-          );
+          setError(getErrorMessage(loadError, "Could not load registration details."));
         }
       } finally {
         if (mounted) setLoading(false);
@@ -588,33 +106,10 @@ export default function SchoolPortal() {
     };
 
     load();
-
     return () => {
       mounted = false;
     };
   }, []);
-
-  // SAVE ASSIGNMENTS IN THIS BROWSER
-  const persistAssignments = (
-    obsScouts,
-    chScouts,
-    obsLeaders,
-    chLeaders
-  ) => {
-    try {
-      localStorage.setItem(
-        getAssignmentStorageKey(profileId),
-        JSON.stringify({
-          observationScouts: obsScouts,
-          challengeScouts: chScouts,
-          observationLeaders: obsLeaders,
-          challengeLeaders: chLeaders
-        })
-      );
-    } catch {
-      console.warn("Could not save assignments.");
-    }
-  };
 
   const change = event => {
     const { name, value } = event.target;
@@ -622,11 +117,9 @@ export default function SchoolPortal() {
   };
 
   const updatePerson = (setter, index, name, value) => {
-    setter(current =>
-      current.map((person, i) =>
-        i === index ? { ...person, [name]: value } : person
-      )
-    );
+    setter(current => current.map((person, personIndex) =>
+      personIndex === index ? { ...person, [name]: value } : person
+    ));
   };
 
   const addPerson = setter => {
@@ -634,349 +127,120 @@ export default function SchoolPortal() {
   };
 
   const removePerson = (setter, index, type) => {
-    if (!window.confirm(`Remove this ${type.toLowerCase()}?`)) return;
-
-    setter(current => current.filter((_, i) => i !== index));
+    if (!window.confirm(`Remove this ${type.toLowerCase()}'s record?`)) return;
+    setter(current => current.filter((_, personIndex) => personIndex !== index));
   };
 
-  // SCOUTS
-  const addScout = () => {
-    setMessage("");
-    setError("");
+  const changeParticipantCount = event => {
+    const count = Math.max(0, Math.min(200, Number(event.target.value) || 0));
 
-    if (participants.length >= MAX_SCOUTS) {
-      setError("You can register only 8 scouts.");
-      return;
-    }
+    if (count < participants.length && !window.confirm(
+      `Remove the last ${participants.length - count} scout records?`
+    )) return;
 
-    setParticipants(current => [...current, emptyPerson()]);
-  };
-
-  const removeScout = index => {
-    const scout = participants[index];
-    if (!scout) return;
-
-    if (
-      scout._id &&
-      records.some(record =>
-        String(getRecordParticipantId(record)) === String(scout._id)
-      )
-    ) {
-      setError(
-        `${scout.fullName} has a saved record. Delete that record first.`
-      );
-      return;
-    }
-
-    if (!window.confirm(`Remove ${scout.fullName || "this scout"}?`)) return;
-
-    const obs = observationScouts.filter(key => key !== scout.clientKey);
-    const ch = challengeScouts.filter(key => key !== scout.clientKey);
-
-    setObservationScouts(obs);
-    setChallengeScouts(ch);
-    persistAssignments(obs, ch, observationLeaders, challengeLeaders);
-
-    setParticipants(current => current.filter((_, i) => i !== index));
-  };
-
-  const validateScouts = () => {
-    if (participants.length !== MAX_SCOUTS) {
-      return `Exactly ${MAX_SCOUTS} scouts are required. Currently registered: ${participants.length}.`;
-    }
-
-    const incomplete = participants.filter(scout =>
-      !scout.fullName?.trim() ||
-      scout.age === "" ||
-      scout.age === null ||
-      scout.age === undefined ||
-      !Number.isFinite(Number(scout.age)) ||
-      !scout.gender ||
-      !scout.scoutRank
-    );
-
-    return incomplete.length
-      ? `Please complete all scout information. ${incomplete.length} scout(s) are incomplete.`
-      : "";
-  };
-
-  // RECORD CATEGORY LOOKUP FOR SCOUTS
-  const getScoutCategoryFromRecords = (scout, category) => {
-    if (!scout?._id) return false;
-
-    return records.some(record =>
-      String(getRecordParticipantId(record)) === String(scout._id) &&
-      record.category === category
-    );
-  };
-
-  const getScoutCategory = scout => {
-    if (!scout) return "";
-
-    if (getScoutCategoryFromRecords(scout, "Observation")) {
-      return "Observation";
-    }
-
-    if (getScoutCategoryFromRecords(scout, "Challenge")) {
-      return "Challenge";
-    }
-
-    if (observationScouts.includes(scout.clientKey)) return "Observation";
-    if (challengeScouts.includes(scout.clientKey)) return "Challenge";
-
-    return "";
-  };
-
-  const getLeaderCategory = leader => {
-    if (observationLeaders.includes(leader.clientKey)) return "Observation";
-    if (challengeLeaders.includes(leader.clientKey)) return "Challenge";
-    return "";
-  };
-
-  // ASSIGN A SCOUT OR LEADER
-  const addAssignment = (person, category, type) => {
-    setMessage("");
-    setError("");
-
-    if (!person?.fullName?.trim()) {
-      setError(`Please enter the ${type.toLowerCase()}'s name first.`);
-      return;
-    }
-
-    const isLeader = type === "Leader";
-    const currentCategory = isLeader
-      ? getLeaderCategory(person)
-      : getScoutCategory(person);
-
-    if (currentCategory === category) {
-      setMessage(`${person.fullName} is already in ${category}.`);
-      return;
-    }
-
-    if (currentCategory && currentCategory !== category) {
-      setError(
-        `${person.fullName} is already assigned to ${currentCategory}. A person cannot belong to both categories.`
-      );
-      return;
-    }
-
-    let obsScouts = [...observationScouts];
-    let chScouts = [...challengeScouts];
-    let obsLeaders = [...observationLeaders];
-    let chLeaders = [...challengeLeaders];
-
-    if (isLeader) {
-      if (category === "Observation") {
-        obsLeaders.push(person.clientKey);
-        setObservationLeaders(obsLeaders);
-      } else {
-        chLeaders.push(person.clientKey);
-        setChallengeLeaders(chLeaders);
-      }
-    } else {
-      if (category === "Observation") {
-        obsScouts.push(person.clientKey);
-        setObservationScouts(obsScouts);
-      } else {
-        chScouts.push(person.clientKey);
-        setChallengeScouts(chScouts);
-      }
-    }
-
-    persistAssignments(obsScouts, chScouts, obsLeaders, chLeaders);
-    setMessage(`${person.fullName} added to ${category}.`);
-  };
-
-  // REMOVE ASSIGNMENT
-  const removeAssignment = (person, category, type) => {
-    if (!person) return;
-
-    if (type === "Scout" && getScoutCategoryFromRecords(person, category)) {
-      setError(`Delete ${person.fullName}'s saved ${category} record first.`);
-      return;
-    }
-
-    if (!window.confirm(`Remove ${person.fullName} from ${category}?`)) return;
-
-    let obsScouts = [...observationScouts];
-    let chScouts = [...challengeScouts];
-    let obsLeaders = [...observationLeaders];
-    let chLeaders = [...challengeLeaders];
-
-    if (type === "Leader") {
-      if (category === "Observation") {
-        obsLeaders = obsLeaders.filter(key => key !== person.clientKey);
-        setObservationLeaders(obsLeaders);
-      } else {
-        chLeaders = chLeaders.filter(key => key !== person.clientKey);
-        setChallengeLeaders(chLeaders);
-      }
-    } else {
-      if (category === "Observation") {
-        obsScouts = obsScouts.filter(key => key !== person.clientKey);
-        setObservationScouts(obsScouts);
-      } else {
-        chScouts = chScouts.filter(key => key !== person.clientKey);
-        setChallengeScouts(chScouts);
-      }
-    }
-
-    persistAssignments(obsScouts, chScouts, obsLeaders, chLeaders);
-    setMessage(`${person.fullName} removed from ${category}.`);
-    setError("");
-  };
-
-  // SAVE PROFILE
-  const saveProfile = async () => {
-    await api.put("/profile/me", {
-      ...profile,
-      participantCount: MAX_SCOUTS,
-      leaderCount: leaders.length,
-      otherAdultCount: guardians.length,
-      leaders,
-      guardians,
-      applicationDocuments: {
-        ...emptyDocuments,
-        ...(profile.applicationDocuments || {})
-      }
+    setParticipants(current => {
+      if (count < current.length) return current.slice(0, count);
+      return [...current, ...Array.from({ length: count - current.length }, emptyPerson)];
     });
-  };
-
-  // SAVE SCOUTS AND PRESERVE THEIR ASSIGNMENTS
-  const syncScouts = async () => {
-    const original = participants;
-
-    const result = await api.put("/participants/sync", {
-      participants: original
-    });
-
-    const saved = attachClientKeys(
-      original,
-      result.data.participants || []
-    );
-
-    const remap = keys => keys.map(oldKey => {
-      const oldPerson = original.find(p => p.clientKey === oldKey);
-      if (!oldPerson) return oldKey;
-
-      const newPerson = saved.find(p =>
-        oldPerson._id &&
-        p._id &&
-        String(p._id) === String(oldPerson._id)
-      ) || saved.find(p => p.clientKey === oldKey);
-
-      return newPerson?.clientKey || oldKey;
-    });
-
-    const obs = remap(observationScouts);
-    const ch = remap(challengeScouts);
-
-    setObservationScouts(obs);
-    setChallengeScouts(ch);
-    setParticipants(saved);
-
-    persistAssignments(obs, ch, observationLeaders, challengeLeaders);
   };
 
   const save = async event => {
     event.preventDefault();
+    setBusy(true);
     setMessage("");
     setError("");
 
-    const validationError = validateScouts();
-
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setBusy(true);
-
     try {
-      await saveProfile();
-      await syncScouts();
-      setMessage("Registration saved successfully!");
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Could not save registration."
+      await api.put("/profile/me", {
+        ...profile,
+        participantCount: participants.length,
+        leaderCount: leaders.length,
+        otherAdultCount: guardians.length,
+        leaders,
+        guardians,
+        applicationDocuments: {
+          ...emptyDocuments,
+          ...(profile.applicationDocuments || {})
+        }
+      });
+
+      const participantRes = await api.put("/participants/sync", { participants });
+      const savedParticipants = participantRes.data.participants || [];
+      setParticipants(savedParticipants);
+      setSelectedScoutId(current =>
+        savedParticipants.some(person => String(person._id) === String(current))
+          ? current
+          : savedParticipants[0]?._id || ""
       );
+      setMessage("Registration saved successfully!");
+    } catch (saveError) {
+      setError(getErrorMessage(saveError, "Could not save registration."));
     } finally {
       setBusy(false);
     }
   };
 
-  // UPLOAD
+  const saveScoutRecord = async () => {
+    if (!selectedScoutId) {
+      setError("Save your school registration before adding a scout record.");
+      return;
+    }
+
+    setRecordBusy(true);
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await api.post("/scout-records", {
+        participantId: selectedScoutId,
+        category: activeCategory,
+        ...recordForm
+      });
+      setRecords(current => [response.data.record, ...current]);
+      setRecordForm(emptyRecordForm());
+      setMessage(`${activeCategory} saved successfully.`);
+    } catch (recordError) {
+      setError(getErrorMessage(recordError, `Could not save ${activeCategory.toLowerCase()}.`));
+    } finally {
+      setRecordBusy(false);
+    }
+  };
+
+  const deleteScoutRecord = async recordId => {
+    if (!window.confirm("Delete this scout record?")) return;
+    setMessage("");
+    setError("");
+
+    try {
+      await api.delete(`/scout-records/${recordId}`);
+      setRecords(current => current.filter(record => record._id !== recordId));
+      setMessage("Scout record deleted.");
+    } catch (deleteError) {
+      setError(getErrorMessage(deleteError, "Could not delete scout record."));
+    }
+  };
+
   const upload = async event => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-
+    setUploadBusy(true);
     setMessage("");
     setError("");
 
     try {
+      const formData = new FormData();
+      formData.append("file", file);
       await api.post("/uploads", formData);
       setMessage("File uploaded successfully.");
-    } catch (err) {
-      setError(err.response?.data?.message || "Upload failed.");
+    } catch (uploadError) {
+      setError(getErrorMessage(uploadError, "Upload failed."));
     } finally {
+      setUploadBusy(false);
       event.target.value = "";
     }
   };
 
-  // DELETE RECORD
-  const deleteScoutRecord = async id => {
-    if (!window.confirm("Delete this record?")) return;
-
-    setMessage("");
-    setError("");
-
-    try {
-      await api.delete(`/scout-records/${id}`);
-
-      const nextRecords = records.filter(record => record._id !== id);
-      setRecords(nextRecords);
-
-      const deletedRecord = records.find(record => record._id === id);
-      const scoutId = deletedRecord
-        ? getRecordParticipantId(deletedRecord)
-        : null;
-
-      const scout = participants.find(person =>
-        person._id && String(person._id) === String(scoutId)
-      );
-
-      if (scout && deletedRecord) {
-        const stillHasRecord = nextRecords.some(record =>
-          String(getRecordParticipantId(record)) === String(scoutId) &&
-          record.category === deletedRecord.category
-        );
-
-        if (!stillHasRecord) {
-          const obs = deletedRecord.category === "Observation"
-            ? observationScouts.filter(key => key !== scout.clientKey)
-            : observationScouts;
-
-          const ch = deletedRecord.category === "Challenge"
-            ? challengeScouts.filter(key => key !== scout.clientKey)
-            : challengeScouts;
-
-          setObservationScouts(obs);
-          setChallengeScouts(ch);
-          persistAssignments(obs, ch, observationLeaders, challengeLeaders);
-        }
-      }
-
-      setMessage("Record deleted successfully.");
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not delete record.");
-    }
-  };
-
-  // FORM FIELD
   const field = (label, name, options = {}) => (
     <FormField
       key={name}
@@ -988,11 +252,9 @@ export default function SchoolPortal() {
     />
   );
 
-  // LEADERS AND GUARDIANS
   const renderPeople = (title, people, setter, type, roles) => (
     <>
       <div className="form-divider" />
-
       <div className="participant-heading">
         <h2>{title}</h2>
         <span>{people.length} registered</span>
@@ -1002,249 +264,55 @@ export default function SchoolPortal() {
         <div className="participant-card" key={person.clientKey}>
           <div className="participant-heading">
             <h3>{type} {index + 1}</h3>
-
             <button
               type="button"
               className="delete-btn"
               onClick={() => removePerson(setter, index, type)}
             >
-              <Trash2 size={15} />
-              Remove
+              <Trash2 size={15} /> Remove
             </button>
           </div>
 
           <div className="form-grid">
             <label>
               Full name
-              <input
-                value={person.fullName || ""}
-                onChange={e => updatePerson(setter, index, "fullName", e.target.value)}
-              />
+              <input required value={person.fullName || ""} onChange={event => updatePerson(setter, index, "fullName", event.target.value)} />
             </label>
-
             <label>
               Age
-              <input
-                type="number"
-                value={person.age ?? ""}
-                onChange={e => updatePerson(setter, index, "age", e.target.value)}
-              />
+              <input type="number" min="1" max="100" value={person.age || ""} onChange={event => updatePerson(setter, index, "age", event.target.value)} />
             </label>
-
             <label>
               Gender
-              <select
-                value={person.gender || ""}
-                onChange={e => updatePerson(setter, index, "gender", e.target.value)}
-              >
+              <select value={person.gender || ""} onChange={event => updatePerson(setter, index, "gender", event.target.value)}>
                 <option value="">Select gender</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
               </select>
             </label>
-
             <label>
               Mobile number
-              <input
-                value={person.mobileNumber || ""}
-                onChange={e => updatePerson(setter, index, "mobileNumber", e.target.value)}
-              />
+              <input type="tel" value={person.mobileNumber || ""} onChange={event => updatePerson(setter, index, "mobileNumber", event.target.value)} />
             </label>
-
             <label className="wide">
               Role / position
-              <select
-                value={person.role || ""}
-                onChange={e => updatePerson(setter, index, "role", e.target.value)}
-              >
+              <select required value={person.role || ""} onChange={event => updatePerson(setter, index, "role", event.target.value)}>
                 <option value="">Select {type.toLowerCase()} role</option>
-                {roles.map(role => (
-                  <option key={role} value={role}>{role}</option>
-                ))}
+                {roles.map(role => <option key={role} value={role}>{role}</option>)}
               </select>
             </label>
           </div>
         </div>
       ))}
 
-      <button
-        type="button"
-        className="button button-green"
-        onClick={() => addPerson(setter)}
-      >
-        <Plus size={16} />
-        Add {type}
+      <button type="button" className="button button-green" onClick={() => addPerson(setter)}>
+        <Plus size={16} /> Add {type}
       </button>
     </>
   );
 
-  // ASSIGNMENT CARD
-  const renderAssignmentPanel = category => {
-    const isObservation = category === "Observation";
-
-    const scoutKeys = isObservation ? observationScouts : challengeScouts;
-    const leaderKeys = isObservation ? observationLeaders : challengeLeaders;
-
-    const assignedScouts = participants.filter(scout =>
-      scoutKeys.includes(scout.clientKey) ||
-      getScoutCategoryFromRecords(scout, category)
-    );
-
-    const assignedLeaders = leaders.filter(leader =>
-      leaderKeys.includes(leader.clientKey)
-    );
-
-    const assignedCount = assignedScouts.length + assignedLeaders.length;
-
-    const availableScouts = participants.filter(scout => {
-      const current = getScoutCategory(scout);
-      return !current || current === category;
-    });
-
-    const availableLeaders = leaders.filter(leader => {
-      const current = getLeaderCategory(leader);
-      return !current || current === category;
-    });
-
-    return (
-      <section className={`assignment-panel ${isObservation ? "observation-panel" : "challenge-panel"}`}>
-        <div className="assignment-panel-heading">
-          <div className="assignment-icon">
-            {isObservation ? <Eye size={22} /> : <Target size={22} />}
-          </div>
-
-          <div>
-            <h3>{category}</h3>
-            <small>{assignedCount} people assigned</small>
-          </div>
-
-          <span className="assignment-count">{assignedCount}</span>
-        </div>
-
-        <div className="assignment-add-grid">
-          <label>
-            <span>Add scout</span>
-            <select
-              value=""
-              onChange={e => {
-                const person = participants.find(p => p.clientKey === e.target.value);
-                if (person) addAssignment(person, category, "Scout");
-              }}
-            >
-              <option value="">Choose a scout...</option>
-              {availableScouts.map((person, index) => (
-                <option key={person.clientKey} value={person.clientKey}>
-                  {person.fullName?.trim() || `Scout ${index + 1}`}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            <span>Add leader</span>
-            <select
-              value=""
-              onChange={e => {
-                const person = leaders.find(p => p.clientKey === e.target.value);
-                if (person) addAssignment(person, category, "Leader");
-              }}
-            >
-              <option value="">Choose a leader...</option>
-              {availableLeaders.map((person, index) => (
-                <option key={person.clientKey} value={person.clientKey}>
-                  {person.fullName?.trim() || `Leader ${index + 1}`}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="assigned-people-area">
-          <div className="assigned-people-heading">
-            <Users size={16} />
-            <strong>Assigned people</strong>
-          </div>
-
-          {assignedCount === 0 ? (
-            <div className="assignment-empty">
-              <Users size={25} />
-              <p>No one assigned yet</p>
-              <small>Add scouts or leaders using the fields above.</small>
-            </div>
-          ) : (
-            <div className="assigned-people-grid">
-              {assignedScouts.map(person => {
-                const saved = getScoutCategoryFromRecords(person, category);
-                const initials = (person.fullName || "S")
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map(word => word[0])
-                  .join("")
-                  .toUpperCase();
-
-                return (
-                  <div className="assigned-person-card" key={`scout-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
-
-                    <div className="assigned-person-info">
-                      <strong>{person.fullName}</strong>
-                      <span>Scout</span>
-                    </div>
-
-                    {saved ? (
-                      <span className="assigned-saved-icon" title="Has a saved record">
-                        <CheckCircle2 size={17} />
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="assignment-remove-btn"
-                        title="Remove assignment"
-                        onClick={() => removeAssignment(person, category, "Scout")}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-
-              {assignedLeaders.map(person => {
-                const initials = (person.fullName || "L")
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map(word => word[0])
-                  .join("")
-                  .toUpperCase();
-
-                return (
-                  <div className="assigned-person-card leader-assigned-card" key={`leader-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
-
-                    <div className="assigned-person-info">
-                      <strong>{person.fullName}</strong>
-                      <span>{person.role || "Leader"}</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="assignment-remove-btn"
-                      title="Remove assignment"
-                      onClick={() => removeAssignment(person, category, "Leader")}
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  };
+  const filteredRecords = records.filter(record => record.category === activeCategory);
+  const selectedScout = participants.find(scout => String(scout._id) === String(selectedScoutId));
 
   if (loading) {
     return (
@@ -1265,7 +333,6 @@ export default function SchoolPortal() {
             <h1>Your school,<br /><em>your adventure.</em></h1>
             <p>Complete your school's Scout Hike registration.</p>
           </div>
-
           <div className="portal-badge">
             <Compass size={28} />
             <span>SCHOOL<br />PROFILE</span>
@@ -1275,7 +342,6 @@ export default function SchoolPortal() {
         <form className="profile-card" onSubmit={save}>
           <span className="eyebrow dark">01 / SCHOOL INFORMATION</span>
           <h2>School details</h2>
-
           <div className="form-grid">
             {field("School name", "schoolName", { required: true })}
             {field("School telephone", "schoolPhone", { required: true })}
@@ -1286,206 +352,172 @@ export default function SchoolPortal() {
 
           <div className="form-divider" />
           <span className="eyebrow dark">02 / SCOUTS</span>
+          <h2>Scout information</h2>
+          <label>
+            Number of scouts
+            <input type="number" min="0" max="200" value={participants.length} onChange={changeParticipantCount} />
+          </label>
 
-          <div className="participant-heading">
-            <h2>Scout information</h2>
-            <span>{participants.length}/{MAX_SCOUTS} scouts</span>
-          </div>
-
-          <p>Register exactly 8 scouts. Use Add Scout to add scouts.</p>
-
-          {participants.map((person, index) => {
-            const category = getScoutCategory(person);
-
-            return (
-              <div className="participant-card scout-select-card" key={person.clientKey}>
-                <div className="participant-heading">
-                  <div>
-                    <h3>Scout {index + 1}</h3>
-                    {category && (
-                      <span className="scout-selected-label">
-                        <UserCheck size={14} />
-                        {category}
-                      </span>
-                    )}
-                  </div>
-
-                  <button type="button" className="delete-btn" onClick={() => removeScout(index)}>
-                    <Trash2 size={15} /> Remove
-                  </button>
-                </div>
-
-                <div className="form-grid">
-                  <label>
-                    Full name
-                    <input
-                      required
-                      value={person.fullName || ""}
-                      onChange={e => updatePerson(setParticipants, index, "fullName", e.target.value)}
-                    />
-                  </label>
-
-                  <label>
-                    Age
-                    <input
-                      type="number"
-                      required
-                      value={person.age ?? ""}
-                      onChange={e => updatePerson(setParticipants, index, "age", e.target.value)}
-                    />
-                  </label>
-
-                  <label>
-                    Gender
-                    <select
-                      required
-                      value={person.gender || ""}
-                      onChange={e => updatePerson(setParticipants, index, "gender", e.target.value)}
-                    >
-                      <option value="">Select gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </label>
-
-                  <label>
-                    Mobile number
-                    <input
-                      value={person.mobileNumber || ""}
-                      onChange={e => updatePerson(setParticipants, index, "mobileNumber", e.target.value)}
-                    />
-                  </label>
-
-                  <label className="wide">
-                    Scout rank / membership
-                    <select
-                      required
-                      value={person.scoutRank || ""}
-                      onChange={e => updatePerson(setParticipants, index, "scoutRank", e.target.value)}
-                    >
-                      <option value="">Select membership</option>
-                      <option value="Cub Scout">Cub Scout</option>
-                      <option value="Scout">Scout</option>
-                      <option value="Senior Scout">Senior Scout</option>
-                      <option value="Rover Scout">Rover Scout</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </label>
-                </div>
-
-                {person.gender === "Female" && (
-                  <p className="error">
-                    This participant will be flagged for admin review because this is a boys-only hike.
-                  </p>
-                )}
+          {participants.map((person, index) => (
+            <div className="participant-card" key={person._id || person.clientKey || index}>
+              <div className="participant-heading">
+                <h3>Scout {index + 1}</h3>
+                <button type="button" className="delete-btn" onClick={() => removePerson(setParticipants, index, "Scout")}>
+                  <Trash2 size={15} /> Remove
+                </button>
               </div>
-            );
-          })}
-
-          <div className="participant-card">
-            <div className="participant-heading">
-              <div>
-                <h3>Add scouts</h3>
-                <small>{participants.length} of {MAX_SCOUTS} registered</small>
+              <div className="form-grid">
+                <label>
+                  Full name
+                  <input required value={person.fullName || ""} onChange={event => updatePerson(setParticipants, index, "fullName", event.target.value)} />
+                </label>
+                <label>
+                  Age
+                  <input type="number" min="1" max="100" required value={person.age || ""} onChange={event => updatePerson(setParticipants, index, "age", event.target.value)} />
+                </label>
+                <label>
+                  Gender
+                  <select required value={person.gender || ""} onChange={event => updatePerson(setParticipants, index, "gender", event.target.value)}>
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </label>
+                <label>
+                  Mobile number
+                  <input type="tel" value={person.mobileNumber || ""} onChange={event => updatePerson(setParticipants, index, "mobileNumber", event.target.value)} />
+                </label>
+                <label className="wide">
+                  Scout rank / membership
+                  <select required value={person.scoutRank || ""} onChange={event => updatePerson(setParticipants, index, "scoutRank", event.target.value)}>
+                    <option value="">Select membership</option>
+                    <option value="Cub Scout">Cub Scout</option>
+                    <option value="Scout">Scout</option>
+                    <option value="Senior Scout">Senior Scout</option>
+                    <option value="Rover Scout">Rover Scout</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
               </div>
-
-              <button
-                type="button"
-                className="button button-green"
-                disabled={participants.length >= MAX_SCOUTS}
-                onClick={addScout}
-              >
-                <Plus size={16} /> Add Scout
-              </button>
+              {person.gender === "Female" && (
+                <p className="error">This participant will be flagged for admin review because this is a boys-only hike.</p>
+              )}
             </div>
-          </div>
+          ))}
 
           {renderPeople("Scout leaders", leaders, setLeaders, "Leader", [
-            "Scout Leader",
-            "Assistant Scout Leader",
-            "Group Scout Leader",
-            "Other"
+            "Scout Leader", "Assistant Scout Leader", "Group Scout Leader", "Other"
           ])}
-
           {renderPeople("Guardians / accompanying adults", guardians, setGuardians, "Guardian", [
-            "Parent / Guardian",
-            "Teacher",
-            "Scout Leader",
-            "Other"
+            "Parent / Guardian", "Teacher", "Scout Leader", "Other"
           ])}
 
           <div className="form-divider" />
           <span className="eyebrow dark">03 / SCOUT DEVELOPMENT</span>
-          <h2>Observations & Challenges</h2>
+          <h2>Observations &amp; Challenges</h2>
+          <p>Select a registered scout and add their observations or challenges.</p>
 
-          <p>
-            Assign scouts and leaders to either category. Each person can
-            belong to Observation or Challenge, but not both.
-          </p>
-
-          <div className="scout-development-grid">
-            {renderAssignmentPanel("Observation")}
-            {renderAssignmentPanel("Challenge")}
+          <div className="record-tabs">
+            <button type="button" className={activeCategory === "Observation" ? "button button-green" : "button"} onClick={() => { setActiveCategory("Observation"); setMessage(""); setError(""); }}>
+              <Eye size={17} /> Observation
+            </button>
+            <button type="button" className={activeCategory === "Challenge" ? "button button-green" : "button"} onClick={() => { setActiveCategory("Challenge"); setMessage(""); setError(""); }}>
+              <Target size={17} /> Challenge
+            </button>
           </div>
 
-          {records.length > 0 && (
-            <>
-              <div className="form-divider" />
-              <h2>Saved records</h2>
+          <h3>Select a scout</h3>
+          <div className="scout-hotbar">
+            {participants.filter(scout => scout._id && scout.fullName?.trim()).map((scout, index) => (
+              <button
+                type="button"
+                key={scout._id}
+                className={`scout-hotbar-item ${String(selectedScoutId) === String(scout._id) ? "active" : ""}`}
+                onClick={() => { setSelectedScoutId(scout._id); setMessage(""); setError(""); }}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{scout.fullName}</strong>
+              </button>
+            ))}
+          </div>
 
-              {records.map(record => (
-                <div className="participant-card" key={record._id}>
-                  <div className="participant-heading">
-                    <div>
-                      <h3>
-                        {record.scoutName || record.participant?.fullName || "Unknown scout"}
-                      </h3>
-                      <strong>{record.title}</strong>
-                      <small>{record.category}</small>
-                    </div>
+          {participants.length === 0 && <p className="error">Add scouts to your school registration first.</p>}
+          {participants.length > 0 && !participants.some(scout => scout._id) && (
+            <p className="error">Save your school registration first to register your scouts in the database.</p>
+          )}
 
-                    <button
-                      type="button"
-                      className="delete-btn"
-                      onClick={() => deleteScoutRecord(record._id)}
-                    >
-                      <Trash2 size={15} /> Delete
-                    </button>
-                  </div>
-
-                  <small>
-                    <CalendarDays size={13} />{" "}
-                    {record.recordDate
-                      ? new Date(record.recordDate).toLocaleDateString()
-                      : ""}
-                  </small>
-                </div>
-              ))}
-            </>
+          {selectedScout && (
+            <div className="participant-card">
+              <div className="participant-heading">
+                <h3>{selectedScout.fullName}</h3>
+                <span>{activeCategory}</span>
+              </div>
+              <div className="form-grid">
+                <label className="wide">
+                  {activeCategory} title
+                  <input required maxLength="150" value={recordForm.title} onChange={event => setRecordForm(current => ({ ...current, title: event.target.value }))} placeholder={`Enter ${activeCategory.toLowerCase()} title`} />
+                </label>
+                <label className="wide">
+                  Details
+                  <textarea required maxLength="3000" rows="4" value={recordForm.description} onChange={event => setRecordForm(current => ({ ...current, description: event.target.value }))} placeholder="Enter the details..." />
+                </label>
+                <label>
+                  Date
+                  <input type="date" required value={recordForm.recordDate} onChange={event => setRecordForm(current => ({ ...current, recordDate: event.target.value }))} />
+                </label>
+              </div>
+              <button type="button" className="button button-green" disabled={recordBusy} onClick={saveScoutRecord}>
+                <Plus size={16} /> {recordBusy ? "Saving..." : `Save ${activeCategory}`}
+              </button>
+            </div>
           )}
 
           <div className="form-divider" />
+          <div className="participant-heading">
+            <h3>{activeCategory} records</h3>
+            <span>{filteredRecords.length} records</span>
+          </div>
+          {filteredRecords.map(record => (
+            <div className="participant-card" key={record._id}>
+              <div className="participant-heading">
+                <div><h3>{record.scoutName}</h3><strong>{record.title}</strong></div>
+                <button type="button" className="delete-btn" onClick={() => deleteScoutRecord(record._id)}>
+                  <Trash2 size={15} /> Delete
+                </button>
+              </div>
+              <p>{record.description}</p>
+              <small><CalendarDays size={13} /> {record.recordDate ? new Date(record.recordDate).toLocaleDateString() : ""}</small>
+            </div>
+          ))}
+          {filteredRecords.length === 0 && <p>No {activeCategory.toLowerCase()} records yet.</p>}
 
-          <span className="eyebrow dark">04 / APPLICATION DOCUMENTS</span>
-          <h2>Required documents</h2>
-          <p>
-            Mark each document once the school has provided it.
-            You can update these statuses before saving your registration.
-          </p>
+          <div className="form-divider" />
+          <span className="eyebrow dark">04 / MAIN CONTACT</span>
+          <h2>Contact details</h2>
+          <div className="form-grid">
+            {field("Contact person's full name", "contactPersonName", { required: true })}
+            {field("Contact number", "contactPersonPhone", { required: true })}
+            {field("Position at school", "contactPersonPosition", { wide: true })}
+            {field("Additional information", "notes", { type: "textarea", wide: true })}
+          </div>
 
-          <ApplicationDocuments
-            documents={profile.applicationDocuments}
-            onChange={(key, checked) =>
-              setProfile(current => ({
-                ...current,
-                applicationDocuments: {
-                  ...emptyDocuments,
-                  ...(current.applicationDocuments || {}),
-                  [key]: checked
-                }
-              }))
-            }
-          />
+          <div className="upload-row">
+            <div>
+              <UploadCloud size={22} />
+              <div><strong>Supporting file</strong><small>JPG, PNG, WEBP or PDF · max 8 MB</small></div>
+            </div>
+            <label className="upload-button">
+              {uploadBusy ? "Uploading..." : "Choose file"}
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" disabled={uploadBusy} onChange={upload} />
+            </label>
+          </div>
+
+          {message && <div className="success"><CheckCircle2 size={16} /> {message}</div>}
+          {error && <div className="error" role="alert">{error}</div>}
+
+          <button className="button button-green" disabled={busy}>
+            {busy ? "Saving..." : "Save school registration"} <ArrowRight size={16} />
+          </button>
         </form>
       </main>
     </Shell>
