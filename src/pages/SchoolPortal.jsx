@@ -11,7 +11,8 @@ import {
   Target,
   CalendarDays,
   UserCheck,
-  Users
+  Users,
+  FileText
 } from "lucide-react";
 
 import api from "../api";
@@ -20,6 +21,13 @@ import FormField from "../components/FormField";
 import { emptySchoolProfile } from "../constants/schoolFields";
 
 const MAX_SCOUTS = 8;
+
+const emptyDocuments = {
+  birthCertificate: false,
+  postalIdentity: false,
+  parentsAcceptance: false,
+  healthApplication: false
+};
 
 const createClientKey = () =>
   `person-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -88,61 +96,32 @@ const getRecordParticipantId = record =>
 const getAssignmentStorageKey = profileId =>
   `scout-development-assignments-${profileId || "school"}`;
 
-export default function SchoolPortal() {
-  const [profile, setProfile] = useState({
-    ...emptySchoolProfile,
-    applicationDocuments: { ...emptyDocuments }
-  });
-
-  const [profileId, setProfileId] = useState("");
-  const [participants, setParticipants] = useState([]);
-  const [leaders, setLeaders] = useState([]);
-  const [guardians, setGuardians] = useState([]);
-  const [records, setRecords] = useState([]);
-
-  const [observationScouts, setObservationScouts] = useState([]);
-  const [challengeScouts, setChallengeScouts] = useState([]);
-  const [observationLeaders, setObservationLeaders] = useState([]);
-  const [challengeLeaders, setChallengeLeaders] = useState([]);
-  const emptyDocuments = {
-    birthCertificate: false,
-    postalIdentity: false,
-    parentsAcceptance: false,
-    healthApplication: false
-  };
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
+// APPLICATION DOCUMENTS COMPONENT
 function ApplicationDocuments({ documents, onChange }) {
   const documentList = [
     {
       key: "birthCertificate",
       number: "01",
       title: "Birth Certificate",
-      description: "A copy of the participant's birth certificate.",
-      short: "Birth certificate"
+      description: "A copy of the participant's birth certificate."
     },
     {
       key: "postalIdentity",
       number: "02",
       title: "Postal Identity Card / International Identity Document",
-      description: "A copy of the participant's postal identity card or international identity document.",
-      short: "Identity document"
+      description: "A copy of the participant's identity document."
     },
     {
       key: "parentsAcceptance",
       number: "03",
       title: "Parent's Acceptance Form",
-      description: "The completed and signed parent or guardian acceptance form.",
-      short: "Parent acceptance"
+      description: "The completed and signed parent or guardian acceptance form."
     },
     {
       key: "healthApplication",
       number: "04",
       title: "Health Application Form",
-      description: "The completed health information and application form.",
-      short: "Health application"
+      description: "The completed health information and application form."
     }
   ];
 
@@ -156,7 +135,7 @@ function ApplicationDocuments({ documents, onChange }) {
     <section className="application-documents">
       <style>{`
         .application-documents {
-          margin-top: 25px;
+          margin-top: 22px;
         }
 
         .documents-overview {
@@ -165,15 +144,15 @@ function ApplicationDocuments({ documents, onChange }) {
           justify-content: space-between;
           gap: 18px;
           padding: 22px;
-          margin-bottom: 22px;
-          border: 1px solid rgba(43, 43, 33, 0.10);
-          border-radius: 18px;
-          background: linear-gradient(135deg, #f5f1e7, #fffdf8);
+          margin-bottom: 20px;
+          border: 1px solid rgba(43, 43, 33, 0.12);
+          border-radius: 16px;
+          background: #f7f5ed;
         }
 
         .documents-overview h3 {
           margin: 0 0 6px;
-          font-size: 17px;
+          font-size: 16px;
           color: #20251e;
         }
 
@@ -190,21 +169,21 @@ function ApplicationDocuments({ documents, onChange }) {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          border-radius: 17px;
+          border-radius: 14px;
           background: #20291f;
           color: #fff;
           flex-shrink: 0;
         }
 
         .documents-counter strong {
-          font-size: 23px;
+          font-size: 22px;
           line-height: 1;
         }
 
         .documents-counter span {
           margin-top: 5px;
           font-size: 10px;
-          opacity: .75;
+          opacity: .8;
         }
 
         .documents-progress-track {
@@ -217,88 +196,61 @@ function ApplicationDocuments({ documents, onChange }) {
 
         .documents-progress-fill {
           height: 100%;
-          width: var(--progress);
           border-radius: inherit;
-          background: linear-gradient(90deg, #6c875b, #a3bd76);
-          transition: width .55s cubic-bezier(.2,.8,.2,1);
+          background: #81976a;
+          transition: width .2s ease;
         }
 
         .documents-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 16px;
+          gap: 15px;
         }
 
         .document-item {
-          position: relative;
           display: flex;
           flex-direction: column;
           min-width: 0;
-          min-height: 205px;
-          padding: 21px;
-          overflow: hidden;
-          border: 1px solid rgba(43, 43, 33, .12);
-          border-radius: 17px;
+          min-height: 190px;
+          padding: 20px;
+          border: 1px solid rgba(43, 43, 33, .13);
+          border-radius: 15px;
           background: #fffefa;
           cursor: pointer;
-          transition:
-            transform .3s ease,
-            box-shadow .3s ease,
-            border-color .3s ease,
-            background .3s ease;
-          animation: documentEnter .55s both;
-          animation-delay: var(--delay);
-        }
-
-        @keyframes documentEnter {
-          from {
-            opacity: 0;
-            transform: translateY(18px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          transition: border-color .2s ease, background .2s ease;
         }
 
         .document-item:hover {
-          transform: translateY(-5px);
           border-color: #879d6e;
-          box-shadow: 0 13px 30px rgba(32, 41, 31, .09);
         }
 
         .document-item.is-complete {
-          border-color: rgba(105, 139, 79, .55);
-          background: linear-gradient(145deg, #fbfff7, #f4f8ed);
+          border-color: #9ab58a;
+          background: #f5f9f0;
         }
 
         .document-top {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 22px;
+          margin-bottom: 18px;
         }
 
         .document-number {
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 800;
-          letter-spacing: 1.5px;
-          color: #a29d8e;
+          letter-spacing: 1.4px;
+          color: #999587;
         }
 
         .document-icon {
-          width: 42px;
-          height: 42px;
+          width: 40px;
+          height: 40px;
           display: grid;
           place-items: center;
-          border-radius: 13px;
+          border-radius: 12px;
           background: #f0eee5;
           color: #535c48;
-          transition: transform .3s ease, background .3s ease;
-        }
-
-        .document-item:hover .document-icon {
-          transform: rotate(-7deg) scale(1.08);
         }
 
         .document-item.is-complete .document-icon {
@@ -309,15 +261,15 @@ function ApplicationDocuments({ documents, onChange }) {
         .document-item h3 {
           margin: 0 0 8px;
           color: #24291f;
-          font-size: 16px;
-          line-height: 1.4;
+          font-size: 15px;
+          line-height: 1.45;
         }
 
         .document-item p {
-          margin: 0 0 20px;
+          margin: 0 0 18px;
           color: #818176;
           font-size: 12px;
-          line-height: 1.65;
+          line-height: 1.6;
         }
 
         .document-bottom {
@@ -339,7 +291,7 @@ function ApplicationDocuments({ documents, onChange }) {
           color: #a17c45;
         }
 
-        .is-complete .document-status {
+        .document-item.is-complete .document-status {
           color: #548043;
         }
 
@@ -362,7 +314,7 @@ function ApplicationDocuments({ documents, onChange }) {
           inset: 0;
           border-radius: 30px;
           background: #d9d6cc;
-          transition: background .25s ease;
+          transition: background .2s ease;
         }
 
         .document-toggle-track::after {
@@ -375,7 +327,7 @@ function ApplicationDocuments({ documents, onChange }) {
           border-radius: 50%;
           background: white;
           box-shadow: 0 1px 4px rgba(0,0,0,.18);
-          transition: transform .25s ease;
+          transition: transform .2s ease;
         }
 
         .document-toggle input:checked + .document-toggle-track {
@@ -398,12 +350,11 @@ function ApplicationDocuments({ documents, onChange }) {
           padding: 15px 17px;
           margin-top: 18px;
           border: 1px solid #c9dfba;
-          border-radius: 13px;
+          border-radius: 12px;
           background: #f1f8eb;
           color: #4e713e;
           font-size: 13px;
           font-weight: 600;
-          animation: documentEnter .4s ease both;
         }
 
         @media (max-width: 650px) {
@@ -411,27 +362,8 @@ function ApplicationDocuments({ documents, onChange }) {
             grid-template-columns: 1fr;
           }
 
-          .document-item {
-            min-height: 185px;
-          }
-
           .documents-overview {
-            padding: 17px;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .document-item,
-          .documents-complete-message {
-            animation: none;
-          }
-
-          .document-item,
-          .documents-progress-fill,
-          .document-icon,
-          .document-toggle-track,
-          .document-toggle-track::after {
-            transition: none;
+            padding: 16px;
           }
         }
       `}</style>
@@ -448,7 +380,7 @@ function ApplicationDocuments({ documents, onChange }) {
           <div className="documents-progress-track">
             <div
               className="documents-progress-fill"
-              style={{ "--progress": `${percentage}%` }}
+              style={{ width: `${percentage}%` }}
             />
           </div>
         </div>
@@ -460,14 +392,13 @@ function ApplicationDocuments({ documents, onChange }) {
       </div>
 
       <div className="documents-grid">
-        {documentList.map((document, index) => {
+        {documentList.map(document => {
           const isComplete = Boolean(documents?.[document.key]);
 
           return (
             <label
               key={document.key}
               className={`document-item ${isComplete ? "is-complete" : ""}`}
-              style={{ "--delay": `${index * 90}ms` }}
             >
               <div className="document-top">
                 <span className="document-number">
@@ -477,7 +408,7 @@ function ApplicationDocuments({ documents, onChange }) {
                 <div className="document-icon">
                   {isComplete
                     ? <CheckCircle2 size={22} />
-                    : <UploadCloud size={21} />}
+                    : <FileText size={21} />}
                 </div>
               </div>
 
@@ -497,7 +428,7 @@ function ApplicationDocuments({ documents, onChange }) {
                     onChange={event =>
                       onChange(document.key, event.target.checked)
                     }
-                    aria-label={`Mark ${document.short} as submitted`}
+                    aria-label={`Mark ${document.title} as submitted`}
                   />
                   <span className="document-toggle-track" />
                 </span>
@@ -510,12 +441,35 @@ function ApplicationDocuments({ documents, onChange }) {
       {completed === 4 && (
         <div className="documents-complete-message">
           <CheckCircle2 size={19} />
-          Excellent! All four required documents are marked as submitted.
+          All four required documents are marked as submitted.
         </div>
       )}
     </section>
   );
 }
+
+export default function SchoolPortal() {
+  const [profile, setProfile] = useState({
+    ...emptySchoolProfile,
+    applicationDocuments: { ...emptyDocuments }
+  });
+
+  const [profileId, setProfileId] = useState("");
+  const [participants, setParticipants] = useState([]);
+  const [leaders, setLeaders] = useState([]);
+  const [guardians, setGuardians] = useState([]);
+  const [records, setRecords] = useState([]);
+
+  const [observationScouts, setObservationScouts] = useState([]);
+  const [challengeScouts, setChallengeScouts] = useState([]);
+  const [observationLeaders, setObservationLeaders] = useState([]);
+  const [challengeLeaders, setChallengeLeaders] = useState([]);
+
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   // LOAD DATA
   useEffect(() => {
     let mounted = true;
@@ -552,6 +506,7 @@ function ApplicationDocuments({ documents, onChange }) {
         );
 
         setLeaders(loadedLeaders);
+
         setGuardians(
           (savedProfile.guardians || []).map(person => ({
             ...person,
@@ -1510,7 +1465,6 @@ function ApplicationDocuments({ documents, onChange }) {
           )}
 
           <div className="form-divider" />
-          <div className="form-divider" />
 
           <span className="eyebrow dark">04 / APPLICATION DOCUMENTS</span>
           <h2>Required documents</h2>
@@ -1532,32 +1486,6 @@ function ApplicationDocuments({ documents, onChange }) {
               }))
             }
           />
-          <h2>Required documents</h2>
-          <p>Tick each document when the school has provided it.</p>
-
-          <div className="participant-card">
-            {[
-              ["postalIdentity", "Postal identity document"],
-              ["parentsAcceptance", "Parents' acceptance application paper"],
-              ["healthApplication", "Health application paper"]
-            ].map(([key, label]) => (
-              <label key={key} className="document-check-row">
-                <input
-                  type="checkbox"
-                  checked={Boolean(profile.applicationDocuments?.[key])}
-                  onChange={e => setProfile(current => ({
-                    ...current,
-                    applicationDocuments: {
-                      ...emptyDocuments,
-                      ...(current.applicationDocuments || {}),
-                      [key]: e.target.checked
-                    }
-                  }))}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
 
           <div className="form-divider" />
           <span className="eyebrow dark">05 / MAIN CONTACT</span>
