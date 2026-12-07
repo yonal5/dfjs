@@ -1247,7 +1247,6 @@ export default function SchoolPortal() {
                 </button>
               </div>
 
-              <p>{record.description}</p>
 
               <small>
                 <CalendarDays size={13} />
