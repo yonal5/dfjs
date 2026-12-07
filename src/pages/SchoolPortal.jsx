@@ -34,12 +34,6 @@ const emptyPerson = () => ({
   scoutRank: ""
 });
 
-const emptyDocuments = {
-  postalIdentity: false,
-  parentsAcceptance: false,
-  healthApplication: false
-};
-
 const prepareParticipants = participants =>
   participants.map(person => ({
     ...person,
