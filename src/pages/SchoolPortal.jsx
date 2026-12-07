@@ -1486,50 +1486,6 @@ export default function SchoolPortal() {
               }))
             }
           />
-
-          <div className="form-divider" />
-          <span className="eyebrow dark">05 / MAIN CONTACT</span>
-          <h2>Contact details</h2>
-
-          <div className="form-grid">
-            {field("Contact person's full name", "contactPersonName", { required: true })}
-            {field("Contact number", "contactPersonPhone", { required: true })}
-            {field("Position at school", "contactPersonPosition", { wide: true })}
-            {field("Additional information", "notes", { type: "textarea", wide: true })}
-          </div>
-
-          <div className="upload-row">
-            <div>
-              <UploadCloud size={22} />
-              <div>
-                <strong>Supporting file</strong>
-                <small>JPG, PNG, WEBP or PDF · max 8 MB</small>
-              </div>
-            </div>
-
-            <label className="upload-button">
-              Choose file
-              <input
-                type="file"
-                accept=".jpg,.jpeg,.png,.webp,.pdf"
-                onChange={upload}
-              />
-            </label>
-          </div>
-
-          {message && (
-            <div className="success">
-              <CheckCircle2 size={16} />
-              {message}
-            </div>
-          )}
-
-          {error && <div className="error">{error}</div>}
-
-          <button type="submit" className="button button-green" disabled={busy}>
-            {busy ? "Saving..." : "Save school registration"}
-            <ArrowRight size={16} />
-          </button>
         </form>
       </main>
     </Shell>
