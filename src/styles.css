@@ -2452,3 +2452,58 @@ select {
     min-width: 115px;
   }
 }
+
+/* Selectable scout information cards */
+
+.scout-select-card {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.scout-select-card.selected {
+  border: 2px solid var(--accent, #D9A621);
+  box-shadow: 0 0 0 3px rgba(217, 166, 33, 0.15);
+}
+
+.scout-select-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.scout-select-action small {
+  color: var(--muted, #737A73);
+  font-size: 0.82rem;
+}
+
+.scout-selected-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #247747;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+.selected-scout-record {
+  border: 2px solid var(--accent, #D9A621);
+}
+
+.scout-selection-empty {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.scout-selection-empty > svg {
+  margin-bottom: 10px;
+}
+
+.scout-selection-empty p {
+  max-width: 500px;
+  margin: 8px auto;
+}
