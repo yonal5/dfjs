@@ -88,7 +88,7 @@ function AppRoutes() {
           <ProtectedRoute mainOnly>
             <AdminAccounts />
           </ProtectedRoute>
-        }
+        }   
       />
       {/* Department dashboards */}
       <Route
