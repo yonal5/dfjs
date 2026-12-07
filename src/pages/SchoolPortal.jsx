@@ -1,17 +1,6 @@
 
 import { useEffect, useState } from "react";
-import {
-  Compass,
-  UploadCloud,
-  CheckCircle2,
-  ArrowRight,
-  Plus,
-  Trash2,
-  Eye,
-  Target,
-  CalendarDays,
-  UserCheck
-} from "lucide-react";
+import {  Compass,UploadCloud, CheckCircle2, ArrowRight, Plus,Trash2, Eye, Target,CalendarDays,UserCheck } from "lucide-react";
 
 import api from "../api";
 import Shell from "../components/Shell";
@@ -407,8 +396,6 @@ export default function SchoolPortal() {
       return;
     }
 
-    // Preserve the existing requirement that every scout
-    // must have an Observation or Challenge.
     const scoutsWithoutRecords = participants.filter(scout => {
       if (!scout._id) return true;
 
@@ -744,7 +731,7 @@ export default function SchoolPortal() {
     </>
   );
 
-  // Render all scouts in an Observation or Challenge panel.
+  // Render scouts in an Observation or Challenge panel.
   const renderScoutAssignments = category => {
     const assignedCount = records.filter(
       record => record.category === category
@@ -768,11 +755,11 @@ export default function SchoolPortal() {
 
         {participants.length === 0 && (
           <p>
-            No scouts registered yet. Use Add Scout below.
+            No scouts registered yet. Add scouts in the Scouts section above.
           </p>
         )}
 
-        {participants.map(scout => {
+        {participants.map((scout, index) => {
           const assignedCategory = getScoutCategory(scout);
 
           const belongsHere =
@@ -797,7 +784,7 @@ export default function SchoolPortal() {
                 </strong>
 
                 <small>
-                  Scout {participants.indexOf(scout) + 1}
+                  Scout {index + 1}
                 </small>
               </div>
 
@@ -914,14 +901,15 @@ export default function SchoolPortal() {
 
           <div className="participant-heading">
             <h2>Scout information</h2>
+
             <span>
               {participants.length}/{MAX_SCOUTS} scouts
             </span>
           </div>
 
           <p>
-            Register exactly 8 scouts. You can add and remove
-            scouts from the Scout Development section below.
+            Register exactly 8 scouts. Use the Add Scout button
+            below to add scouts and the Remove button to remove them.
           </p>
 
           {participants.map((person, index) => {
@@ -1068,6 +1056,35 @@ export default function SchoolPortal() {
             );
           })}
 
+          {/* ADD SCOUT BUTTON - CORRECT LOCATION */}
+          <div className="participant-card">
+            <div className="participant-heading">
+              <div>
+                <h3>Add scouts</h3>
+
+                <small>
+                  {participants.length} of {MAX_SCOUTS} registered
+                </small>
+              </div>
+
+              <button
+                type="button"
+                className="button button-green"
+                disabled={participants.length >= MAX_SCOUTS}
+                onClick={addScout}
+              >
+                <Plus size={16} />
+                Add Scout
+              </button>
+            </div>
+
+            {participants.length >= MAX_SCOUTS && (
+              <small>
+                All 8 scout places are filled.
+              </small>
+            )}
+          </div>
+
           {/* LEADERS */}
           {renderPeople(
             "Scout leaders",
@@ -1113,34 +1130,6 @@ export default function SchoolPortal() {
           {renderScoutAssignments("Observation")}
 
           {renderScoutAssignments("Challenge")}
-
-          {/* ADD SCOUT CONTROL IS HERE */}
-          <div className="participant-card">
-            <div className="participant-heading">
-              <div>
-                <h3>Add scouts</h3>
-                <small>
-                  {participants.length} of 8 registered
-                </small>
-              </div>
-
-              <button
-                type="button"
-                className="button button-green"
-                disabled={participants.length >= MAX_SCOUTS}
-                onClick={addScout}
-              >
-                <Plus size={16} />
-                Add Scout
-              </button>
-            </div>
-
-            {participants.length >= MAX_SCOUTS && (
-              <small>
-                All 8 scout places are filled.
-              </small>
-            )}
-          </div>
 
           {/* RECORD ENTRY */}
           {selectedScout && activeCategory && (
@@ -1391,6 +1380,7 @@ export default function SchoolPortal() {
 
               <div>
                 <strong>Supporting file</strong>
+
                 <small>
                   JPG, PNG, WEBP or PDF · max 8 MB
                 </small>
