@@ -224,7 +224,7 @@ export default function DepartmentDashboard({ adminType }) {
                   <div style={{
                     display: "grid",
                     gap: 10,
-                    marginTop: 15
+                    marginTop: 15 
                   }}>
                     {items.map((item, index) => (
                       <div
