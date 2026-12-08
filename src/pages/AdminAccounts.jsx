@@ -1,21 +1,13 @@
+
 import { useEffect, useState } from "react";
 import { ShieldCheck, Save, RefreshCw } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
 
 const departments = [
-  {
-    id: "registration",
-    name: "Registration Centre Organisers"
-  },
-  {
-    id: "event",
-    name: "Event Organisers"
-  },
-  {
-    id: "checkpoint",
-    name: "Checkpoint Assessors / Point Officers"
-  }
+  { id: "registration", name: "Registration Centre Organisers" },
+  { id: "event", name: "Event Organisers" },
+  { id: "checkpoint", name: "Checkpoint Assessors / Point Officers" }
 ];
 
 export default function AdminAccounts() {
@@ -32,13 +24,14 @@ export default function AdminAccounts() {
 
     try {
       const { data } = await api.get("/admin/accounts");
+      const list = data.accounts || [];
 
-      setAccounts(data.accounts || []);
+      setAccounts(list);
 
       const nextForms = {};
 
       departments.forEach(department => {
-        const account = (data.accounts || []).find(
+        const account = list.find(
           item => item.adminType === department.id
         );
 
@@ -78,7 +71,7 @@ export default function AdminAccounts() {
     const form = forms[department];
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
-      setError("Please enter the department name and email.");
+      setError("Please enter the account name and email.");
       return;
     }
 
@@ -92,7 +85,7 @@ export default function AdminAccounts() {
         form
       );
 
-      setMessage(data.message);
+      setMessage(data.message || "Account saved successfully.");
       await loadAccounts();
     } catch (err) {
       setError(
@@ -106,30 +99,232 @@ export default function AdminAccounts() {
 
   return (
     <Shell admin>
-      <main className="admin-content" style={{ minHeight: "75vh" }}>
-        <span className="eyebrow dark">
-          MAIN ADMINISTRATION
-        </span>
+      <style>{`
+        .account-page {
+          width: 100%;
+          max-width: 1100px;
+          min-height: 75vh;
+          margin: 0 auto;
+          padding: 24px 18px 45px;
+          box-sizing: border-box;
+        }
 
-        <h1>Department accounts</h1>
+        .account-page * {
+          box-sizing: border-box;
+        }
 
-        <p>
-          Create and update the shared login credentials for
-          each administration department.
-        </p>
+        .account-heading {
+          margin-bottom: 22px;
+        }
 
-        {message && <div className="success">{message}</div>}
-        {error && <div className="error">{error}</div>}
+        .account-heading h1 {
+          margin: 8px 0;
+          font-size: clamp(25px, 4vw, 34px);
+          color: #2b2b21;
+        }
+
+        .account-heading p {
+          margin: 0;
+          color: #777;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .account-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+          align-items: start;
+        }
+
+        .account-card {
+          min-width: 0;
+          padding: 20px;
+          border: 1px solid #e8e3d9;
+          border-radius: 13px;
+          background: #fff;
+          box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .account-card-icon {
+          width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 10px;
+          background: #f5f0e4;
+          color: #9a741b;
+          margin-bottom: 12px;
+        }
+
+        .account-card h2 {
+          margin: 0 0 7px;
+          font-size: 17px;
+          line-height: 1.4;
+          color: #2b2b21;
+        }
+
+        .account-card p {
+          margin: 0 0 18px;
+          color: #777;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+
+        .account-form {
+          display: grid;
+          gap: 13px;
+        }
+
+        .account-form label {
+          display: grid;
+          gap: 6px;
+          color: #444;
+          font-size: 12px;
+          font-weight: 600;
+        }
+
+        .account-form input {
+          width: 100%;
+          min-width: 0;
+          height: 40px;
+          padding: 0 11px;
+          border: 1px solid #ddd8ce;
+          border-radius: 7px;
+          background: #fff;
+          color: #292929;
+          font: inherit;
+          font-size: 13px;
+          outline: none;
+          transition: border-color .2s, box-shadow .2s;
+        }
+
+        .account-form input:focus {
+          border-color: #b18a28;
+          box-shadow: 0 0 0 3px rgba(217,166,33,.12);
+        }
+
+        .account-save {
+          width: 100%;
+          min-height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border: 0;
+          border-radius: 7px;
+          background: #2b4735;
+          color: white;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background .2s, opacity .2s;
+        }
+
+        .account-save:hover {
+          background: #1d3527;
+        }
+
+        .account-save:disabled {
+          opacity: .6;
+          cursor: not-allowed;
+        }
+
+        .account-alert {
+          padding: 11px 13px;
+          margin: 12px 0;
+          border-radius: 7px;
+          font-size: 13px;
+        }
+
+        .account-success {
+          background: #eaf5ec;
+          color: #28623a;
+          border: 1px solid #cce5d1;
+        }
+
+        .account-error {
+          background: #fff0ed;
+          color: #a33426;
+          border: 1px solid #f1d0c9;
+        }
+
+        .account-refresh {
+          margin-top: 18px;
+          min-height: 38px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 0 14px;
+          border: 1px solid #ded8ca;
+          border-radius: 7px;
+          background: #fff;
+          color: #393e35;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .account-refresh:disabled {
+          opacity: .55;
+          cursor: not-allowed;
+        }
+
+        .account-loading {
+          padding: 25px 0;
+          color: #777;
+          font-size: 14px;
+        }
+
+        @media (max-width: 650px) {
+          .account-page {
+            padding: 18px 12px 35px;
+          }
+
+          .account-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .account-card {
+            padding: 17px;
+          }
+        }
+      `}</style>
+
+      <main className="account-page">
+        <header className="account-heading">
+          <span className="eyebrow dark">
+            MAIN ADMINISTRATION
+          </span>
+
+          <h1>Department accounts</h1>
+
+          <p>
+            Create and update the shared login credentials for
+            each administration department.
+          </p>
+        </header>
+
+        {message && (
+          <div className="account-alert account-success">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="account-alert account-error">
+            {error}
+          </div>
+        )}
 
         {loading ? (
-          <p>Loading accounts...</p>
+          <div className="account-loading">
+            Loading accounts...
+          </div>
         ) : (
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 20,
-            marginTop: 25
-          }}>
+          <div className="account-grid">
             {departments.map(department => {
               const form = forms[department.id] || {};
               const exists = accounts.some(
@@ -137,11 +332,10 @@ export default function AdminAccounts() {
               );
 
               return (
-                <section
-                  className="admin-card"
-                  key={department.id}
-                >
-                  <ShieldCheck size={25} />
+                <section className="account-card" key={department.id}>
+                  <div className="account-card-icon">
+                    <ShieldCheck size={22} />
+                  </div>
 
                   <h2>{department.name}</h2>
 
@@ -152,6 +346,7 @@ export default function AdminAccounts() {
                   </p>
 
                   <form
+                    className="account-form"
                     onSubmit={event => {
                       event.preventDefault();
                       saveAccount(department.id);
@@ -209,7 +404,7 @@ export default function AdminAccounts() {
                     </label>
 
                     <button
-                      className="button button-green full"
+                      className="account-save"
                       type="submit"
                       disabled={busy === department.id}
                     >
@@ -228,12 +423,12 @@ export default function AdminAccounts() {
         )}
 
         <button
-          className="button"
-          style={{ marginTop: 20 }}
+          className="account-refresh"
           onClick={loadAccounts}
           disabled={loading}
         >
-          <RefreshCw size={16} /> Refresh accounts
+          <RefreshCw size={15} />
+          Refresh accounts
         </button>
       </main>
     </Shell>
