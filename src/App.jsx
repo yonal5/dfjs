@@ -1,6 +1,5 @@
 
 import { Routes, Route } from "react-router-dom";
-
 import { AuthProvider } from "./auth";
 
 import HomePage from "./pages/HomePage";
@@ -22,9 +21,10 @@ import NotFound from "./pages/NotFound";
 function AppRoutes() {
   return (
     <Routes>
+      {/* HOME */}
       <Route path="/" element={<HomePage />} />
 
-      {/* School authentication */}
+      {/* SCHOOL AUTHENTICATION */}
       <Route
         path="/login"
         element={<AuthPage mode="login" />}
@@ -35,7 +35,7 @@ function AppRoutes() {
         element={<AuthPage mode="register" />}
       />
 
-      {/* Separate administrator login pages */}
+      {/* ADMIN LOGIN PAGES */}
       <Route
         path="/admin/login/main"
         element={<AdminLogin adminType="main" />}
@@ -56,7 +56,7 @@ function AppRoutes() {
         element={<AdminLogin adminType="checkpoint" />}
       />
 
-      {/* School pages */}
+      {/* SCHOOL PORTAL */}
       <Route
         path="/portal"
         element={
@@ -75,7 +75,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Main Administrator */}
+      {/* MAIN ADMINISTRATOR */}
       <Route
         path="/admin"
         element={
@@ -94,7 +94,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Registration Centre */}
+      {/* REGISTRATION ADMINISTRATOR */}
       <Route
         path="/admin/registration"
         element={
@@ -104,7 +104,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Event Organiser */}
+      {/* EVENT ORGANISER */}
       <Route
         path="/admin/events"
         element={
@@ -114,7 +114,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Checkpoint Assessor */}
+      {/* CHECKPOINT ASSESSOR */}
       <Route
         path="/admin/checkpoints"
         element={
@@ -124,6 +124,7 @@ function AppRoutes() {
         }
       />
 
+      {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
