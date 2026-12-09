@@ -1,9 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { ShieldCheck, Save, RefreshCw } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
-import "./AdminAccounts.css";
 
 const departments = [
   {
@@ -105,11 +103,11 @@ export default function AdminAccounts() {
       setBusy("");
     }
   };
-<main className="admin-content admin-accounts-page">
+
   return (
     <Shell admin>
       <main className="admin-content admin-accounts-page">
-
+      <main className="admin-content admin-accounts-page">
         <span className="eyebrow dark">
           MAIN ADMINISTRATION
         </span>
