@@ -1,18 +1,45 @@
 
 import { useEffect, useState } from "react";
-import { ShieldCheck, Save, RefreshCw } from "lucide-react";
+import {
+  ShieldCheck,
+  Save,
+  RefreshCw,
+  Users,
+  Plus,
+  Trash2,
+  UserCheck,
+  UserX,
+  Mail
+} from "lucide-react";
+
 import api from "../api";
 import Shell from "../components/Shell";
 
 const departments = [
-  { id: "registration", name: "Registration Centre Organisers" },
-  { id: "event", name: "Event Organisers" },
-  { id: "checkpoint", name: "Checkpoint Assessors / Point Officers" }
+  {
+    id: "registration",
+    name: "Registration Centre Organisers"
+  },
+  {
+    id: "event",
+    name: "Event Organisers"
+  },
+  {
+    id: "checkpoint",
+    name: "Checkpoint Assessors / Point Officers"
+  }
 ];
 
 export default function AdminAccounts() {
   const [accounts, setAccounts] = useState([]);
   const [forms, setForms] = useState({});
+
+  const [publicAccounts, setPublicAccounts] = useState([]);
+  const [publicForm, setPublicForm] = useState({
+    name: "",
+    email: ""
+  });
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -23,15 +50,22 @@ export default function AdminAccounts() {
     setError("");
 
     try {
-      const { data } = await api.get("/admin/accounts");
-      const list = data.accounts || [];
+      const [departmentResponse, publicResponse] =
+        await Promise.all([
+          api.get("/admin/accounts"),
+          api.get("/admin/public-accounts")
+        ]);
 
-      setAccounts(list);
+      const departmentAccounts =
+        departmentResponse.data.accounts || [];
+
+      setAccounts(departmentAccounts);
+      setPublicAccounts(publicResponse.data.accounts || []);
 
       const nextForms = {};
 
       departments.forEach(department => {
-        const account = list.find(
+        const account = departmentAccounts.find(
           item => item.adminType === department.id
         );
 
@@ -46,7 +80,7 @@ export default function AdminAccounts() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Could not load admin accounts."
+        "Could not load accounts."
       );
     } finally {
       setLoading(false);
@@ -71,7 +105,7 @@ export default function AdminAccounts() {
     const form = forms[department];
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
-      setError("Please enter the account name and email.");
+      setError("Please enter the department name and email.");
       return;
     }
 
@@ -97,340 +131,659 @@ export default function AdminAccounts() {
     }
   };
 
+  // CREATE PUBLIC ACCOUNT
+  const createPublicAccount = async event => {
+    event.preventDefault();
+
+    if (!publicForm.name.trim() || !publicForm.email.trim()) {
+      setError("Enter the person's name and Google email.");
+      return;
+    }
+
+    setBusy("public-create");
+    setMessage("");
+    setError("");
+
+    try {
+      const { data } = await api.post(
+        "/admin/public-accounts",
+        {
+          name: publicForm.name.trim(),
+          email: publicForm.email.trim().toLowerCase()
+        }
+      );
+
+      setMessage(data.message || "Public account created.");
+      setPublicForm({ name: "", email: "" });
+
+      await loadAccounts();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Could not create Public account."
+      );
+    } finally {
+      setBusy("");
+    }
+  };
+
+  // ACTIVATE / DEACTIVATE PUBLIC ACCOUNT
+  const togglePublicAccount = async account => {
+    const nextStatus = !account.isActive;
+
+    const confirmed = window.confirm(
+      `${nextStatus ? "Activate" : "Deactivate"} the Public account for ${account.email}?`
+    );
+
+    if (!confirmed) return;
+
+    setBusy(account._id);
+    setMessage("");
+    setError("");
+
+    try {
+      const { data } = await api.patch(
+        `/admin/public-accounts/${account._id}`,
+        {
+          isActive: nextStatus
+        }
+      );
+
+      setMessage(data.message || "Account status updated.");
+      await loadAccounts();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Could not update account status."
+      );
+    } finally {
+      setBusy("");
+    }
+  };
+
+  // DELETE PUBLIC ACCOUNT
+  const deletePublicAccount = async account => {
+    const confirmed = window.confirm(
+      `Permanently delete the Public account for ${account.email}?`
+    );
+
+    if (!confirmed) return;
+
+    setBusy(account._id);
+    setMessage("");
+    setError("");
+
+    try {
+      const { data } = await api.delete(
+        `/admin/public-accounts/${account._id}`
+      );
+
+      setMessage(data.message || "Public account deleted.");
+      await loadAccounts();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Could not delete Public account."
+      );
+    } finally {
+      setBusy("");
+    }
+  };
+
   return (
     <Shell admin>
-      <style>{`
-        .account-page {
-          width: 100%;
-          max-width: 1100px;
-          min-height: 75vh;
-          margin: 0 auto;
-          padding: 24px 18px 45px;
-          box-sizing: border-box;
-        }
+      <main className="admin-content" style={{ minHeight: "75vh" }}>
+        <span className="eyebrow dark">
+          MAIN ADMINISTRATION
+        </span>
 
-        .account-page * {
-          box-sizing: border-box;
-        }
+        <h1>Account management</h1>
 
-        .account-heading {
-          margin-bottom: 22px;
-        }
+        <p>
+          Manage department administrator accounts and approved
+          Public Portal Google accounts.
+        </p>
 
-        .account-heading h1 {
-          margin: 8px 0;
-          font-size: clamp(25px, 4vw, 34px);
-          color: #2b2b21;
-        }
-
-        .account-heading p {
-          margin: 0;
-          color: #777;
-          font-size: 14px;
-          line-height: 1.6;
-        }
-
-        .account-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 16px;
-          align-items: start;
-        }
-
-        .account-card {
-          min-width: 0;
-          padding: 20px;
-          border: 1px solid #e8e3d9;
-          border-radius: 13px;
-          background: #fff;
-          box-shadow: 0 3px 12px rgba(0,0,0,.035);
-        }
-
-        .account-card-icon {
-          width: 40px;
-          height: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 10px;
-          background: #f5f0e4;
-          color: #9a741b;
-          margin-bottom: 12px;
-        }
-
-        .account-card h2 {
-          margin: 0 0 7px;
-          font-size: 17px;
-          line-height: 1.4;
-          color: #2b2b21;
-        }
-
-        .account-card p {
-          margin: 0 0 18px;
-          color: #777;
-          font-size: 13px;
-          line-height: 1.5;
-        }
-
-        .account-form {
-          display: grid;
-          gap: 13px;
-        }
-
-        .account-form label {
-          display: grid;
-          gap: 6px;
-          color: #444;
-          font-size: 12px;
-          font-weight: 600;
-        }
-
-        .account-form input {
-          width: 100%;
-          min-width: 0;
-          height: 40px;
-          padding: 0 11px;
-          border: 1px solid #ddd8ce;
-          border-radius: 7px;
-          background: #fff;
-          color: #292929;
-          font: inherit;
-          font-size: 13px;
-          outline: none;
-          transition: border-color .2s, box-shadow .2s;
-        }
-
-        .account-form input:focus {
-          border-color: #b18a28;
-          box-shadow: 0 0 0 3px rgba(217,166,33,.12);
-        }
-
-        .account-save {
-          width: 100%;
-          min-height: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          border: 0;
-          border-radius: 7px;
-          background: #2b4735;
-          color: white;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: background .2s, opacity .2s;
-        }
-
-        .account-save:hover {
-          background: #1d3527;
-        }
-
-        .account-save:disabled {
-          opacity: .6;
-          cursor: not-allowed;
-        }
-
-        .account-alert {
-          padding: 11px 13px;
-          margin: 12px 0;
-          border-radius: 7px;
-          font-size: 13px;
-        }
-
-        .account-success {
-          background: #eaf5ec;
-          color: #28623a;
-          border: 1px solid #cce5d1;
-        }
-
-        .account-error {
-          background: #fff0ed;
-          color: #a33426;
-          border: 1px solid #f1d0c9;
-        }
-
-        .account-refresh {
-          margin-top: 18px;
-          min-height: 38px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 0 14px;
-          border: 1px solid #ded8ca;
-          border-radius: 7px;
-          background: #fff;
-          color: #393e35;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-
-        .account-refresh:disabled {
-          opacity: .55;
-          cursor: not-allowed;
-        }
-
-        .account-loading {
-          padding: 25px 0;
-          color: #777;
-          font-size: 14px;
-        }
-
-        @media (max-width: 650px) {
-          .account-page {
-            padding: 18px 12px 35px;
-          }
-
-          .account-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .account-card {
-            padding: 17px;
-          }
-        }
-      `}</style>
-
-      <main className="account-page">
-        <header className="account-heading">
-          <span className="eyebrow dark">
-            MAIN ADMINISTRATION
-          </span>
-
-          <h1>Department accounts</h1>
-
-          <p>
-            Create and update the shared login credentials for
-            each administration department.
-          </p>
-        </header>
-
-        {message && (
-          <div className="account-alert account-success">
-            {message}
-          </div>
-        )}
-
-        {error && (
-          <div className="account-alert account-error">
-            {error}
-          </div>
-        )}
+        {message && <div className="success">{message}</div>}
+        {error && <div className="error">{error}</div>}
 
         {loading ? (
-          <div className="account-loading">
-            Loading accounts...
-          </div>
+          <p>Loading accounts...</p>
         ) : (
-          <div className="account-grid">
-            {departments.map(department => {
-              const form = forms[department.id] || {};
-              const exists = accounts.some(
-                account => account.adminType === department.id
-              );
+          <>
+            {/* DEPARTMENT ADMIN ACCOUNTS */}
+            <section style={{ marginTop: 30 }}>
+              <h2>Department accounts</h2>
 
-              return (
-                <section className="account-card" key={department.id}>
-                  <div className="account-card-icon">
-                    <ShieldCheck size={22} />
-                  </div>
+              <p>
+                Create and update the shared login credentials
+                for each administration department.
+              </p>
 
-                  <h2>{department.name}</h2>
+              <div style={gridStyle}>
+                {departments.map(department => {
+                  const form = forms[department.id] || {};
+
+                  const exists = accounts.some(
+                    account =>
+                      account.adminType === department.id
+                  );
+
+                  return (
+                    <section
+                      className="admin-card"
+                      key={department.id}
+                    >
+                      <ShieldCheck size={25} />
+
+                      <h2>{department.name}</h2>
+
+                      <p>
+                        {exists
+                          ? "Update the existing shared account."
+                          : "Create the shared department account."}
+                      </p>
+
+                      <form
+                        onSubmit={event => {
+                          event.preventDefault();
+                          saveAccount(department.id);
+                        }}
+                      >
+                        <label>
+                          Account name
+                          <input
+                            value={form.name || ""}
+                            onChange={event =>
+                              changeField(
+                                department.id,
+                                "name",
+                                event.target.value
+                              )
+                            }
+                            required
+                          />
+                        </label>
+
+                        <label>
+                          Department email
+                          <input
+                            type="email"
+                            value={form.email || ""}
+                            onChange={event =>
+                              changeField(
+                                department.id,
+                                "email",
+                                event.target.value
+                              )
+                            }
+                            required
+                          />
+                        </label>
+
+                        <label>
+                          {exists
+                            ? "New password (leave blank to keep current)"
+                            : "Password"}
+
+                          <input
+                            type="password"
+                            minLength={8}
+                            value={form.password || ""}
+                            onChange={event =>
+                              changeField(
+                                department.id,
+                                "password",
+                                event.target.value
+                              )
+                            }
+                            required={!exists}
+                            autoComplete="new-password"
+                          />
+                        </label>
+
+                        <button
+                          className="button button-green full"
+                          type="submit"
+                          disabled={busy === department.id}
+                        >
+                          <Save size={16} />
+
+                          {busy === department.id
+                            ? "Saving..."
+                            : exists
+                              ? "Update account"
+                              : "Create account"}
+                        </button>
+                      </form>
+                    </section>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* PUBLIC GOOGLE ACCOUNTS */}
+            <section className="public-admin-section">
+              <div className="public-admin-heading">
+                <div>
+                  <span className="eyebrow dark">
+                    PUBLIC PORTAL ACCESS
+                  </span>
+
+                  <h2>
+                    <Users size={25} />
+                    Public Google accounts
+                  </h2>
 
                   <p>
-                    {exists
-                      ? "Update the existing shared account."
-                      : "Create the shared department account."}
+                    Only people approved by the Main Administrator
+                    can sign in to the Public Portal.
                   </p>
+                </div>
 
-                  <form
-                    className="account-form"
-                    onSubmit={event => {
-                      event.preventDefault();
-                      saveAccount(department.id);
-                    }}
+                <div className="public-count">
+                  <strong>{publicAccounts.length}</strong>
+                  <span>Accounts</span>
+                </div>
+              </div>
+
+              {/* CREATE PUBLIC ACCOUNT */}
+              <div className="public-create-card">
+                <h3>
+                  <Plus size={19} />
+                  Add a Public user
+                </h3>
+
+                <p>
+                  Enter the person's name and Google account email.
+                  They can use this Google account to access the
+                  Public Portal after approval.
+                </p>
+
+                <form onSubmit={createPublicAccount}>
+                  <label>
+                    Person's name
+                    <input
+                      type="text"
+                      placeholder="Enter full name"
+                      value={publicForm.name}
+                      onChange={event =>
+                        setPublicForm(previous => ({
+                          ...previous,
+                          name: event.target.value
+                        }))
+                      }
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Google email address
+                    <input
+                      type="email"
+                      placeholder="example@gmail.com"
+                      value={publicForm.email}
+                      onChange={event =>
+                        setPublicForm(previous => ({
+                          ...previous,
+                          email: event.target.value
+                        }))
+                      }
+                      required
+                    />
+                  </label>
+
+                  <button
+                    className="button button-green"
+                    type="submit"
+                    disabled={busy === "public-create"}
                   >
-                    <label>
-                      Account name
-                      <input
-                        value={form.name || ""}
-                        onChange={event =>
-                          changeField(
-                            department.id,
-                            "name",
-                            event.target.value
-                          )
-                        }
-                        required
-                      />
-                    </label>
+                    <Plus size={17} />
 
-                    <label>
-                      Department email
-                      <input
-                        type="email"
-                        value={form.email || ""}
-                        onChange={event =>
-                          changeField(
-                            department.id,
-                            "email",
-                            event.target.value
-                          )
-                        }
-                        required
-                      />
-                    </label>
+                    {busy === "public-create"
+                      ? "Creating..."
+                      : "Create Public account"}
+                  </button>
+                </form>
+              </div>
 
-                    <label>
-                      {exists
-                        ? "New password (leave blank to keep current)"
-                        : "Password"}
-                      <input
-                        type="password"
-                        minLength={8}
-                        value={form.password || ""}
-                        onChange={event =>
-                          changeField(
-                            department.id,
-                            "password",
-                            event.target.value
-                          )
-                        }
-                        required={!exists}
-                        autoComplete="new-password"
-                      />
-                    </label>
+              {/* PUBLIC ACCOUNT LIST */}
+              <div className="public-list">
+                <h3>Approved Public users</h3>
 
-                    <button
-                      className="account-save"
-                      type="submit"
-                      disabled={busy === department.id}
+                {publicAccounts.length === 0 ? (
+                  <div className="public-empty">
+                    <Users size={32} />
+
+                    <p>No Public accounts have been created yet.</p>
+                  </div>
+                ) : (
+                  publicAccounts.map(account => (
+                    <article
+                      className="public-account-row"
+                      key={account._id}
                     >
-                      <Save size={16} />
-                      {busy === department.id
-                        ? "Saving..."
-                        : exists
-                          ? "Update account"
-                          : "Create account"}
-                    </button>
-                  </form>
-                </section>
-              );
-            })}
-          </div>
+                      <div className="public-account-info">
+                        <div className="public-user-icon">
+                          <Users size={20} />
+                        </div>
+
+                        <div>
+                          <strong>{account.name}</strong>
+
+                          <span>
+                            <Mail size={13} />
+                            {account.email}
+                          </span>
+
+                          <small
+                            className={
+                              account.isActive
+                                ? "public-status active"
+                                : "public-status inactive"
+                            }
+                          >
+                            {account.isActive
+                              ? "Active"
+                              : "Deactivated"}
+                          </small>
+                        </div>
+                      </div>
+
+                      <div className="public-account-actions">
+                        <button
+                          type="button"
+                          className="public-action-button"
+                          onClick={() =>
+                            togglePublicAccount(account)
+                          }
+                          disabled={busy === account._id}
+                          title={
+                            account.isActive
+                              ? "Deactivate account"
+                              : "Activate account"
+                          }
+                        >
+                          {account.isActive ? (
+                            <>
+                              <UserX size={16} />
+                              Deactivate
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck size={16} />
+                              Activate
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="public-delete-button"
+                          onClick={() =>
+                            deletePublicAccount(account)
+                          }
+                          disabled={busy === account._id}
+                          title="Delete account"
+                        >
+                          <Trash2 size={17} />
+                          Delete
+                        </button>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </div>
+            </section>
+          </>
         )}
 
         <button
-          className="account-refresh"
+          className="button"
+          style={{ marginTop: 20 }}
           onClick={loadAccounts}
           disabled={loading}
         >
-          <RefreshCw size={15} />
+          <RefreshCw size={16} />
           Refresh accounts
         </button>
       </main>
+
+      <style>{`
+        .public-admin-section {
+          margin-top: 55px;
+          padding-top: 30px;
+          border-top: 1px solid #ded8ca;
+        }
+
+        .public-admin-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: 24px;
+        }
+
+        .public-admin-heading h2 {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 8px 0;
+        }
+
+        .public-admin-heading p,
+        .public-create-card p {
+          color: #77776c;
+          line-height: 1.6;
+        }
+
+        .public-count {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-width: 75px;
+          min-height: 75px;
+          border-radius: 14px;
+          background: #fef3e2;
+          color: #393e46;
+        }
+
+        .public-count strong {
+          font-size: 25px;
+        }
+
+        .public-count span {
+          font-size: 12px;
+        }
+
+        .public-create-card {
+          padding: 24px;
+          border: 1px solid #e3dccd;
+          border-radius: 14px;
+          background: #fffdf8;
+        }
+
+        .public-create-card h3 {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 0;
+        }
+
+        .public-create-card form {
+          display: grid;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(190px, 1fr)
+          );
+          gap: 15px;
+          align-items: end;
+          margin-top: 20px;
+        }
+
+        .public-create-card label {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+          font-weight: 600;
+          font-size: 14px;
+        }
+
+        .public-create-card input {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 12px;
+          border: 1px solid #d9d3c7;
+          border-radius: 8px;
+          font: inherit;
+        }
+
+        .public-list {
+          margin-top: 35px;
+        }
+
+        .public-list > h3 {
+          margin-bottom: 15px;
+        }
+
+        .public-empty {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          padding: 35px;
+          border: 1px dashed #d5cdbd;
+          border-radius: 12px;
+          color: #77776c;
+          text-align: center;
+        }
+
+        .public-account-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 20px;
+          padding: 17px;
+          margin-bottom: 12px;
+          border: 1px solid #e5dfd3;
+          border-radius: 12px;
+          background: #fffdf8;
+        }
+
+        .public-account-info {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          min-width: 0;
+        }
+
+        .public-user-icon {
+          display: grid;
+          place-items: center;
+          width: 43px;
+          height: 43px;
+          min-width: 43px;
+          border-radius: 12px;
+          background: #fef3e2;
+          color: #393e46;
+        }
+
+        .public-account-info > div:last-child {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          min-width: 0;
+        }
+
+        .public-account-info strong {
+          color: #2b2b21;
+        }
+
+        .public-account-info span {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          color: #77776c;
+          font-size: 13px;
+          overflow-wrap: anywhere;
+        }
+
+        .public-status {
+          font-size: 12px;
+          font-weight: 700;
+        }
+
+        .public-status.active {
+          color: #25804c;
+        }
+
+        .public-status.inactive {
+          color: #b34b3d;
+        }
+
+        .public-account-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .public-action-button,
+        .public-delete-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 9px 12px;
+          border: 1px solid #ded8ca;
+          border-radius: 8px;
+          background: white;
+          color: #393e46;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .public-delete-button {
+          color: #b43f36;
+          border-color: #ebc9c4;
+        }
+
+        .public-action-button:disabled,
+        .public-delete-button:disabled {
+          opacity: .5;
+          cursor: not-allowed;
+        }
+
+        @media(max-width: 650px) {
+          .public-admin-heading {
+            align-items: flex-start;
+          }
+
+          .public-account-row {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .public-account-actions {
+            width: 100%;
+          }
+
+          .public-action-button,
+          .public-delete-button {
+            flex: 1;
+          }
+        }
+      `}</style>
     </Shell>
   );
 }
+
+const gridStyle = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+  gap: 20,
+  marginTop: 25
+};
