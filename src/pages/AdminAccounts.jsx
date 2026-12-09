@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { ShieldCheck, Save, RefreshCw } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
+import "./AdminAccounts.css";
 
 const departments = [
   {
@@ -33,13 +35,14 @@ export default function AdminAccounts() {
     try {
       const { data } = await api.get("/admin/accounts");
 
-      setAccounts(data.accounts || []);
+      const loadedAccounts = data.accounts || [];
+      setAccounts(loadedAccounts);
 
       const nextForms = {};
 
-      departments.forEach(department => {
-        const account = (data.accounts || []).find(
-          item => item.adminType === department.id
+      departments.forEach((department) => {
+        const account = loadedAccounts.find(
+          (item) => item.adminType === department.id
         );
 
         nextForms[department.id] = {
@@ -65,7 +68,7 @@ export default function AdminAccounts() {
   }, []);
 
   const changeField = (department, field, value) => {
-    setForms(previous => ({
+    setForms((previous) => ({
       ...previous,
       [department]: {
         ...previous[department],
@@ -74,7 +77,7 @@ export default function AdminAccounts() {
     }));
   };
 
-  const saveAccount = async department => {
+  const saveAccount = async (department) => {
     const form = forms[department];
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
@@ -92,7 +95,7 @@ export default function AdminAccounts() {
         form
       );
 
-      setMessage(data.message);
+      setMessage(data.message || "Account saved successfully.");
       await loadAccounts();
     } catch (err) {
       setError(
@@ -107,7 +110,6 @@ export default function AdminAccounts() {
   return (
     <Shell admin>
       <main className="admin-content admin-accounts-page">
-      <main className="admin-content admin-accounts-page">
         <span className="eyebrow dark">
           MAIN ADMINISTRATION
         </span>
@@ -119,18 +121,28 @@ export default function AdminAccounts() {
           each administration department.
         </p>
 
-        {message && <div className="success">{message}</div>}
-        {error && <div className="error">{error}</div>}
+        {message && (
+          <div className="success">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="error">
+            {error}
+          </div>
+        )}
 
         {loading ? (
           <p>Loading accounts...</p>
         ) : (
           <div className="accounts-grid">
-            {departments.map(department => {
+            {departments.map((department) => {
               const form = forms[department.id] || {};
 
               const exists = accounts.some(
-                account => account.adminType === department.id
+                (account) =>
+                  account.adminType === department.id
               );
 
               return (
@@ -149,16 +161,18 @@ export default function AdminAccounts() {
                   </p>
 
                   <form
-                    onSubmit={event => {
+                    onSubmit={(event) => {
                       event.preventDefault();
                       saveAccount(department.id);
                     }}
                   >
                     <label>
                       Account name
+
                       <input
+                        type="text"
                         value={form.name || ""}
-                        onChange={event =>
+                        onChange={(event) =>
                           changeField(
                             department.id,
                             "name",
@@ -171,10 +185,11 @@ export default function AdminAccounts() {
 
                     <label>
                       Department email
+
                       <input
                         type="email"
                         value={form.email || ""}
-                        onChange={event =>
+                        onChange={(event) =>
                           changeField(
                             department.id,
                             "email",
@@ -194,7 +209,7 @@ export default function AdminAccounts() {
                         type="password"
                         minLength={8}
                         value={form.password || ""}
-                        onChange={event =>
+                        onChange={(event) =>
                           changeField(
                             department.id,
                             "password",
@@ -228,139 +243,14 @@ export default function AdminAccounts() {
 
         <button
           className="button accounts-refresh"
+          type="button"
           onClick={loadAccounts}
-          disabled={loading}
+          disabled={loading || Boolean(busy)}
         >
           <RefreshCw size={16} />
           Refresh accounts
         </button>
-
       </main>
-
-      <style>{`
-        .admin-accounts-page {
-          min-height: 75vh;
-          padding-bottom: 45px;
-        }
-
-        .admin-accounts-page .accounts-description {
-          max-width: 650px;
-          line-height: 1.7;
-          color: #77776c;
-        }
-
-        .admin-accounts-page .accounts-grid {
-          display: grid;
-          grid-template-columns:
-            repeat(auto-fit, minmax(280px, 1fr));
-          gap: 20px;
-          margin-top: 25px;
-          align-items: stretch;
-        }
-
-        .admin-accounts-page .admin-card {
-          display: flex;
-          flex-direction: column;
-          padding: 25px;
-          border-radius: 15px;
-          background: #fffdf8;
-          border: 1px solid #e5dfd3;
-          box-shadow: 0 5px 18px rgba(30, 35, 25, 0.045);
-          min-width: 0;
-        }
-
-        .admin-accounts-page .admin-card > svg {
-          color: #d9a621;
-          margin-bottom: 12px;
-        }
-
-        .admin-accounts-page .admin-card h2 {
-          margin: 5px 0 10px;
-          color: #2b2b21;
-          font-size: 19px;
-          line-height: 1.4;
-        }
-
-        .admin-accounts-page .admin-card p {
-          color: #77776c;
-          font-size: 14px;
-          line-height: 1.6;
-          margin-bottom: 20px;
-        }
-
-        .admin-accounts-page .admin-card form {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          margin-top: auto;
-        }
-
-        .admin-accounts-page .admin-card label {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-          color: #393e46;
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-        .admin-accounts-page .admin-card input {
-          width: 100%;
-          min-width: 0;
-          box-sizing: border-box;
-          padding: 12px 13px;
-          border: 1px solid #ded8ca;
-          border-radius: 8px;
-          background: #fff;
-          color: #2b2b21;
-          font: inherit;
-          font-size: 14px;
-          outline: none;
-          transition: border-color .2s, box-shadow .2s;
-        }
-
-        .admin-accounts-page .admin-card input:focus {
-          border-color: #d9a621;
-          box-shadow: 0 0 0 3px rgba(217, 166, 33, .13);
-        }
-
-        .admin-accounts-page .admin-card button {
-          width: 100%;
-          justify-content: center;
-          margin-top: 5px;
-        }
-
-        .admin-accounts-page .accounts-refresh {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          margin-top: 22px;
-        }
-
-        .admin-accounts-page .accounts-refresh:disabled {
-          opacity: .6;
-          cursor: not-allowed;
-        }
-
-        .admin-accounts-page .success,
-        .admin-accounts-page .error {
-          margin-top: 18px;
-          padding: 12px 15px;
-          border-radius: 9px;
-        }
-
-        @media (max-width: 600px) {
-          .admin-accounts-page .accounts-grid {
-            grid-template-columns: 1fr;
-            gap: 15px;
-          }
-
-          .admin-accounts-page .admin-card {
-            padding: 20px;
-          }
-        }
-      `}</style>
     </Shell>
   );
 }
