@@ -25,28 +25,37 @@ export default function ProtectedRoute({
     return <Navigate to="/login" replace />;
   }
 
+  const role = String(user.role || "").toLowerCase().trim();
+  const type = String(user.adminType || "").toLowerCase().trim();
+
+  const isAdmin = role === "admin";
+
+  // Admin-only pages
   if (admin || adminType || mainOnly) {
-    if (user.role !== "admin") {
+    if (!isAdmin) {
       return <Navigate to="/portal" replace />;
     }
 
-    if (mainOnly && user.adminType !== "main") {
+    // Main administrator can access every admin page.
+    if (type === "main") {
+      return children;
+    }
+
+    // Restrict main administrator accounts page.
+    if (mainOnly) {
       return (
         <Navigate
-          to={destinations[user.adminType] || "/"}
+          to={destinations[type] || "/login"}
           replace
         />
       );
     }
 
-    if (
-      adminType &&
-      user.adminType !== "main" &&
-      user.adminType !== adminType
-    ) {
+    // Restrict each department to its own page.
+    if (adminType && type !== adminType) {
       return (
         <Navigate
-          to={destinations[user.adminType] || "/"}
+          to={destinations[type] || "/login"}
           replace
         />
       );
@@ -55,10 +64,11 @@ export default function ProtectedRoute({
     return children;
   }
 
-  if (user.role === "admin") {
+  // Do not allow administrators to use the school portal.
+  if (isAdmin) {
     return (
       <Navigate
-        to={destinations[user.adminType] || "/"}
+        to={destinations[type] || "/login"}
         replace
       />
     );

@@ -8,7 +8,8 @@ import {
   ShieldCheck,
   ClipboardList,
   CalendarDays,
-  MapPinCheck
+  MapPinCheck,
+  Users
 } from "lucide-react";
 
 import Shell from "../components/Shell";
@@ -61,6 +62,36 @@ export default function HomePage() {
                 objectFit: "contain"
               }}
             />
+          </div>
+        </section>
+
+        {/* PUBLIC ACCESS */}
+        <section className="public-access-section">
+          <div className="public-access-content">
+            <div className="public-access-icon">
+              <Users size={27} />
+            </div>
+
+            <div>
+              <span className="eyebrow dark">
+                PUBLIC INFORMATION
+              </span>
+
+              <h2>Visiting the Scout Hike?</h2>
+
+              <p>
+                Access the public portal using your approved
+                Google account and explore the event information.
+              </p>
+            </div>
+
+            <Link
+              to="/public/login"
+              className="public-access-button"
+            >
+              Public Access
+              <ArrowRight size={17} />
+            </Link>
           </div>
         </section>
 
@@ -202,6 +233,88 @@ export default function HomePage() {
           </article>
         </section>
       </main>
+
+      <style>{`
+        .public-access-section {
+          padding: 25px 6%;
+        }
+
+        .public-access-content {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          padding: 24px;
+          border-radius: 16px;
+          background: #fef3e2;
+          border: 1px solid #e6dcc8;
+        }
+
+        .public-access-icon {
+          width: 55px;
+          height: 55px;
+          min-width: 55px;
+          display: grid;
+          place-items: center;
+          border-radius: 14px;
+          background: #d9a621;
+          color: #20251b;
+        }
+
+        .public-access-content > div:nth-child(2) {
+          flex: 1;
+        }
+
+        .public-access-content h2 {
+          margin: 5px 0;
+          color: #2b2b21;
+        }
+
+        .public-access-content p {
+          margin: 0;
+          color: #6c6c60;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .public-access-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 9px;
+          padding: 12px 17px;
+          border-radius: 9px;
+          background: #d9a621;
+          color: #20251b;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 700;
+          white-space: nowrap;
+          transition: .2s ease;
+        }
+
+        .public-access-button:hover {
+          background: #e8bb43;
+          transform: translateY(-2px);
+        }
+
+        @media(max-width: 650px) {
+          .public-access-content {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            padding: 18px;
+          }
+
+          .public-access-content > div:nth-child(2) {
+            min-width: 0;
+            flex-basis: calc(100% - 80px);
+          }
+
+          .public-access-button {
+            width: 100%;
+            box-sizing: border-box;
+          }
+        }
+      `}</style>
     </Shell>
   );
 }
