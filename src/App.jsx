@@ -8,7 +8,7 @@ import AdminLogin from "./pages/AdminLogin";
 
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
-
+import AdminAccessPage from "./pages/AdminAccessPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminAccounts from "./pages/AdminAccounts";
 import RegistrationDashboard from "./pages/RegistrationDashboard";
@@ -45,7 +45,10 @@ function AppRoutes() {
         path="/admin/login/registration"
         element={<AdminLogin adminType="registration" />}
       />
-
+      <Route
+        path="/admin/access"
+        element={<AdminAccessPage />}
+      />
       <Route
         path="/admin/login/event"
         element={<AdminLogin adminType="event" />}
