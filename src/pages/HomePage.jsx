@@ -2,13 +2,8 @@
 import { Link } from "react-router-dom";
 
 import {
-  Compass,
   ArrowRight,
-  Leaf,
-  ShieldCheck,
-  ClipboardList,
-  CalendarDays,
-  MapPinCheck
+  Leaf
 } from "lucide-react";
 
 import Shell from "../components/Shell";
@@ -55,96 +50,8 @@ export default function HomePage() {
             <img
               src="/school-logo.png"
               alt="School Logo"
-              style={{
-                width: "285px",
-                height: "285px",
-                objectFit: "contain"
-              }}
+              className="home-school-logo"
             />
-          </div>
-        </section>
-
-        {/* ADMIN ACCESS */}
-        <section className="admin-access-section">
-          <div className="admin-access-heading">
-            <span className="eyebrow dark">
-              AUTHORISED ACCESS
-            </span>
-
-            <h2>Programme administration</h2>
-
-            <p>
-              Select your department to access the Scout Hike
-              administration portal.
-            </p>
-          </div>
-
-          <div className="admin-access-grid">
-
-            {/* MAIN ADMIN */}
-            <Link
-              to="/admin/login/main"
-              className="admin-access-card"
-            >
-              <ShieldCheck size={27} />
-
-              <h3>Main Administrator</h3>
-
-              <p>
-                Full system management and control.
-              </p>
-
-              <span>Admin login →</span>
-            </Link>
-
-            {/* REGISTRATION */}
-            <Link
-              to="/admin/login/registration"
-              className="admin-access-card"
-            >
-              <ClipboardList size={27} />
-
-              <h3>Registration Centre</h3>
-
-              <p>
-                Schools, scouts and participant registrations.
-              </p>
-
-              <span>Admin login →</span>
-            </Link>
-
-            {/* EVENTS */}
-            <Link
-              to="/admin/login/event"
-              className="admin-access-card"
-            >
-              <CalendarDays size={27} />
-
-              <h3>Event Organisers</h3>
-
-              <p>
-                Manage events and registered participants.
-              </p>
-
-              <span>Admin login →</span>
-            </Link>
-
-            {/* CHECKPOINTS */}
-            <Link
-              to="/admin/login/checkpoint"
-              className="admin-access-card"
-            >
-              <MapPinCheck size={27} />
-
-              <h3>Checkpoint Assessors</h3>
-
-              <p>
-                Scout assignments, checkpoints and scoring.
-              </p>
-
-              <span>Admin login →</span>
-            </Link>
-
           </div>
         </section>
 
