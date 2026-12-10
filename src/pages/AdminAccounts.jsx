@@ -348,13 +348,7 @@ export default function AdminAccounts() {
           box-shadow: 0 2px 8px rgba(43,43,33,.035);
           transition: border-color .2s ease, box-shadow .2s ease;
         }
-        .da-page {
-          width: 100%;
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 32px 24px;
-          box-sizing: border-box;
-        }
+        
         .da-card:hover {
           border-color: #d9c58b;
           box-shadow: 0 5px 15px rgba(43,43,33,.055);
