@@ -1,4 +1,3 @@
-
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 
@@ -18,7 +17,11 @@ export default function ProtectedRoute({
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div className="loading">Preparing your trail...</div>;
+    return (
+      <div className="grid min-h-[60vh] place-items-center font-serif text-[22px] text-scout-golden">
+        Preparing your trail...
+      </div>
+    );
   }
 
   if (!user) {

@@ -3,24 +3,29 @@ import { useEffect, useState } from "react";
 import {
   Save,
   RefreshCw,
-  ShieldCheck
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle
 } from "lucide-react";
+
 import api from "../api";
 import Shell from "../components/Shell";
-
 
 const departments = [
   {
     id: "registration",
-    name: "Registration Centre Organisers"
+    name: "Registration Centre",
+    role: "Registration Organisers"
   },
   {
     id: "event",
-    name: "Event Organisers"
+    name: "Event Organisers",
+    role: "Event Management"
   },
   {
     id: "checkpoint",
-    name: "Checkpoint Assessors / Point Officers"
+    name: "Checkpoint Assessors",
+    role: "Checkpoint & Scoring"
   }
 ];
 
@@ -32,26 +37,24 @@ export default function AdminAccounts() {
   const [busy, setBusy] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // LOAD DEPARTMENT ACCOUNTS
   const loadAccounts = async () => {
     setLoading(true);
     setError("");
 
     try {
       const { data } = await api.get("/admin/accounts");
+      const loaded = data.accounts || [];
 
-      const loadedAccounts = data.accounts || [];
-
-      setAccounts(loadedAccounts);
+      setAccounts(loaded);
 
       const nextForms = {};
 
-      departments.forEach(department => {
-        const account = loadedAccounts.find(
-          item => item.adminType === department.id
+      departments.forEach(({ id }) => {
+        const account = loaded.find(
+          item => item.adminType === id
         );
 
-        nextForms[department.id] = {
+        nextForms[id] = {
           name: account?.name || "",
           email: account?.email || "",
           password: ""
@@ -62,7 +65,7 @@ export default function AdminAccounts() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Could not load admin accounts."
+        "Could not load department accounts."
       );
     } finally {
       setLoading(false);
@@ -73,7 +76,6 @@ export default function AdminAccounts() {
     loadAccounts();
   }, []);
 
-  // HANDLE INPUT CHANGES
   const changeField = (department, field, value) => {
     setForms(previous => ({
       ...previous,
@@ -84,12 +86,12 @@ export default function AdminAccounts() {
     }));
   };
 
-  // CREATE OR UPDATE ACCOUNT
   const saveAccount = async department => {
     const form = forms[department];
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
-      setError("Please enter the department name and email.");
+      setError("Please enter the account name and email.");
+      setMessage("");
       return;
     }
 
@@ -104,14 +106,15 @@ export default function AdminAccounts() {
       );
 
       setMessage(
-        data.message || "Account saved successfully."
+        data.message ||
+        "Department account saved successfully."
       );
 
       await loadAccounts();
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Could not save this account."
+        "Could not save the account."
       );
     } finally {
       setBusy("");
@@ -120,32 +123,47 @@ export default function AdminAccounts() {
 
   return (
     <Shell admin>
-      <main className="admin-content admin-accounts-page">
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
         {/* PAGE HEADER */}
-        <header className="accounts-header">
+        <header className="mb-7 flex flex-col justify-between gap-5 border-b border-[#e8e3d8] pb-6 sm:flex-row sm:items-center">
 
-          <span className="eyebrow dark accounts-eyebrow">
-            MAIN ADMINISTRATION
-          </span>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#a77d13]">
+              Main Administration
+            </span>
 
-          <h1 className="accounts-heading">
-            Department accounts
-          </h1>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#2b2b21] sm:text-3xl">
+              Department Accounts
+            </h1>
 
-          <p className="accounts-description">
-            Create and update the shared login credentials for
-            each administration department.
-          </p>
+            <p className="mt-2 text-sm leading-relaxed text-[#77776c]">
+              Manage administrator login credentials and department access.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={loadAccounts}
+            disabled={loading || Boolean(busy)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#ded8ca] bg-[#fffdf8] px-5 py-3 text-sm font-semibold text-[#393e36] transition hover:border-[#d9a621] hover:bg-[#faf6e9] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
 
         </header>
 
         {/* SUCCESS MESSAGE */}
         {message && (
           <div
-            className="success accounts-message"
             role="status"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
           >
+            <CheckCircle2 size={19} className="shrink-0" />
             {message}
           </div>
         )}
@@ -153,166 +171,180 @@ export default function AdminAccounts() {
         {/* ERROR MESSAGE */}
         {error && (
           <div
-            className="error accounts-message"
             role="alert"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
           >
+            <AlertCircle size={19} className="shrink-0" />
             {error}
           </div>
         )}
 
         {/* LOADING */}
         {loading ? (
-          <div className="accounts-loading">
+          <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 text-[#77776c]">
             <RefreshCw
-              className="accounts-loading-icon"
-              size={20}
+              size={30}
+              className="animate-spin text-[#b18a20]"
             />
-            <span>Loading department accounts...</span>
+            <p className="text-sm font-medium">
+              Loading department accounts...
+            </p>
           </div>
         ) : (
 
           /* DEPARTMENT CARDS */
-          <div className="accounts-grid">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
 
             {departments.map(department => {
-              const form = forms[department.id] || {};
+              const { id, name, role } = department;
+              const form = forms[id] || {};
 
               const exists = accounts.some(
-                account =>
-                  account.adminType === department.id
+                account => account.adminType === id
               );
 
               return (
                 <section
-                  className="admin-card accounts-card"
-                  key={department.id}
+                  key={id}
+                  className="flex min-w-0 flex-col rounded-xl border border-[#e2ddcf] bg-[#fffdf8] p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#d9c58b] hover:shadow-md sm:p-6"
                 >
 
                   {/* CARD HEADER */}
-                  <div className="accounts-card-header">
+                  <div className="flex items-center gap-3">
 
-               <div className="accounts-icon">
-                  <ShieldCheck size={25} />
-                </div>
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f5edda] text-[#a77d13]">
+                      <ShieldCheck size={22} />
+                    </div>
 
-                    <h2 className="accounts-card-heading">
-                      {department.name}
-                    </h2>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-sm font-bold leading-5 text-[#2b2b21]">
+                        {name}
+                      </h2>
 
-                    <p className="accounts-card-description">
-                      {exists
-                        ? "Update the existing shared account."
-                        : "Create the shared department account."}
-                    </p>
+                      <p className="mt-1 text-xs text-[#89877d]">
+                        {role}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        exists
+                          ? "bg-green-100 text-green-700"
+                          : "bg-[#f1eee7] text-[#777166]"
+                      }`}
+                    >
+                      {exists ? "Active" : "Not created"}
+                    </span>
 
                   </div>
 
+                  {/* DIVIDER */}
+                  <div className="my-5 border-t border-[#eee9de]" />
+
                   {/* ACCOUNT FORM */}
                   <form
-                    className="accounts-form"
                     onSubmit={event => {
                       event.preventDefault();
-                      saveAccount(department.id);
+                      saveAccount(id);
                     }}
+                    className="flex flex-col gap-5"
                   >
 
                     {/* ACCOUNT NAME */}
-                    <label className="accounts-field">
-
-                      <span className="accounts-label">
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-name`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
                         Account name
-                      </span>
+                      </label>
 
                       <input
-                        className="accounts-input"
+                        id={`${id}-name`}
                         type="text"
                         placeholder="Enter account name"
                         value={form.name || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "name",
-                            event.target.value
-                          )
+                          changeField(id, "name", event.target.value)
                         }
                         required
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
-
-                    </label>
+                    </div>
 
                     {/* EMAIL */}
-                    <label className="accounts-field">
-
-                      <span className="accounts-label">
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-email`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
                         Department email
-                      </span>
+                      </label>
 
                       <input
-                        className="accounts-input"
+                        id={`${id}-email`}
                         type="email"
-                        placeholder="Enter department email"
+                        placeholder="Enter email address"
                         value={form.email || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "email",
-                            event.target.value
-                          )
+                          changeField(id, "email", event.target.value)
                         }
                         required
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
-
-                    </label>
+                    </div>
 
                     {/* PASSWORD */}
-                    <label className="accounts-field">
-
-                      <span className="accounts-label">
-                        {exists
-                          ? "New password (leave blank to keep current)"
-                          : "Password"}
-                      </span>
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-password`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
+                        Password
+                      </label>
 
                       <input
-                        className="accounts-input"
+                        id={`${id}-password`}
                         type="password"
                         placeholder={
                           exists
-                            ? "Enter a new password"
+                            ? "Leave blank to keep current password"
                             : "Create a password"
                         }
                         minLength={8}
                         value={form.password || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "password",
-                            event.target.value
-                          )
+                          changeField(id, "password", event.target.value)
                         }
                         required={!exists}
                         autoComplete="new-password"
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
 
-                    </label>
+                      {exists && (
+                        <p className="text-[11px] leading-relaxed text-[#89877d]">
+                          Only enter a password if you want to change it.
+                        </p>
+                      )}
+                    </div>
 
                     {/* SAVE BUTTON */}
                     <button
-                      className="button button-green full accounts-save"
                       type="submit"
-                      disabled={busy === department.id}
+                      disabled={busy === id}
+                      className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#343d31] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#46533f] disabled:cursor-not-allowed disabled:opacity-60"
                     >
+                      {busy === id ? (
+                        <RefreshCw size={17} className="animate-spin" />
+                      ) : (
+                        <Save size={17} />
+                      )}
 
-                      <Save size={17} />
-
-                      <span>
-                        {busy === department.id
-                          ? "Saving..."
-                          : exists
-                            ? "Update account"
-                            : "Create account"}
-                      </span>
-
+                      {busy === id
+                        ? "Saving..."
+                        : exists
+                          ? "Update account"
+                          : "Create account"}
                     </button>
 
                   </form>
@@ -324,28 +356,8 @@ export default function AdminAccounts() {
           </div>
         )}
 
-        {/* REFRESH BUTTON */}
-        <div className="accounts-footer">
-
-          <button
-            className="button accounts-refresh"
-            type="button"
-            onClick={loadAccounts}
-            disabled={loading || Boolean(busy)}
-          >
-
-            <RefreshCw
-              className="accounts-refresh-icon"
-              size={17}
-            />
-
-            <span>Refresh accounts</span>
-
-          </button>
-
-        </div>
-
       </main>
     </Shell>
   );
 }
+  
