@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 
 import {
   ArrowRight,
-  Leaf
+  Leaf,
+  ShieldCheck
 } from "lucide-react";
-
 import Shell from "../components/Shell";
 
 export default function HomePage() {
