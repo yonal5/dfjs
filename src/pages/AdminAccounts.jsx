@@ -1,13 +1,32 @@
 
 import { useEffect, useState } from "react";
-import { Save, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  Save,
+  RefreshCw,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle
+} from "lucide-react";
+
 import api from "../api";
 import Shell from "../components/Shell";
 
 const departments = [
-  { id: "registration", name: "Registration Centre", role: "Registration Organisers" },
-  { id: "event", name: "Event Organisers", role: "Event Management" },
-  { id: "checkpoint", name: "Checkpoint Assessors", role: "Checkpoint & Scoring" }
+  {
+    id: "registration",
+    name: "Registration Centre",
+    role: "Registration Organisers"
+  },
+  {
+    id: "event",
+    name: "Event Organisers",
+    role: "Event Management"
+  },
+  {
+    id: "checkpoint",
+    name: "Checkpoint Assessors",
+    role: "Checkpoint & Scoring"
+  }
 ];
 
 export default function AdminAccounts() {
@@ -31,7 +50,9 @@ export default function AdminAccounts() {
       const nextForms = {};
 
       departments.forEach(({ id }) => {
-        const account = loaded.find(item => item.adminType === id);
+        const account = loaded.find(
+          item => item.adminType === id
+        );
 
         nextForms[id] = {
           name: account?.name || "",
@@ -42,7 +63,10 @@ export default function AdminAccounts() {
 
       setForms(nextForms);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not load department accounts.");
+      setError(
+        err.response?.data?.message ||
+        "Could not load department accounts."
+      );
     } finally {
       setLoading(false);
     }
@@ -67,6 +91,7 @@ export default function AdminAccounts() {
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
       setError("Please enter the account name and email.");
+      setMessage("");
       return;
     }
 
@@ -80,10 +105,17 @@ export default function AdminAccounts() {
         form
       );
 
-      setMessage(data.message || "Department account saved successfully.");
+      setMessage(
+        data.message ||
+        "Department account saved successfully."
+      );
+
       await loadAccounts();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not save the account.");
+      setError(
+        err.response?.data?.message ||
+        "Could not save the account."
+      );
     } finally {
       setBusy("");
     }
@@ -91,83 +123,144 @@ export default function AdminAccounts() {
 
   return (
     <Shell admin>
-      <main className="admin-content department-accounts">
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
-        <header className="da-header">
+        {/* PAGE HEADER */}
+        <header className="mb-7 flex flex-col justify-between gap-5 border-b border-[#e8e3d8] pb-6 sm:flex-row sm:items-center">
+
           <div>
-            <span className="eyebrow dark">MAIN ADMINISTRATION</span>
-            <h1>Department Accounts</h1>
-            <p>Manage administrator login credentials and department access.</p>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#a77d13]">
+              Main Administration
+            </span>
+
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#2b2b21] sm:text-3xl">
+              Department Accounts
+            </h1>
+
+            <p className="mt-2 text-sm leading-relaxed text-[#77776c]">
+              Manage administrator login credentials and department access.
+            </p>
           </div>
 
           <button
-            className="da-refresh"
             type="button"
             onClick={loadAccounts}
             disabled={loading || Boolean(busy)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#ded8ca] bg-[#fffdf8] px-5 py-3 text-sm font-semibold text-[#393e36] transition hover:border-[#d9a621] hover:bg-[#faf6e9] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw size={16} />
+            <RefreshCw
+              size={16}
+              className={loading ? "animate-spin" : ""}
+            />
             Refresh
           </button>
+
         </header>
 
-        <div className="da-divider" />
-
+        {/* SUCCESS MESSAGE */}
         {message && (
-          <div className="da-notice da-success" role="status">
+          <div
+            role="status"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
+          >
+            <CheckCircle2 size={19} className="shrink-0" />
             {message}
           </div>
         )}
 
+        {/* ERROR MESSAGE */}
         {error && (
-          <div className="da-notice da-error" role="alert">
+          <div
+            role="alert"
+            className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          >
+            <AlertCircle size={19} className="shrink-0" />
             {error}
           </div>
         )}
 
+        {/* LOADING */}
         {loading ? (
-          <div className="da-loading">
-            <RefreshCw size={20} className="da-spin" />
-            Loading department accounts...
+          <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 text-[#77776c]">
+            <RefreshCw
+              size={30}
+              className="animate-spin text-[#b18a20]"
+            />
+            <p className="text-sm font-medium">
+              Loading department accounts...
+            </p>
           </div>
         ) : (
-          <div className="da-grid">
+
+          /* DEPARTMENT CARDS */
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+
             {departments.map(department => {
               const { id, name, role } = department;
               const form = forms[id] || {};
+
               const exists = accounts.some(
                 account => account.adminType === id
               );
 
               return (
-                <section className="da-card" key={id}>
-                  <div className="da-card-top">
-                    <div className="da-icon">
-                      <ShieldCheck size={21} />
+                <section
+                  key={id}
+                  className="flex min-w-0 flex-col rounded-xl border border-[#e2ddcf] bg-[#fffdf8] p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#d9c58b] hover:shadow-md sm:p-6"
+                >
+
+                  {/* CARD HEADER */}
+                  <div className="flex items-center gap-3">
+
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f5edda] text-[#a77d13]">
+                      <ShieldCheck size={22} />
                     </div>
 
-                    <div className="da-card-title">
-                      <h2>{name}</h2>
-                      <p>{role}</p>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-sm font-bold leading-5 text-[#2b2b21]">
+                        {name}
+                      </h2>
+
+                      <p className="mt-1 text-xs text-[#89877d]">
+                        {role}
+                      </p>
                     </div>
 
-                    <span className={`da-status ${exists ? "active" : "inactive"}`}>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        exists
+                          ? "bg-green-100 text-green-700"
+                          : "bg-[#f1eee7] text-[#777166]"
+                      }`}
+                    >
                       {exists ? "Active" : "Not created"}
                     </span>
+
                   </div>
 
-                  <div className="da-card-divider" />
+                  {/* DIVIDER */}
+                  <div className="my-5 border-t border-[#eee9de]" />
 
+                  {/* ACCOUNT FORM */}
                   <form
-                    className="da-form"
                     onSubmit={event => {
                       event.preventDefault();
                       saveAccount(id);
                     }}
+                    className="flex flex-col gap-5"
                   >
-                    <label>
-                      Account name
+
+                    {/* ACCOUNT NAME */}
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-name`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
+                        Account name
+                      </label>
+
                       <input
+                        id={`${id}-name`}
                         type="text"
                         placeholder="Enter account name"
                         value={form.name || ""}
@@ -175,12 +268,21 @@ export default function AdminAccounts() {
                           changeField(id, "name", event.target.value)
                         }
                         required
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
-                    </label>
+                    </div>
 
-                    <label>
-                      Department email
+                    {/* EMAIL */}
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-email`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
+                        Department email
+                      </label>
+
                       <input
+                        id={`${id}-email`}
                         type="email"
                         placeholder="Enter email address"
                         value={form.email || ""}
@@ -188,12 +290,21 @@ export default function AdminAccounts() {
                           changeField(id, "email", event.target.value)
                         }
                         required
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
-                    </label>
+                    </div>
 
-                    <label>
-                      Password
+                    {/* PASSWORD */}
+                    <div className="flex flex-col gap-2">
+                      <label
+                        htmlFor={`${id}-password`}
+                        className="text-xs font-semibold text-[#45453b]"
+                      >
+                        Password
+                      </label>
+
                       <input
+                        id={`${id}-password`}
                         type="password"
                         placeholder={
                           exists
@@ -207,316 +318,45 @@ export default function AdminAccounts() {
                         }
                         required={!exists}
                         autoComplete="new-password"
+                        className="w-full rounded-lg border border-[#e0dbcf] bg-white px-3 py-3 text-sm text-[#2b2b21] outline-none transition placeholder:text-[#aaa79c] focus:border-[#c9a13d] focus:ring-2 focus:ring-[#d9a621]/15"
                       />
-                      {exists && (
-                        <small>Only enter a password if you want to change it.</small>
-                      )}
-                    </label>
 
+                      {exists && (
+                        <p className="text-[11px] leading-relaxed text-[#89877d]">
+                          Only enter a password if you want to change it.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* SAVE BUTTON */}
                     <button
                       type="submit"
-                      className="da-save"
                       disabled={busy === id}
+                      className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#343d31] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#46533f] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <Save size={16} />
+                      {busy === id ? (
+                        <RefreshCw size={17} className="animate-spin" />
+                      ) : (
+                        <Save size={17} />
+                      )}
+
                       {busy === id
                         ? "Saving..."
                         : exists
                           ? "Update account"
                           : "Create account"}
                     </button>
+
                   </form>
+
                 </section>
               );
             })}
+
           </div>
         )}
+
       </main>
-
-      <style>{`
-        .department-accounts {
-          max-width: 1250px;
-          padding-bottom: 45px;
-        }
-
-        .da-header {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 24px;
-        }
-
-        .da-header h1 {
-          margin: 9px 0 5px;
-          color: #2b2b21;
-          font-size: clamp(25px, 3vw, 32px);
-          font-weight: 750;
-          letter-spacing: -0.8px;
-        }
-
-        .da-header p {
-          margin: 0;
-          color: #77776c;
-          font-size: 14px;
-          line-height: 1.6;
-        }
-
-        .da-refresh {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          flex-shrink: 0;
-          padding: 10px 15px;
-          border: 1px solid #ded8ca;
-          border-radius: 8px;
-          background: #fffdf8;
-          color: #393e36;
-          font-size: 13px;
-          font-weight: 650;
-          cursor: pointer;
-          transition: .2s ease;
-        }
-
-        .da-refresh:hover:not(:disabled) {
-          border-color: #d9a621;
-          background: #faf6e9;
-        }
-
-        .da-refresh:disabled {
-          opacity: .55;
-          cursor: not-allowed;
-        }
-
-        .da-divider {
-          height: 1px;
-          margin-bottom: 25px;
-          background: #e8e3d8;
-        }
-
-        .da-notice {
-          margin-bottom: 20px;
-          padding: 12px 15px;
-          border-radius: 8px;
-          font-size: 13px;
-        }
-
-        .da-success {
-          background: #eaf5ed;
-          color: #28643b;
-          border: 1px solid #cde5d2;
-        }
-
-        .da-error {
-          background: #fff0ed;
-          color: #a53b30;
-          border: 1px solid #f0d0ca;
-        }
-
-        .da-loading {
-          min-height: 220px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 11px;
-          color: #77776c;
-          font-size: 14px;
-        }
-
-        .da-spin {
-          animation: da-rotate 1s linear infinite;
-        }
-
-        @keyframes da-rotate {
-          to { transform: rotate(360deg); }
-        }
-
-        .da-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 18px;
-          align-items: start;
-        }
-
-        .da-card {
-          min-width: 0;
-          padding: 21px;
-          border: 1px solid #e2ddcf;
-          border-radius: 11px;
-          background: #fffdf8;
-          box-shadow: 0 2px 8px rgba(43,43,33,.035);
-          transition: border-color .2s ease, box-shadow .2s ease;
-        }
-        
-        .da-card:hover {
-          border-color: #d9c58b;
-          box-shadow: 0 5px 15px rgba(43,43,33,.055);
-        }
-
-        .da-card-top {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 0;
-        }
-
-        .da-icon {
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-          width: 42px;
-          height: 42px;
-          border-radius: 10px;
-          background: #f5edda;
-          color: #a77d13;
-        }
-
-        .da-card-title {
-          flex: 1;
-          min-width: 0;
-        }
-
-        .da-card-title h2 {
-          margin: 0 0 4px;
-          color: #2b2b21;
-          font-size: 15px;
-          font-weight: 700;
-          line-height: 1.4;
-        }
-
-        .da-card-title p {
-          margin: 0;
-          color: #89877d;
-          font-size: 12px;
-        }
-
-        .da-status {
-          flex-shrink: 0;
-          padding: 5px 8px;
-          border-radius: 20px;
-          font-size: 10px;
-          font-weight: 700;
-          white-space: nowrap;
-        }
-
-        .da-status.active {
-          background: #eaf3e9;
-          color: #397047;
-        }
-
-        .da-status.inactive {
-          background: #f1eee7;
-          color: #777166;
-        }
-
-        .da-card-divider {
-          height: 1px;
-          margin: 19px 0;
-          background: #eee9de;
-        }
-
-        .da-form {
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
-        }
-
-        .da-form label {
-          display: flex;
-          flex-direction: column;
-          gap: 7px;
-          color: #45453b;
-          font-size: 12px;
-          font-weight: 650;
-        }
-
-        .da-form input {
-          width: 100%;
-          min-height: 41px;
-          padding: 10px 12px;
-          box-sizing: border-box;
-          border: 1px solid #e0dbcf;
-          border-radius: 7px;
-          outline: none;
-          background: #fff;
-          color: #2b2b21;
-          font: inherit;
-          font-size: 13px;
-          font-weight: 400;
-          transition: border-color .2s, box-shadow .2s;
-        }
-
-        .da-form input::placeholder {
-          color: #aaa79c;
-        }
-
-        .da-form input:focus {
-          border-color: #c9a13d;
-          box-shadow: 0 0 0 3px rgba(217,166,33,.12);
-        }
-
-        .da-form small {
-          color: #89877d;
-          font-size: 11px;
-          font-weight: 400;
-          line-height: 1.5;
-        }
-
-        .da-save {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 9px;
-          width: 100%;
-          min-height: 42px;
-          margin-top: 3px;
-          padding: 10px 14px;
-          border: 0;
-          border-radius: 7px;
-          background: #343d31;
-          color: #fffdf8;
-          font-size: 13px;
-          font-weight: 650;
-          cursor: pointer;
-          transition: background .2s, transform .2s;
-        }
-
-        .da-save:hover:not(:disabled) {
-          background: #46533f;
-          transform: translateY(-1px);
-        }
-
-        .da-save:disabled {
-          opacity: .6;
-          cursor: not-allowed;
-        }
-
-        @media (min-width: 1100px) {
-          .da-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-        }
-
-        @media (max-width: 650px) {
-          .da-header {
-            align-items: flex-start;
-            flex-direction: column;
-          }
-
-          .da-refresh {
-            width: 100%;
-          }
-
-          .da-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .da-card {
-            padding: 18px;
-          }
-        }
-      `}</style>
     </Shell>
   );
 }
