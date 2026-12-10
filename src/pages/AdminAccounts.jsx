@@ -36,6 +36,7 @@ export default function AdminAccounts() {
       const { data } = await api.get("/admin/accounts");
 
       const loadedAccounts = data.accounts || [];
+
       setAccounts(loadedAccounts);
 
       const nextForms = {};
@@ -96,6 +97,7 @@ export default function AdminAccounts() {
       );
 
       setMessage(data.message || "Account saved successfully.");
+
       await loadAccounts();
     } catch (err) {
       setError(
@@ -111,29 +113,40 @@ export default function AdminAccounts() {
     <Shell admin>
       <main className="admin-content admin-accounts-page">
 
-        <span className="eyebrow dark">
-          MAIN ADMINISTRATION
-        </span>
+        <header className="accounts-header">
+          <span className="eyebrow dark">
+            MAIN ADMINISTRATION
+          </span>
 
-        <h1>Department accounts</h1>
+          <h1 className="accounts-heading">
+            Department accounts
+          </h1>
 
-        <p className="accounts-description">
-          Create and update the shared login credentials for
-          each administration department.
-        </p>
+          <p className="accounts-description">
+            Create and update the shared login credentials for
+            each administration department.
+          </p>
+        </header>
 
         {message && (
-          <div className="success">{message}</div>
+          <div className="success accounts-message">
+            {message}
+          </div>
         )}
 
         {error && (
-          <div className="error">{error}</div>
+          <div className="error accounts-message">
+            {error}
+          </div>
         )}
 
         {loading ? (
-          <p>Loading accounts...</p>
+          <p className="accounts-loading">
+            Loading accounts...
+          </p>
         ) : (
           <div className="accounts-grid">
+
             {departments.map(department => {
               const form = forms[department.id] || {};
 
@@ -143,29 +156,37 @@ export default function AdminAccounts() {
 
               return (
                 <section
-                  className="admin-card"
+                  className="admin-card accounts-card"
                   key={department.id}
                 >
-                  <ShieldCheck size={25} />
+                  <ShieldCheck
+                    className="accounts-icon"
+                    size={25}
+                  />
 
-                  <h2>{department.name}</h2>
+                  <h2 className="accounts-card-heading">
+                    {department.name}
+                  </h2>
 
-                  <p>
+                  <p className="accounts-card-description">
                     {exists
                       ? "Update the existing shared account."
                       : "Create the shared department account."}
                   </p>
 
                   <form
+                    className="accounts-form"
                     onSubmit={event => {
                       event.preventDefault();
                       saveAccount(department.id);
                     }}
                   >
-                    <label>
+
+                    <label className="accounts-label">
                       Account name
 
                       <input
+                        className="accounts-input"
                         type="text"
                         value={form.name || ""}
                         onChange={event =>
@@ -179,10 +200,11 @@ export default function AdminAccounts() {
                       />
                     </label>
 
-                    <label>
+                    <label className="accounts-label">
                       Department email
 
                       <input
+                        className="accounts-input"
                         type="email"
                         value={form.email || ""}
                         onChange={event =>
@@ -196,12 +218,13 @@ export default function AdminAccounts() {
                       />
                     </label>
 
-                    <label>
+                    <label className="accounts-label">
                       {exists
                         ? "New password (leave blank to keep current)"
                         : "Password"}
 
                       <input
+                        className="accounts-input"
                         type="password"
                         minLength={8}
                         value={form.password || ""}
@@ -218,7 +241,7 @@ export default function AdminAccounts() {
                     </label>
 
                     <button
-                      className="button button-green full"
+                      className="button button-green full accounts-save"
                       type="submit"
                       disabled={busy === department.id}
                     >
@@ -230,10 +253,12 @@ export default function AdminAccounts() {
                           ? "Update account"
                           : "Create account"}
                     </button>
+
                   </form>
                 </section>
               );
             })}
+
           </div>
         )}
 
