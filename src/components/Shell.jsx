@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   LogOut,
@@ -8,15 +8,23 @@ import {
   Home,
   UserRound,
   ShieldCheck,
-  Settings
+  Settings,
+  Bell
 } from "lucide-react";
 
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
+import api from "../api";
 
 export default function Shell({ children, admin = false }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    api.get("/notifications/me").then(({ data }) => setUnreadCount(data.unreadCount || 0)).catch(() => {});
+  }, [user]);
 
   const close = () => setOpen(false);
 
@@ -75,6 +83,10 @@ export default function Shell({ children, admin = false }) {
                 </Link>
               )}
 
+              <Link className="relative inline-flex items-center gap-2 px-3 py-2 md:px-0" to="/notifications" onClick={close}>
+                <Bell size={17} /> Notifications
+                {unreadCount > 0 && <span className="grid min-w-5 h-5 place-items-center rounded-full bg-scout-accent px-1 text-[10px] font-bold text-scout-primary">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              </Link>
               <span className="px-3 py-2 text-sm md:px-0 md:py-0">{user.name}</span>
 
               <button
