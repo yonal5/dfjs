@@ -6,6 +6,7 @@ import {
   Leaf,
   ShieldCheck
 } from "lucide-react";
+
 import Shell from "../components/Shell";
 
 export default function HomePage() {
@@ -80,9 +81,7 @@ export default function HomePage() {
         <section className="feature-row">
           <article>
             <span>01</span>
-
             <h3>Register your school</h3>
-
             <p>
               Create one account using your school name and email.
             </p>
@@ -90,9 +89,7 @@ export default function HomePage() {
 
           <article>
             <span>02</span>
-
             <h3>Add group details</h3>
-
             <p>
               Enter participant numbers and guardian information.
             </p>
@@ -100,25 +97,23 @@ export default function HomePage() {
 
           <article>
             <span>03</span>
-
             <h3>Stay organised</h3>
-
             <p>
               Update your school's registration whenever needed.
             </p>
-            {/* ADMINISTRATOR ACCESS */}
-          <section className="home-admin-access">
-            <Link
-              to="/admin/access"
-              className="button home-admin-access-button"
-            >
-              <ShieldCheck size={17} />
-              Administrator Access
-              <ArrowRight size={16} />
-            </Link>
-          </section>
-
           </article>
+        </section>
+
+        {/* ADMINISTRATOR ACCESS */}
+        <section className="home-admin-access">
+          <Link
+            to="/admin/access"
+            className="button home-admin-access-button"
+          >
+            <ShieldCheck size={17} />
+            Administrator Access
+            <ArrowRight size={16} />
+          </Link>
         </section>
       </main>
     </Shell>
