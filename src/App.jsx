@@ -5,6 +5,7 @@ import { AuthProvider } from "./auth";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
+
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
 import AdminAccessPage from "./pages/AdminAccessPage";
@@ -20,18 +21,45 @@ import NotFound from "./pages/NotFound";
 function AppRoutes() {
   return (
     <Routes>
+      {/* HOME */}
       <Route path="/" element={<HomePage />} />
 
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+      {/* SCHOOL AUTHENTICATION */}
+      <Route
+        path="/login"
+        element={<AuthPage mode="login" />}
+      />
 
-      <Route path="/admin/access" element={<AdminAccessPage />} />
+      <Route
+        path="/register"
+        element={<AuthPage mode="register" />}
+      />
 
-      <Route path="/admin/login/main" element={<AdminLogin adminType="main" />} />
-      <Route path="/admin/login/registration" element={<AdminLogin adminType="registration" />} />
-      <Route path="/admin/login/event" element={<AdminLogin adminType="event" />} />
-      <Route path="/admin/login/checkpoint" element={<AdminLogin adminType="checkpoint" />} />
+      {/* ADMIN LOGIN PAGES */}
+      <Route
+        path="/admin/login/main"
+        element={<AdminLogin adminType="main" />}
+      />
 
+      <Route
+        path="/admin/login/registration"
+        element={<AdminLogin adminType="registration" />}
+      />
+      <Route
+        path="/admin/access"
+        element={<AdminAccessPage />}
+      />
+      <Route
+        path="/admin/login/event"
+        element={<AdminLogin adminType="event" />}
+      />
+
+      <Route
+        path="/admin/login/checkpoint"
+        element={<AdminLogin adminType="checkpoint" />}
+      />
+
+      {/* SCHOOL PORTAL */}
       <Route
         path="/portal"
         element={
@@ -50,6 +78,7 @@ function AppRoutes() {
         }
       />
 
+      {/* MAIN ADMINISTRATOR */}
       <Route
         path="/admin"
         element={
@@ -68,6 +97,7 @@ function AppRoutes() {
         }
       />
 
+      {/* REGISTRATION ADMINISTRATOR */}
       <Route
         path="/admin/registration"
         element={
@@ -77,6 +107,7 @@ function AppRoutes() {
         }
       />
 
+      {/* EVENT ORGANISER */}
       <Route
         path="/admin/events"
         element={
@@ -86,6 +117,7 @@ function AppRoutes() {
         }
       />
 
+      {/* CHECKPOINT ASSESSOR */}
       <Route
         path="/admin/checkpoints"
         element={
@@ -95,6 +127,7 @@ function AppRoutes() {
         }
       />
 
+      {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
