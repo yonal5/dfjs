@@ -1,16 +1,38 @@
 
+/* MAIN PAGE */
+
 .admin-accounts-page {
   min-height: 75vh;
   padding-bottom: 45px;
 }
 
-.admin-accounts-page .accounts-description {
+.accounts-header {
+  margin-bottom: 25px;
+}
+
+.accounts-heading {
+  margin-bottom: 10px;
+}
+
+.accounts-description {
   max-width: 650px;
   line-height: 1.7;
   color: #77776c;
 }
 
-.admin-accounts-page .accounts-grid {
+.accounts-message {
+  margin-top: 18px;
+  padding: 12px 15px;
+  border-radius: 9px;
+}
+
+.accounts-loading {
+  margin-top: 25px;
+}
+
+/* ACCOUNT GRID */
+
+.accounts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
@@ -18,53 +40,47 @@
   align-items: stretch;
 }
 
-.admin-accounts-page .admin-card {
+/* ACCOUNT CARDS */
+/* Retains the original admin-card design from your global CSS. */
+
+.accounts-card {
   display: flex;
   flex-direction: column;
-  padding: 25px;
-  border-radius: 15px;
-  background: #fffdf8;
-  border: 1px solid #e5dfd3;
-  box-shadow: 0 5px 18px rgba(30, 35, 25, 0.045);
   min-width: 0;
 }
 
-.admin-accounts-page .admin-card > svg {
+.accounts-icon {
   color: #d9a621;
   margin-bottom: 12px;
 }
 
-.admin-accounts-page .admin-card h2 {
+.accounts-card-heading {
   margin: 5px 0 10px;
-  color: #2b2b21;
-  font-size: 19px;
-  line-height: 1.4;
 }
 
-.admin-accounts-page .admin-card p {
-  color: #77776c;
-  font-size: 14px;
+.accounts-card-description {
   line-height: 1.6;
   margin-bottom: 20px;
 }
 
-.admin-accounts-page .admin-card form {
+/* ACCOUNT FORM */
+
+.accounts-form {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-top: auto;
 }
 
-.admin-accounts-page .admin-card label {
+.accounts-label {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: #393e46;
   font-size: 13px;
   font-weight: 600;
 }
 
-.admin-accounts-page .admin-card input {
+.accounts-input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -79,18 +95,20 @@
   transition: border-color .2s, box-shadow .2s;
 }
 
-.admin-accounts-page .admin-card input:focus {
+.accounts-input:focus {
   border-color: #d9a621;
   box-shadow: 0 0 0 3px rgba(217, 166, 33, .13);
 }
 
-.admin-accounts-page .admin-card button {
+/* BUTTONS */
+
+.accounts-save {
   width: 100%;
   justify-content: center;
   margin-top: 5px;
 }
 
-.admin-accounts-page .accounts-refresh {
+.accounts-refresh {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -98,25 +116,21 @@
   margin-top: 22px;
 }
 
-.admin-accounts-page .accounts-refresh:disabled {
+.accounts-refresh:disabled,
+.accounts-save:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
 
-.admin-accounts-page .success,
-.admin-accounts-page .error {
-  margin-top: 18px;
-  padding: 12px 15px;
-  border-radius: 9px;
-}
+/* MOBILE */
 
 @media (max-width: 600px) {
-  .admin-accounts-page .accounts-grid {
+  .accounts-grid {
     grid-template-columns: 1fr;
     gap: 15px;
   }
 
-  .admin-accounts-page .admin-card {
+  .accounts-card {
     padding: 20px;
   }
 }
