@@ -40,9 +40,9 @@ export default function AdminAccounts() {
 
       const nextForms = {};
 
-      departments.forEach((department) => {
+      departments.forEach(department => {
         const account = loadedAccounts.find(
-          (item) => item.adminType === department.id
+          item => item.adminType === department.id
         );
 
         nextForms[department.id] = {
@@ -68,7 +68,7 @@ export default function AdminAccounts() {
   }, []);
 
   const changeField = (department, field, value) => {
-    setForms((previous) => ({
+    setForms(previous => ({
       ...previous,
       [department]: {
         ...previous[department],
@@ -77,7 +77,7 @@ export default function AdminAccounts() {
     }));
   };
 
-  const saveAccount = async (department) => {
+  const saveAccount = async department => {
     const form = forms[department];
 
     if (!form?.name?.trim() || !form?.email?.trim()) {
@@ -110,6 +110,7 @@ export default function AdminAccounts() {
   return (
     <Shell admin>
       <main className="admin-content admin-accounts-page">
+
         <span className="eyebrow dark">
           MAIN ADMINISTRATION
         </span>
@@ -122,27 +123,22 @@ export default function AdminAccounts() {
         </p>
 
         {message && (
-          <div className="success">
-            {message}
-          </div>
+          <div className="success">{message}</div>
         )}
 
         {error && (
-          <div className="error">
-            {error}
-          </div>
+          <div className="error">{error}</div>
         )}
 
         {loading ? (
           <p>Loading accounts...</p>
         ) : (
           <div className="accounts-grid">
-            {departments.map((department) => {
+            {departments.map(department => {
               const form = forms[department.id] || {};
 
               const exists = accounts.some(
-                (account) =>
-                  account.adminType === department.id
+                account => account.adminType === department.id
               );
 
               return (
@@ -161,7 +157,7 @@ export default function AdminAccounts() {
                   </p>
 
                   <form
-                    onSubmit={(event) => {
+                    onSubmit={event => {
                       event.preventDefault();
                       saveAccount(department.id);
                     }}
@@ -172,7 +168,7 @@ export default function AdminAccounts() {
                       <input
                         type="text"
                         value={form.name || ""}
-                        onChange={(event) =>
+                        onChange={event =>
                           changeField(
                             department.id,
                             "name",
@@ -189,7 +185,7 @@ export default function AdminAccounts() {
                       <input
                         type="email"
                         value={form.email || ""}
-                        onChange={(event) =>
+                        onChange={event =>
                           changeField(
                             department.id,
                             "email",
@@ -209,7 +205,7 @@ export default function AdminAccounts() {
                         type="password"
                         minLength={8}
                         value={form.password || ""}
-                        onChange={(event) =>
+                        onChange={event =>
                           changeField(
                             department.id,
                             "password",
@@ -250,6 +246,7 @@ export default function AdminAccounts() {
           <RefreshCw size={16} />
           Refresh accounts
         </button>
+
       </main>
     </Shell>
   );
