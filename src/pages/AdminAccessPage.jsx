@@ -9,7 +9,7 @@ import {
   MapPinCheck,
   ArrowRight
 } from "lucide-react";
-
+import "./AdminAccessPage.css";
 import Shell from "../components/Shell";
 
 const adminDepartments = [
