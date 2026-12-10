@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { , Save, RefreshCw } from "lucide-react";
+import { Save, RefreshCw } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
 import "./AdminAccounts.css";
@@ -187,9 +187,9 @@ export default function AdminAccounts() {
                   {/* CARD HEADER */}
                   <div className="accounts-card-header">
 
-                    <div className="accounts-icon">
-                      < size={25} />
-                    </div>
+               <div className="accounts-icon">
+                  <ShieldCheck size={25} />
+                </div>
 
                     <h2 className="accounts-card-heading">
                       {department.name}
