@@ -17,6 +17,7 @@ import CheckpointDashboard from "./pages/CheckpointDashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
+import NotificationsPage from "./pages/NotificationsPage";
 
 function AppRoutes() {
   return (
@@ -126,6 +127,8 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+      <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
 
       {/* 404 */}
       <Route path="*" element={<NotFound />} />
