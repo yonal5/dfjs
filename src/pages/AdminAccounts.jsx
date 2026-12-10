@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { ShieldCheck, Save, RefreshCw } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
+import "./AdminAccounts.css";
 
 const departments = [
   {
@@ -26,6 +28,7 @@ export default function AdminAccounts() {
   const [busy, setBusy] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // LOAD DEPARTMENT ACCOUNTS
   const loadAccounts = async () => {
     setLoading(true);
     setError("");
@@ -33,12 +36,14 @@ export default function AdminAccounts() {
     try {
       const { data } = await api.get("/admin/accounts");
 
-      setAccounts(data.accounts || []);
+      const loadedAccounts = data.accounts || [];
+
+      setAccounts(loadedAccounts);
 
       const nextForms = {};
 
       departments.forEach(department => {
-        const account = (data.accounts || []).find(
+        const account = loadedAccounts.find(
           item => item.adminType === department.id
         );
 
@@ -64,6 +69,7 @@ export default function AdminAccounts() {
     loadAccounts();
   }, []);
 
+  // HANDLE INPUT CHANGES
   const changeField = (department, field, value) => {
     setForms(previous => ({
       ...previous,
@@ -74,6 +80,7 @@ export default function AdminAccounts() {
     }));
   };
 
+  // CREATE OR UPDATE ACCOUNT
   const saveAccount = async department => {
     const form = forms[department];
 
@@ -92,7 +99,10 @@ export default function AdminAccounts() {
         form
       );
 
-      setMessage(data.message);
+      setMessage(
+        data.message || "Account saved successfully."
+      );
+
       await loadAccounts();
     } catch (err) {
       setError(
@@ -106,60 +116,113 @@ export default function AdminAccounts() {
 
   return (
     <Shell admin>
-      <main className="admin-content" style={{ minHeight: "75vh" }}>
-        <span className="eyebrow dark">
-          MAIN ADMINISTRATION
-        </span>
+      <main className="admin-content admin-accounts-page">
 
-        <h1>Department accounts</h1>
+        {/* PAGE HEADER */}
+        <header className="accounts-header">
 
-        <p>
-          Create and update the shared login credentials for
-          each administration department.
-        </p>
+          <span className="eyebrow dark accounts-eyebrow">
+            MAIN ADMINISTRATION
+          </span>
 
-        {message && <div className="success">{message}</div>}
-        {error && <div className="error">{error}</div>}
+          <h1 className="accounts-heading">
+            Department accounts
+          </h1>
 
+          <p className="accounts-description">
+            Create and update the shared login credentials for
+            each administration department.
+          </p>
+
+        </header>
+
+        {/* SUCCESS MESSAGE */}
+        {message && (
+          <div
+            className="success accounts-message"
+            role="status"
+          >
+            {message}
+          </div>
+        )}
+
+        {/* ERROR MESSAGE */}
+        {error && (
+          <div
+            className="error accounts-message"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
+        {/* LOADING */}
         {loading ? (
-          <p>Loading accounts...</p>
+          <div className="accounts-loading">
+            <RefreshCw
+              className="accounts-loading-icon"
+              size={20}
+            />
+            <span>Loading department accounts...</span>
+          </div>
         ) : (
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 20,
-            marginTop: 25
-          }}>
+
+          /* DEPARTMENT CARDS */
+          <div className="accounts-grid">
+
             {departments.map(department => {
               const form = forms[department.id] || {};
+
               const exists = accounts.some(
-                account => account.adminType === department.id
+                account =>
+                  account.adminType === department.id
               );
 
               return (
                 <section
-                  className="admin-card"
+                  className="admin-card accounts-card"
                   key={department.id}
                 >
-                  <ShieldCheck size={25} />
 
-                  <h2>{department.name}</h2>
+                  {/* CARD HEADER */}
+                  <div className="accounts-card-header">
 
-                  <p>
-                    {exists
-                      ? "Update the existing shared account."
-                      : "Create the shared department account."}
-                  </p>
+                    <div className="accounts-icon">
+                      <ShieldCheck size={25} />
+                    </div>
 
+                    <h2 className="accounts-card-heading">
+                      {department.name}
+                    </h2>
+
+                    <p className="accounts-card-description">
+                      {exists
+                        ? "Update the existing shared account."
+                        : "Create the shared department account."}
+                    </p>
+
+                  </div>
+
+                  {/* ACCOUNT FORM */}
                   <form
+                    className="accounts-form"
                     onSubmit={event => {
                       event.preventDefault();
                       saveAccount(department.id);
                     }}
                   >
-                    <label>
-                      Account name
+
+                    {/* ACCOUNT NAME */}
+                    <label className="accounts-field">
+
+                      <span className="accounts-label">
+                        Account name
+                      </span>
+
                       <input
+                        className="accounts-input"
+                        type="text"
+                        placeholder="Enter account name"
                         value={form.name || ""}
                         onChange={event =>
                           changeField(
@@ -170,12 +233,20 @@ export default function AdminAccounts() {
                         }
                         required
                       />
+
                     </label>
 
-                    <label>
-                      Department email
+                    {/* EMAIL */}
+                    <label className="accounts-field">
+
+                      <span className="accounts-label">
+                        Department email
+                      </span>
+
                       <input
+                        className="accounts-input"
                         type="email"
+                        placeholder="Enter department email"
                         value={form.email || ""}
                         onChange={event =>
                           changeField(
@@ -186,14 +257,26 @@ export default function AdminAccounts() {
                         }
                         required
                       />
+
                     </label>
 
-                    <label>
-                      {exists
-                        ? "New password (leave blank to keep current)"
-                        : "Password"}
+                    {/* PASSWORD */}
+                    <label className="accounts-field">
+
+                      <span className="accounts-label">
+                        {exists
+                          ? "New password (leave blank to keep current)"
+                          : "Password"}
+                      </span>
+
                       <input
+                        className="accounts-input"
                         type="password"
+                        placeholder={
+                          exists
+                            ? "Enter a new password"
+                            : "Create a password"
+                        }
                         minLength={8}
                         value={form.password || ""}
                         onChange={event =>
@@ -206,35 +289,58 @@ export default function AdminAccounts() {
                         required={!exists}
                         autoComplete="new-password"
                       />
+
                     </label>
 
+                    {/* SAVE BUTTON */}
                     <button
-                      className="button button-green full"
+                      className="button button-green full accounts-save"
                       type="submit"
                       disabled={busy === department.id}
                     >
-                      <Save size={16} />
-                      {busy === department.id
-                        ? "Saving..."
-                        : exists
-                          ? "Update account"
-                          : "Create account"}
+
+                      <Save size={17} />
+
+                      <span>
+                        {busy === department.id
+                          ? "Saving..."
+                          : exists
+                            ? "Update account"
+                            : "Create account"}
+                      </span>
+
                     </button>
+
                   </form>
+
                 </section>
               );
             })}
+
           </div>
         )}
 
-        <button
-          className="button"
-          style={{ marginTop: 20 }}
-          onClick={loadAccounts}
-          disabled={loading}
-        >
-          <RefreshCw size={16} /> Refresh accounts
-        </button>
+        {/* REFRESH BUTTON */}
+        <div className="accounts-footer">
+
+          <button
+            className="button accounts-refresh"
+            type="button"
+            onClick={loadAccounts}
+            disabled={loading || Boolean(busy)}
+          >
+
+            <RefreshCw
+              className="accounts-refresh-icon"
+              size={17}
+            />
+
+            <span>Refresh accounts</span>
+
+          </button>
+
+        </div>
+
       </main>
     </Shell>
   );
