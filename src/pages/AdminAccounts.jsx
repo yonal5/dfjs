@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
-
+import "./AdminAccounts.css";
 
 const departments = [
   {
