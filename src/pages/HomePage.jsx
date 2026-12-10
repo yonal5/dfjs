@@ -106,6 +106,18 @@ export default function HomePage() {
             <p>
               Update your school's registration whenever needed.
             </p>
+            {/* ADMINISTRATOR ACCESS */}
+          <section className="home-admin-access">
+            <Link
+              to="/admin/access"
+              className="button home-admin-access-button"
+            >
+              <ShieldCheck size={17} />
+              Administrator Access
+              <ArrowRight size={16} />
+            </Link>
+          </section>
+
           </article>
         </section>
       </main>
