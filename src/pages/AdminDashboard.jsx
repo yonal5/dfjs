@@ -1,7 +1,8 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ShieldCheck, LayoutDashboard, School, Users, Trophy, Medal, Award,
-  CalendarDays, ClipboardList, Settings, History, Plus, Search, RefreshCw,
+  CalendarDays, ClipboardList, History, Plus, Search, RefreshCw,
   Trash2, Pencil, Download, X, Check, Power, FileText, TrendingUp
 } from "lucide-react";
 
@@ -20,54 +21,268 @@ const sections = [
   ["activity", "Activity log", History]
 ];
 
-const blankSchool = { schoolName: "", email: "", password: "", schoolAddress: "", district: "", schoolPhone: "", scoutGroup: "", participantCount: 0, leaderCount: 0, otherAdultCount: 0, guardianName: "", guardianPhone: "", guardianEmail: "", guardianRole: "", contactPersonName: "", contactPersonPhone: "", contactPersonPosition: "", notes: "", status: "Draft" };
-const blankParticipant = { school: "", fullName: "", scoutRank: "", age: "", gender: "", mobileNumber: "", guardianName: "", guardianPhone: "", notes: "", reviewStatus: "Pending", eligibilityStatus: "Pending review" };
-const blankEvent = { name: "", category: "Sports", description: "", date: "", location: "", scoringMode: "both", first: 100, second: 75, third: 50, isActive: true };
-const blankScore = { school: "", event: "", category: "Sports", title: "", marks: "", maxMarks: "", position: "", points: 0, description: "", evidenceUrl: "" };
-const blankCertificate = { recipientType: "school", school: "", participant: "", title: "", certificateNumber: "", issuedDate: new Date().toISOString().slice(0, 10), description: "", fileUrl: "", pointsAwarded: 0 };
+const blankSchool = {
+  schoolName: "",
+  email: "",
+  password: "",
+  schoolAddress: "",
+  district: "",
+  schoolPhone: "",
+  scoutGroup: "",
+  participantCount: 0,
+  leaderCount: 0,
+  otherAdultCount: 0,
+  guardianName: "",
+  guardianPhone: "",
+  guardianEmail: "",
+  guardianRole: "",
+  contactPersonName: "",
+  contactPersonPhone: "",
+  contactPersonPosition: "",
+  notes: "",
+  status: "Draft"
+};
+
+const blankParticipant = {
+  school: "",
+  fullName: "",
+  scoutRank: "",
+  age: "",
+  gender: "",
+  mobileNumber: "",
+  guardianName: "",
+  guardianPhone: "",
+  notes: "",
+  reviewStatus: "Pending",
+  eligibilityStatus: "Pending review"
+};
+
+const blankEvent = {
+  name: "",
+  category: "Sports",
+  description: "",
+  date: "",
+  location: "",
+  scoringMode: "both",
+  first: 100,
+  second: 75,
+  third: 50,
+  isActive: true
+};
+
+const blankScore = {
+  school: "",
+  event: "",
+  category: "Sports",
+  title: "",
+  marks: "",
+  maxMarks: "",
+  position: "",
+  points: 0,
+  description: "",
+  evidenceUrl: ""
+};
+
+const blankCertificate = {
+  recipientType: "school",
+  school: "",
+  participant: "",
+  title: "",
+  certificateNumber: "",
+  issuedDate: new Date().toISOString().slice(0, 10),
+  description: "",
+  fileUrl: "",
+  pointsAwarded: 0
+};
+
+const inputClass =
+  "w-full min-w-0 rounded-xl border border-scout-border bg-scout-background px-3.5 py-3 text-xs text-scout-secondary outline-none transition placeholder:text-scout-muted/60 focus:border-scout-golden focus:ring-2 focus:ring-scout-golden/20";
+
+const buttonPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-scout-accent px-4 py-3 text-xs font-bold text-scout-secondary shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50";
+
+const buttonSecondary =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-scout-border bg-scout-surface px-4 py-3 text-xs font-semibold text-scout-brown transition hover:bg-scout-background";
+
+const actionButton =
+  "grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-scout-border bg-scout-surface text-scout-brown transition hover:border-scout-golden hover:text-scout-secondary";
+
+const dangerButton =
+  "grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#ecd8d2] bg-[#fff8f6] text-[#a45143] transition hover:bg-[#f7e5e1]";
 
 function Field({ label, children, wide = false }) {
   return (
-    <label className={`${wide ? "sm:col-span-2" : ""} grid min-w-0 gap-2 text-[11px] font-semibold text-scout-brown`}>
-      <span>{label}</span>
+    <label className={`grid min-w-0 gap-2 ${wide ? "sm:col-span-2" : ""}`}>
+      <span className="text-[11px] font-bold text-scout-brown">
+        {label}
+      </span>
       {children}
     </label>
   );
 }
 
-function Input({ label, value, onChange, type = "text", ...props }) {
-  const inputClass = "w-full min-w-0 rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
-  return <Field label={label}><input className={inputClass} type={type} value={value ?? ""} onChange={e => onChange(e.target.value)} {...props} /></Field>;
+function Input({
+  label,
+  value,
+  onChange,
+  type = "text",
+  wide = false,
+  ...props
+}) {
+  return (
+    <Field label={label} wide={wide}>
+      <input
+        className={inputClass}
+        type={type}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        {...props}
+      />
+    </Field>
+  );
 }
 
-function SelectField({ label, value, onChange, options }) {
-  const selectClass = "w-full min-w-0 rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
-  return <Field label={label}><select className={selectClass} value={value ?? ""} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select></Field>;
+function SelectField({ label, value, onChange, options, wide = false }) {
+  return (
+    <Field label={label} wide={wide}>
+      <select
+        className={inputClass}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option[0]} value={option[0]}>
+            {option[1]}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
 }
 
 function TextArea({ label, value, onChange }) {
-  const textareaClass = "w-full resize-y rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
-  return <Field label={label} wide><textarea className={textareaClass} rows="3" value={value || ""} onChange={e => onChange(e.target.value)} /></Field>;
+  return (
+    <Field label={label} wide>
+      <textarea
+        className={`${inputClass} min-h-24 resize-y`}
+        rows={3}
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </Field>
+  );
 }
 
 function Modal({ title, onClose, children }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-scout-primary/60 p-3 sm:p-5" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <section className="max-h-[92vh] w-full max-w-[760px] overflow-y-auto rounded-xl bg-scout-surface p-4 shadow-2xl sm:p-6">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 className="font-serif text-2xl font-medium text-scout-secondary">{title}</h2>
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-scout-border bg-scout-background text-scout-brown hover:bg-[#d7e0d9]" onClick={onClose}>
-            <X size={19}/>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#141A14]/70 p-3 backdrop-blur-sm sm:p-6"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <section className="my-auto max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-scout-border bg-scout-surface p-5 shadow-2xl sm:p-7">
+        <div className="mb-6 flex items-center justify-between gap-4 border-b border-scout-border pb-5">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[2px] text-scout-golden">
+              Scout Hike Management
+            </p>
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-scout-secondary">
+              {title}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-scout-border text-scout-muted transition hover:bg-scout-background hover:text-scout-secondary"
+          >
+            <X size={19} />
           </button>
         </div>
+
         {children}
       </section>
     </div>
   );
 }
 
+function FormActions({ onClose, label }) {
+  return (
+    <div className="flex flex-col-reverse gap-3 border-t border-scout-border pt-5 sm:col-span-2 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        className={buttonSecondary}
+        onClick={onClose}
+      >
+        Cancel
+      </button>
+
+      <button type="submit" className={buttonPrimary}>
+        <Check size={15} />
+        {label}
+      </button>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, children }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[2px] text-scout-golden">
+          {eyebrow}
+        </p>
+        <h2 className="mt-2 font-serif text-2xl font-semibold text-scout-secondary">
+          {title}
+        </h2>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function EmptyState({ children }) {
+  return (
+    <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-scout-border bg-scout-background/60 px-5 py-8 text-center">
+      <ClipboardList size={24} className="text-scout-muted" />
+      <p className="text-xs text-scout-muted">{children}</p>
+    </div>
+  );
+}
+
+function SearchBox({ value, onChange, placeholder }) {
+  return (
+    <div className="flex w-full max-w-sm items-center gap-2 rounded-xl border border-scout-border bg-scout-background px-3.5">
+      <Search size={16} className="shrink-0 text-scout-muted" />
+      <input
+        className="w-full min-w-0 bg-transparent py-3 text-xs text-scout-secondary outline-none placeholder:text-scout-muted"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
+function StatusPill({ children, type = "default" }) {
+  const styles = {
+    success: "bg-[#e5ede4] text-[#356343]",
+    danger: "bg-[#f7e5e1] text-[#a45143]",
+    warning: "bg-[#f5ecd9] text-[#92702d]",
+    default: "bg-scout-background text-scout-brown"
+  };
+
+  return (
+    <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-semibold ${styles[type] || styles.default}`}>
+      {children}
+    </span>
+  );
+}
+
 export default function AdminDashboard() {
   const [section, setSection] = useState("overview");
+
   const [stats, setStats] = useState({});
   const [schools, setSchools] = useState([]);
   const [participants, setParticipants] = useState([]);
@@ -76,13 +291,19 @@ export default function AdminDashboard() {
   const [certificates, setCertificates] = useState([]);
   const [activities, setActivities] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+
   const [rankCategory, setRankCategory] = useState("Overall");
   const [search, setSearch] = useState("");
+
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
   const [modal, setModal] = useState("");
   const [editing, setEditing] = useState(null);
+
   const [schoolForm, setSchoolForm] = useState(blankSchool);
   const [participantForm, setParticipantForm] = useState(blankParticipant);
   const [eventForm, setEventForm] = useState(blankEvent);
@@ -92,341 +313,2049 @@ export default function AdminDashboard() {
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
+
     try {
-      const [d, s, p, e, sc, c, a, r] = await Promise.all([
-        api.get("/admin/dashboard"), api.get("/admin/clients"),
-        api.get("/admin/participants"), api.get("/admin/events"),
-        api.get("/admin/scores"), api.get("/admin/certificates"),
+      const [
+        dashboardResponse,
+        schoolsResponse,
+        participantsResponse,
+        eventsResponse,
+        scoresResponse,
+        certificatesResponse,
+        activityResponse,
+        rankingResponse
+      ] = await Promise.all([
+        api.get("/admin/dashboard"),
+        api.get("/admin/clients"),
+        api.get("/admin/participants"),
+        api.get("/admin/events"),
+        api.get("/admin/scores"),
+        api.get("/admin/certificates"),
         api.get("/admin/activity"),
-        api.get(`/admin/leaderboard${rankCategory === "Overall" ? "" : `?category=${encodeURIComponent(rankCategory)}`}`)
+        api.get(
+          `/admin/leaderboard${
+            rankCategory === "Overall"
+              ? ""
+              : `?category=${encodeURIComponent(rankCategory)}`
+          }`
+        )
       ]);
-      setStats(d.data.stats || {});
-      setSchools(s.data.profiles || []);
-      setParticipants(p.data.participants || []);
-      setEvents(e.data.events || []);
-      setScores(sc.data.scores || []);
-      setCertificates(c.data.certificates || []);
-      setActivities(a.data.activities || []);
-      setLeaderboard(r.data.leaderboard || []);
+
+      setStats(dashboardResponse.data.stats || {});
+      setSchools(schoolsResponse.data.profiles || []);
+      setParticipants(participantsResponse.data.participants || []);
+      setEvents(eventsResponse.data.events || []);
+      setScores(scoresResponse.data.scores || []);
+      setCertificates(certificatesResponse.data.certificates || []);
+      setActivities(activityResponse.data.activities || []);
+      setLeaderboard(rankingResponse.data.leaderboard || []);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not load admin data. Check that the backend is running and your account has admin access.");
+      setError(
+        err.response?.data?.message ||
+        "Could not load admin data. Check your connection and admin access."
+      );
     } finally {
       setBusy(false);
     }
   }, [rankCategory]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const filteredSchools = useMemo(() => schools.filter(p =>
-    [p.schoolName, p.user?.email, p.district, p.guardianName].join(" ").toLowerCase().includes(search.toLowerCase())
-  ), [schools, search]);
-  const filteredParticipants = useMemo(() => participants.filter(p =>
-    [p.fullName, p.school?.schoolName, p.scoutRank, p.guardianName].join(" ").toLowerCase().includes(search.toLowerCase())
-  ), [participants, search]);
+  const filteredSchools = useMemo(() => {
+    const query = search.toLowerCase();
 
-  const message = text => { setNotice(text); setError(""); };
-  const fail = err => { setError(err.response?.data?.message || "That action could not be completed."); setNotice(""); };
-  const remove = async (url, label) => {
-    if (!window.confirm(`Delete ${label}? This action cannot be undone.`)) return;
-    try { await api.delete(url); message(`${label} deleted.`); await load(); }
-    catch (err) { fail(err); }
+    return schools.filter((school) =>
+      [
+        school.schoolName,
+        school.user?.email,
+        school.district,
+        school.guardianName
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [schools, search]);
+
+  const filteredParticipants = useMemo(() => {
+    const query = search.toLowerCase();
+
+    return participants.filter((participant) =>
+      [
+        participant.fullName,
+        participant.school?.schoolName,
+        participant.scoutRank,
+        participant.guardianName
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [participants, search]);
+
+  const message = (text) => {
+    setNotice(text);
+    setError("");
   };
 
-  const openSchool = p => {
-    setEditing(p?._id || null);
-    setSchoolForm(p ? { ...blankSchool, ...p, email: p.user?.email || "", password: "" } : blankSchool);
+  const fail = (err) => {
+    setError(
+      err.response?.data?.message ||
+      "That action could not be completed."
+    );
+    setNotice("");
+  };
+
+  const remove = async (url, label) => {
+    if (!window.confirm(`Delete ${label}? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await api.delete(url);
+      message(`${label} deleted.`);
+      await load();
+    } catch (err) {
+      fail(err);
+    }
+  };
+
+  const openSchool = (school) => {
+    setEditing(school?._id || null);
+
+    setSchoolForm(
+      school
+        ? {
+            ...blankSchool,
+            ...school,
+            email: school.user?.email || "",
+            password: ""
+          }
+        : { ...blankSchool }
+    );
+
     setModal("school");
   };
-  const saveSchool = async e => {
+
+  const saveSchool = async (e) => {
     e.preventDefault();
+    setSaving(true);
+
     try {
       if (editing) {
         await api.patch(`/admin/clients/${editing}`, schoolForm);
         message("School and account details updated successfully.");
       } else {
         await api.post("/admin/clients", schoolForm);
-        message("School account created.");
+        message("School account created successfully.");
       }
-      setModal(""); await load();
-    } catch (err) { fail(err); }
+
+      setModal("");
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const openParticipant = p => {
-    setEditing(p?._id || null);
-    setParticipantForm(p ? { ...blankParticipant, ...p, school: p.school?._id || p.school || "" } : blankParticipant);
+  const openParticipant = (participant) => {
+    setEditing(participant?._id || null);
+
+    setParticipantForm(
+      participant
+        ? {
+            ...blankParticipant,
+            ...participant,
+            school: participant.school?._id || participant.school || ""
+          }
+        : { ...blankParticipant }
+    );
+
     setModal("participant");
   };
-  const saveParticipant = async e => {
+
+  const saveParticipant = async (e) => {
     e.preventDefault();
+    setSaving(true);
+
     try {
-      if (editing) await api.patch(`/admin/participants/${editing}`, participantForm);
-      else await api.post("/admin/participants", participantForm);
-      setModal(""); message("Participant saved."); await load();
-    } catch (err) { fail(err); }
+      if (editing) {
+        await api.patch(`/admin/participants/${editing}`, participantForm);
+      } else {
+        await api.post("/admin/participants", participantForm);
+      }
+
+      setModal("");
+      message("Participant saved successfully.");
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const openEvent = event => {
+  const openEvent = (event) => {
     setEditing(event?._id || null);
-    const map = event?.positionPoints || {};
-    setEventForm(event ? { ...blankEvent, ...event, date: event.date ? new Date(event.date).toISOString().slice(0, 10) : "", first: map["1"] ?? 100, second: map["2"] ?? 75, third: map["3"] ?? 50 } : blankEvent);
+
+    const positionPoints = event?.positionPoints || {};
+
+    setEventForm(
+      event
+        ? {
+            ...blankEvent,
+            ...event,
+            date: event.date
+              ? new Date(event.date).toISOString().slice(0, 10)
+              : "",
+            first: positionPoints["1"] ?? 100,
+            second: positionPoints["2"] ?? 75,
+            third: positionPoints["3"] ?? 50
+          }
+        : { ...blankEvent }
+    );
+
     setModal("event");
   };
-  const saveEvent = async e => {
+
+  const saveEvent = async (e) => {
     e.preventDefault();
-    const payload = { ...eventForm, positionPoints: { "1": Number(eventForm.first), "2": Number(eventForm.second), "3": Number(eventForm.third) } };
-    delete payload.first; delete payload.second; delete payload.third;
+    setSaving(true);
+
+    const payload = {
+      ...eventForm,
+      positionPoints: {
+        "1": Number(eventForm.first),
+        "2": Number(eventForm.second),
+        "3": Number(eventForm.third)
+      }
+    };
+
+    delete payload.first;
+    delete payload.second;
+    delete payload.third;
+
     try {
-      if (editing) await api.patch(`/admin/events/${editing}`, payload);
-      else await api.post("/admin/events", payload);
-      setModal(""); message("Event saved."); await load();
-    } catch (err) { fail(err); }
+      if (editing) {
+        await api.patch(`/admin/events/${editing}`, payload);
+      } else {
+        await api.post("/admin/events", payload);
+      }
+
+      setModal("");
+      message("Event saved successfully.");
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const openScore = score => {
+  const openScore = (score) => {
     setEditing(score?._id || null);
-    setScoreForm(score ? { ...blankScore, ...score, school: score.school?._id || "", event: score.event?._id || "", marks: score.marks ?? "", maxMarks: score.maxMarks ?? "", position: score.position ?? "" } : blankScore);
+
+    setScoreForm(
+      score
+        ? {
+            ...blankScore,
+            ...score,
+            school: score.school?._id || "",
+            event: score.event?._id || "",
+            marks: score.marks ?? "",
+            maxMarks: score.maxMarks ?? "",
+            position: score.position ?? ""
+          }
+        : { ...blankScore }
+    );
+
     setModal("score");
   };
-  const saveScore = async e => {
+
+  const saveScore = async (e) => {
     e.preventDefault();
+    setSaving(true);
+
     try {
-      if (editing) await api.patch(`/admin/scores/${editing}`, scoreForm);
-      else await api.post("/admin/scores", scoreForm);
-      setModal(""); message("Points and marks saved. Rankings have been updated."); await load();
-    } catch (err) { fail(err); }
+      if (editing) {
+        await api.patch(`/admin/scores/${editing}`, scoreForm);
+      } else {
+        await api.post("/admin/scores", scoreForm);
+      }
+
+      setModal("");
+      message("Points and marks saved. Rankings have been updated.");
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const openCertificate = cert => {
-    setEditing(cert?._id || null);
-    setCertificateForm(cert ? { ...blankCertificate, ...cert, school: cert.school?._id || "", participant: cert.participant?._id || "", issuedDate: cert.issuedDate ? new Date(cert.issuedDate).toISOString().slice(0, 10) : "" } : blankCertificate);
+  const openCertificate = (certificate) => {
+    setEditing(certificate?._id || null);
+
+    setCertificateForm(
+      certificate
+        ? {
+            ...blankCertificate,
+            ...certificate,
+            school: certificate.school?._id || "",
+            participant: certificate.participant?._id || "",
+            issuedDate: certificate.issuedDate
+              ? new Date(certificate.issuedDate).toISOString().slice(0, 10)
+              : ""
+          }
+        : { ...blankCertificate }
+    );
+
     setModal("certificate");
   };
-  const saveCertificate = async e => {
+
+  const saveCertificate = async (e) => {
     e.preventDefault();
+    setSaving(true);
+
     try {
-      if (editing) await api.patch(`/admin/certificates/${editing}`, certificateForm);
-      else await api.post("/admin/certificates", certificateForm);
-      setModal(""); message("Certificate saved."); await load();
-    } catch (err) { fail(err); }
+      if (editing) {
+        await api.patch(`/admin/certificates/${editing}`, certificateForm);
+      } else {
+        await api.post("/admin/certificates", certificateForm);
+      }
+
+      setModal("");
+      message("Certificate saved successfully.");
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const exportReport = async () => {
     try {
       const { data } = await api.get("/admin/export");
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+
+      const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: "application/json" }
+      );
+
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `scout-hike-report-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-      URL.revokeObjectURL(url); message("Report exported.");
-    } catch (err) { fail(err); }
+      const anchor = document.createElement("a");
+
+      anchor.href = url;
+      anchor.download = `scout-hike-report-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
+
+      anchor.click();
+      URL.revokeObjectURL(url);
+
+      message("Report exported successfully.");
+    } catch (err) {
+      fail(err);
+    }
   };
 
-  const nav = sections.find(s => s[0] === section);
-  const title = nav?.[1] || "Overview";
-  const schoolOptions = schools.map(s => [s._id, s.schoolName || "Unnamed school"]);
-  const participantOptions = participants.filter(p => !certificateForm.school || (p.school?._id || p.school) === certificateForm.school).map(p => [p._id, p.fullName]);
+  const currentSection = sections.find((item) => item[0] === section);
+  const title = currentSection?.[1] || "Overview";
 
-  return <Shell admin>
-    <main className="mx-auto grid w-[96%] max-w-[1500px] grid-cols-1 items-start gap-5 py-7 max-lg:w-[94%] lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="sticky top-4 flex min-h-[calc(100vh-150px)] flex-col bg-scout-primary px-3.5 py-5 text-scout-surface max-lg:static max-lg:min-h-0 max-lg:rounded-lg">
-        <div className="flex items-center gap-3 border-b border-white/15 px-2 pb-6 pt-2 text-xs font-bold tracking-[1.5px]">
-          <ShieldCheck className="text-scout-accent" size={23}/>
-          <span>SCOUT HIKE<small className="mt-1 block text-[8px] tracking-[2px] text-[#AD9C83]">ADMIN CONTROL</small></span>
-        </div>
-        <div className="px-2 pb-2 pt-5 text-[8px] tracking-[2px] text-[#AD9C83]">MANAGEMENT</div>
-        <nav className="flex flex-col gap-1 max-lg:flex-row max-lg:flex-wrap">
-          {sections.map(([id, label, Icon]) => (
-            <button key={id} className={`flex items-center gap-3 rounded px-3 py-3 text-left text-xs transition ${section === id ? "bg-white/10 text-scout-surface shadow-[inset_3px_0_0_#d9a621]" : "text-[#d7cdbd] hover:bg-white/10"}`} onClick={() => { setSection(id); setSearch(""); setNotice(""); }}>
-              <Icon size={17}/><span>{label}</span>{section === id && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-scout-accent"/>}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-auto px-2 pb-2 pt-6 text-[8px] leading-[1.7] tracking-[.8px] text-[#AD9C83] max-lg:hidden">
-          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-scout-accent"/> DATABASE CONNECTED
-        </div>
-      </aside>
+  const schoolOptions = schools.map((school) => [
+    school._id,
+    school.schoolName || "Unnamed school"
+  ]);
 
-      <section className="min-w-0">
-        <header className="mb-6 flex items-start justify-between gap-4 max-sm:flex-col">
-          <div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">ST. SERVATIUS' COLLEGE / CONTROL ROOM</span><h1 className="mt-2 font-serif text-3xl font-medium text-scout-secondary sm:text-[38px]">{title}</h1></div>
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 text-[9px] tracking-wide text-scout-golden sm:flex"><ShieldCheck size={15}/> ADMIN ACCESS</span>
-            <button className="inline-flex items-center gap-2 rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-xs text-scout-brown hover:border-scout-golden" onClick={load}><RefreshCw className={busy ? "animate-spin" : ""} size={15}/> Refresh</button>
+  const participantOptions = participants
+    .filter(
+      (participant) =>
+        !certificateForm.school ||
+        (participant.school?._id || participant.school) === certificateForm.school
+    )
+    .map((participant) => [
+      participant._id,
+      participant.fullName
+    ]);
+
+  const updateSchool = (key, value) => {
+    setSchoolForm((form) => ({ ...form, [key]: value }));
+  };
+
+  const updateParticipant = (key, value) => {
+    setParticipantForm((form) => ({ ...form, [key]: value }));
+  };
+
+  const updateEvent = (key, value) => {
+    setEventForm((form) => ({ ...form, [key]: value }));
+  };
+
+  const updateScore = (key, value) => {
+    setScoreForm((form) => ({ ...form, [key]: value }));
+  };
+
+  const updateCertificate = (key, value) => {
+    setCertificateForm((form) => ({ ...form, [key]: value }));
+  };
+
+  return (
+    <Shell admin>
+      <main className="mx-auto grid w-[96%] max-w-[1600px] grid-cols-1 items-start gap-6 py-7 max-lg:w-[94%] lg:grid-cols-[250px_minmax(0,1fr)]">
+
+        {/* SIDEBAR */}
+        <aside className="sticky top-4 flex min-h-[calc(100vh-150px)] flex-col rounded-2xl bg-scout-primary px-3 py-5 text-scout-surface shadow-lg max-lg:static max-lg:min-h-0">
+          <div className="flex items-center gap-3 border-b border-white/10 px-3 pb-6 pt-2">
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-white/10">
+              <ShieldCheck size={24} className="text-scout-accent" />
+            </div>
+
+            <div>
+              <p className="text-xs font-bold tracking-[1.5px]">
+                SCOUT HIKE
+              </p>
+              <p className="mt-1 text-[9px] tracking-[2px] text-[#AD9C83]">
+                ADMIN CONTROL
+              </p>
+            </div>
           </div>
-        </header>
 
-        {error && <div className="mb-4 rounded-lg bg-[#f7e5e1] px-4 py-3 text-xs text-[#963f36]">{error}</div>}
-        {notice && <div className="mb-4 flex items-center gap-2 rounded-lg bg-[#e5ede4] px-4 py-3 text-xs text-[#356343]"><Check size={16}/>{notice}</div>}
+          <p className="px-3 pb-3 pt-6 text-[9px] font-bold tracking-[2px] text-[#AD9C83]">
+            MANAGEMENT
+          </p>
 
-        {section === "overview" && <>
-          <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[ 
-              ["Schools", stats.totalUsers || 0, School],
-              ["Participants", stats.participants || 0, Users],
-              ["Events", stats.events || 0, Trophy],
-              ["Certificates", stats.certificates || 0, Award],
-              ["Submitted", stats.submitted || 0, FileText],
-              ["Awaiting review", stats.pending || 0, CalendarDays],
-              ["Points awarded", stats.totalPoints || 0, Medal],
-              ["School profiles", stats.totalProfiles || 0, ClipboardList]
-            ].map(([label, value, Icon]) => (
-              <article className="border border-scout-border bg-scout-surface p-4" key={label}>
-                <span className="flex items-center gap-2 text-[10px] text-scout-muted"><Icon className="text-scout-golden" size={18}/>{label}</span>
-                <strong className="my-4 block font-serif text-3xl font-medium text-scout-secondary">{value.toLocaleString()}</strong>
-                <small className="text-[8px] tracking-[1.2px] text-scout-muted">LIVE DATABASE</small>
-              </article>
-            ))}
+          <nav className="flex flex-col gap-1 max-lg:flex-row max-lg:flex-wrap">
+            {sections.map(([id, label, Icon]) => {
+              const active = section === id;
+
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setSection(id);
+                    setSearch("");
+                    setNotice("");
+                    setError("");
+                  }}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-3.5 text-left text-xs font-medium transition ${
+                    active
+                      ? "bg-white/10 text-scout-surface shadow-[inset_3px_0_0_#d9a621]"
+                      : "text-[#d7cdbd] hover:bg-white/10"
+                  }`}
+                >
+                  <Icon size={17} />
+                  <span>{label}</span>
+
+                  {active && (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-scout-accent" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="mt-auto px-3 pb-2 pt-7 text-[9px] tracking-[1px] text-[#AD9C83] max-lg:hidden">
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-scout-accent" />
+            DATABASE CONNECTED
           </div>
+        </aside>
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <section className="border border-scout-border bg-scout-surface p-5">
-              <div className="mb-4 flex items-center justify-between"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">LEADERBOARD</span><h2 className="mt-2 font-serif text-2xl">Top schools</h2></div><button className="text-xs text-scout-golden" onClick={() => setSection("rankings")}>View all →</button></div>
-              {leaderboard.slice(0, 5).length ? leaderboard.slice(0, 5).map(row => (
-                <div className="flex items-center gap-3 border-b border-scout-border py-3" key={row.schoolId}><b className="w-8 font-serif text-lg text-scout-golden">#{row.rank}</b><span className="flex-1 text-xs text-scout-brown">{row.schoolName}<small className="mt-1 block text-[9px] text-scout-muted">{row.district || "District not set"}</small></span><strong className="text-xs text-scout-golden">{row.points} pts</strong></div>
-              )) : <p className="py-8 text-center text-xs text-scout-muted">No points have been awarded yet.</p>}
-            </section>
+        {/* MAIN CONTENT */}
+        <section className="min-w-0">
 
-            <section className="border border-scout-border bg-scout-surface p-5">
-              <div className="mb-4"><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">QUICK ACTIONS</span><h2 className="mt-2 font-serif text-2xl">Manage programme</h2></div>
-              <div className="grid grid-cols-2 gap-2 max-sm:grid-cols-1">
-                <button className="flex items-center gap-2 border border-scout-border bg-scout-background p-3 text-xs text-scout-brown" onClick={() => openSchool()}><Plus size={16}/>Add school</button>
-                <button className="flex items-center gap-2 border border-scout-border bg-scout-background p-3 text-xs text-scout-brown" onClick={() => openEvent()}><Plus size={16}/>Create event</button>
-                <button className="flex items-center gap-2 border border-scout-border bg-scout-background p-3 text-xs text-scout-brown" onClick={() => openScore()}><Medal size={16}/>Award points</button>
-                <button className="flex items-center gap-2 border border-scout-border bg-scout-background p-3 text-xs text-scout-brown" onClick={() => openCertificate()}><Award size={16}/>Issue certificate</button>
+          {/* HEADER */}
+          <header className="mb-6 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
+            <div>
+              <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
+                ST. SERVATIUS' COLLEGE / CONTROL ROOM
+              </p>
+
+              <h1 className="mt-2 font-serif text-3xl font-semibold text-scout-secondary sm:text-[38px]">
+                {title}
+              </h1>
+
+              <p className="mt-1 text-xs text-scout-muted">
+                Manage your Scout Hike programme.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="hidden items-center gap-2 text-[9px] font-bold tracking-wide text-scout-golden sm:flex">
+                <ShieldCheck size={16} />
+                ADMIN ACCESS
+              </span>
+
+              <button
+                type="button"
+                className={buttonSecondary}
+                onClick={load}
+                disabled={busy}
+              >
+                <RefreshCw
+                  size={15}
+                  className={busy ? "animate-spin" : ""}
+                />
+                Refresh
+              </button>
+            </div>
+          </header>
+
+          {/* ALERTS */}
+          {error && (
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#efd1ca] bg-[#fff1ed] px-4 py-3 text-xs text-[#963f36]">
+              <X size={17} className="mt-0.5 shrink-0" />
+              <p>{error}</p>
+            </div>
+          )}
+
+          {notice && (
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#d3e5d0] bg-[#edf5eb] px-4 py-3 text-xs text-[#356343]">
+              <Check size={17} className="mt-0.5 shrink-0" />
+              <p>{notice}</p>
+            </div>
+          )}
+
+          {/* OVERVIEW */}
+          {section === "overview" && (
+            <>
+              <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  ["Schools", stats.totalUsers || 0, School],
+                  ["Participants", stats.participants || 0, Users],
+                  ["Events", stats.events || 0, Trophy],
+                  ["Certificates", stats.certificates || 0, Award],
+                  ["Submitted", stats.submitted || 0, FileText],
+                  ["Awaiting review", stats.pending || 0, CalendarDays],
+                  ["Points awarded", stats.totalPoints || 0, Medal],
+                  ["School profiles", stats.totalProfiles || 0, ClipboardList]
+                ].map(([label, value, Icon]) => (
+                  <article
+                    key={label}
+                    className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-medium text-scout-muted">
+                        {label}
+                      </span>
+
+                      <div className="grid h-9 w-9 place-items-center rounded-xl bg-scout-background">
+                        <Icon size={18} className="text-scout-golden" />
+                      </div>
+                    </div>
+
+                    <strong className="my-4 block font-serif text-3xl font-semibold text-scout-secondary">
+                      {Number(value).toLocaleString()}
+                    </strong>
+
+                    <p className="text-[8px] font-bold tracking-[1.5px] text-scout-muted">
+                      LIVE DATABASE
+                    </p>
+                  </article>
+                ))}
               </div>
-              <p className="mt-4 text-[10px] leading-relaxed text-scout-muted">Changes are saved to MongoDB through protected admin API routes.</p>
+
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+
+                <section className="rounded-2xl border border-scout-border bg-scout-surface p-5 shadow-sm">
+                  <div className="mb-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
+                        LEADERBOARD
+                      </p>
+                      <h2 className="mt-2 font-serif text-2xl text-scout-secondary">
+                        Top schools
+                      </h2>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-scout-golden hover:underline"
+                      onClick={() => setSection("rankings")}
+                    >
+                      View all →
+                    </button>
+                  </div>
+
+                  {leaderboard.slice(0, 5).length ? (
+                    leaderboard.slice(0, 5).map((row) => (
+                      <div
+                        key={row.schoolId}
+                        className="flex items-center gap-3 border-b border-scout-border py-3 last:border-0"
+                      >
+                        <b className="w-8 font-serif text-lg text-scout-golden">
+                          #{row.rank}
+                        </b>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-scout-secondary">
+                            {row.schoolName}
+                          </p>
+                          <p className="mt-1 text-[9px] text-scout-muted">
+                            {row.district || "District not set"}
+                          </p>
+                        </div>
+
+                        <strong className="whitespace-nowrap text-xs text-scout-golden">
+                          {row.points} pts
+                        </strong>
+                      </div>
+                    ))
+                  ) : (
+                    <EmptyState>
+                      No points have been awarded yet.
+                    </EmptyState>
+                  )}
+                </section>
+
+                <section className="rounded-2xl border border-scout-border bg-scout-surface p-5 shadow-sm">
+                  <div className="mb-5">
+                    <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
+                      QUICK ACTIONS
+                    </p>
+                    <h2 className="mt-2 font-serif text-2xl text-scout-secondary">
+                      Manage programme
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+                    <button
+                      type="button"
+                      className="flex items-center gap-3 rounded-xl border border-scout-border bg-scout-background p-4 text-left text-xs font-semibold text-scout-brown transition hover:border-scout-golden hover:bg-scout-surface"
+                      onClick={() => openSchool()}
+                    >
+                      <Plus size={18} className="text-scout-golden" />
+                      Add school
+                    </button>
+
+                    <button
+                      type="button"
+                      className="flex items-center gap-3 rounded-xl border border-scout-border bg-scout-background p-4 text-left text-xs font-semibold text-scout-brown transition hover:border-scout-golden hover:bg-scout-surface"
+                      onClick={() => openEvent()}
+                    >
+                      <Plus size={18} className="text-scout-golden" />
+                      Create event
+                    </button>
+
+                    <button
+                      type="button"
+                      className="flex items-center gap-3 rounded-xl border border-scout-border bg-scout-background p-4 text-left text-xs font-semibold text-scout-brown transition hover:border-scout-golden hover:bg-scout-surface"
+                      onClick={() => openScore()}
+                    >
+                      <Medal size={18} className="text-scout-golden" />
+                      Award points
+                    </button>
+
+                    <button
+                      type="button"
+                      className="flex items-center gap-3 rounded-xl border border-scout-border bg-scout-background p-4 text-left text-xs font-semibold text-scout-brown transition hover:border-scout-golden hover:bg-scout-surface"
+                      onClick={() => openCertificate()}
+                    >
+                      <Award size={18} className="text-scout-golden" />
+                      Issue certificate
+                    </button>
+                  </div>
+
+                  <p className="mt-5 text-[10px] leading-relaxed text-scout-muted">
+                    Changes are saved to MongoDB through protected admin API routes.
+                  </p>
+                </section>
+              </div>
+            </>
+          )}
+
+          {/* SCHOOLS */}
+          {section === "schools" && (
+            <section className="min-w-0 rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="SCHOOL DIRECTORY"
+                title="School accounts & registrations"
+              >
+                <button
+                  type="button"
+                  className={buttonPrimary}
+                  onClick={() => openSchool()}
+                >
+                  <Plus size={16} />
+                  Add school
+                </button>
+              </SectionHeading>
+
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <SearchBox
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Search school, email, district..."
+                />
+
+                <span className="text-xs text-scout-muted">
+                  {filteredSchools.length} schools
+                </span>
+              </div>
+
+              <div className="w-full overflow-x-auto rounded-xl border border-scout-border">
+                <table className="w-full min-w-[760px] border-collapse text-left">
+                  <thead className="bg-scout-background">
+                    <tr>
+                      {["School", "District", "Scouts", "Account", "Registration", "Actions"].map((heading) => (
+                        <th key={heading} className="border-b border-scout-border px-4 py-4 text-[9px] font-bold uppercase tracking-wider text-scout-golden">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredSchools.map((school) => (
+                      <tr key={school._id} className="border-b border-scout-border text-xs text-scout-muted transition hover:bg-scout-background/60">
+                        <td className="px-4 py-4">
+                          <b className="text-scout-secondary">
+                            {school.schoolName || "Unnamed school"}
+                          </b>
+                          <small className="mt-1 block">
+                            {school.user?.email}
+                          </small>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {school.district || "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {school.participantCount || 0}
+                          <small className="mt-1 block">
+                            {school.leaderCount || 0} leaders
+                          </small>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <StatusPill type={school.user?.isActive === false ? "danger" : "success"}>
+                            {school.user?.isActive === false ? "Disabled" : "Active"}
+                          </StatusPill>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <select
+                            className="rounded-lg border border-scout-border bg-scout-background px-2.5 py-2 text-[10px] text-scout-secondary outline-none focus:border-scout-golden"
+                            value={school.status || "Draft"}
+                            onChange={async (e) => {
+                              try {
+                                await api.patch(`/admin/clients/${school._id}`, {
+                                  status: e.target.value
+                                });
+                                message("Registration status updated.");
+                                await load();
+                              } catch (err) {
+                                fail(err);
+                              }
+                            }}
+                          >
+                            <option>Draft</option>
+                            <option>Submitted</option>
+                            <option>Approved</option>
+                            <option>Needs changes</option>
+                          </select>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              className={actionButton}
+                              title="Edit school"
+                              onClick={() => openSchool(school)}
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={actionButton}
+                              title="Enable or disable account"
+                              onClick={async () => {
+                                try {
+                                  await api.patch(`/admin/users/${school.user?._id}/active`);
+                                  message("Account status changed.");
+                                  await load();
+                                } catch (err) {
+                                  fail(err);
+                                }
+                              }}
+                            >
+                              <Power size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={dangerButton}
+                              title="Delete school"
+                              onClick={() =>
+                                remove(
+                                  `/admin/clients/${school._id}`,
+                                  school.schoolName || "school"
+                                )
+                              }
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {!filteredSchools.length && (
+                      <tr>
+                        <td colSpan="6" className="p-8">
+                          <EmptyState>No schools found.</EmptyState>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </section>
-          </div>
-        </>}
+          )}
 
-        {section === "schools" && <section className="min-w-0 border border-scout-border bg-scout-surface p-4 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">SCHOOL DIRECTORY</span><h2 className="mt-2 font-serif text-2xl">School accounts & registrations</h2></div><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2.5 text-xs font-semibold text-scout-secondary" onClick={() => openSchool()}><Plus size={16}/> Add school</button></div>
-          <div className="mb-4 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch"><div className="flex max-w-[340px] flex-1 items-center gap-2 border border-scout-border bg-scout-background px-3 max-sm:max-w-none"><Search size={16}/><input className="w-full border-0 bg-transparent py-2.5 text-xs outline-none" placeholder="Search school, email, district..." value={search} onChange={e => setSearch(e.target.value)}/></div><span className="text-xs text-scout-muted">{filteredSchools.length} schools</span></div>
-          <div className="w-full overflow-x-auto"><table className="w-full min-w-[680px] border-collapse text-left"><thead><tr>{["School","District","Scouts","Account","Registration","Actions"].map(h => <th className="border-b border-scout-border px-3 py-3 text-[9px] uppercase tracking-wider text-scout-golden" key={h}>{h}</th>)}</tr></thead><tbody>
-            {filteredSchools.map(p => <tr key={p._id} className="border-b border-scout-border text-xs text-scout-muted"><td className="px-3 py-3"><b className="text-scout-secondary">{p.schoolName || "Unnamed school"}</b><small className="mt-1 block">{p.user?.email}</small></td><td className="px-3 py-3">{p.district || "—"}</td><td className="px-3 py-3">{p.participantCount || 0}<small className="mt-1 block">{p.leaderCount || 0} leaders</small></td><td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${p.user?.isActive === false ? "bg-[#f7e5e1] text-[#a45143]" : "bg-[#e5ede4] text-[#356343]"}`}>{p.user?.isActive === false ? "Disabled" : "Active"}</span></td><td className="px-3 py-3"><select className="rounded border border-scout-border bg-scout-background px-2 py-1.5 text-[10px]" value={p.status || "Draft"} onChange={async e => { try { await api.patch(`/admin/clients/${p._id}`, { status: e.target.value }); message("Registration status updated."); await load(); } catch (err) { fail(err); } }}><option>Draft</option><option>Submitted</option><option>Approved</option><option>Needs changes</option></select></td><td className="px-3 py-3"><div className="flex gap-1"><button className="grid h-8 w-8 place-items-center rounded border border-scout-border" title="Edit school" onClick={() => openSchool(p)}><Pencil size={15}/></button><button className="grid h-8 w-8 place-items-center rounded border border-scout-border" title="Enable/disable account" onClick={async () => { try { await api.patch(`/admin/users/${p.user?._id}/active`); message("Account status changed."); await load(); } catch (err) { fail(err); } }}><Power size={15}/></button><button className="grid h-8 w-8 place-items-center rounded border border-[#ecd8d2] text-[#a24d3f]" title="Delete school" onClick={() => remove(`/admin/clients/${p._id}`, p.schoolName || "school")}><Trash2 size={15}/></button></div></td></tr>)}
-            {!filteredSchools.length && <tr><td colSpan="6" className="py-8 text-center text-xs text-scout-muted">No schools found.</td></tr>}
-          </tbody></table></div>
-        </section>}
+          {/* PARTICIPANTS */}
+          {section === "participants" && (
+            <section className="min-w-0 rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="SCOUT DIRECTORY"
+                title="Participants"
+              >
+                <button
+                  type="button"
+                  className={buttonPrimary}
+                  onClick={() => openParticipant()}
+                >
+                  <Plus size={16} />
+                  Add participant
+                </button>
+              </SectionHeading>
 
-        {section === "participants" && <section className="min-w-0 border border-scout-border bg-scout-surface p-4 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">SCOUT DIRECTORY</span><h2 className="mt-2 font-serif text-2xl">Participants</h2></div><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2.5 text-xs font-semibold text-scout-secondary" onClick={() => openParticipant()}><Plus size={16}/> Add participant</button></div>
-          <div className="mb-4 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch"><div className="flex max-w-[340px] flex-1 items-center gap-2 border border-scout-border bg-scout-background px-3 max-sm:max-w-none"><Search size={16}/><input className="w-full border-0 bg-transparent py-2.5 text-xs outline-none" placeholder="Search participant or school..." value={search} onChange={e => setSearch(e.target.value)}/></div><span className="text-xs text-scout-muted">{filteredParticipants.length} participants</span></div>
-          <div className="w-full overflow-x-auto"><table className="w-full min-w-[800px] border-collapse text-left"><thead><tr>{["Participant","School","Rank","Age","Mobile","Review","Guardian","Actions"].map(h => <th className="border-b border-scout-border px-3 py-3 text-[9px] uppercase tracking-wider text-scout-golden" key={h}>{h}</th>)}</tr></thead><tbody>
-            {filteredParticipants.map(p => <tr key={p._id} className="border-b border-scout-border text-xs text-scout-muted"><td className="px-3 py-3"><b className="text-scout-secondary">{p.fullName}</b><small className="mt-1 block">{p.gender || ""}</small></td><td className="px-3 py-3">{p.school?.schoolName || "—"}</td><td className="px-3 py-3">{p.scoutRank || "—"}</td><td className="px-3 py-3">{p.age || "—"}</td><td className="px-3 py-3">{p.mobileNumber || "—"}</td><td className="px-3 py-3"><select className="rounded border border-scout-border bg-scout-background px-2 py-1.5 text-[10px]" value={p.reviewStatus || "Pending"} onChange={async e => { try { await api.patch(`/admin/participants/${p._id}`, { reviewStatus: e.target.value, eligibilityStatus: e.target.value === "Approved" ? "Eligible" : (p.gender === "Female" ? "Needs admin review" : "Pending review") }); message("Participant review updated."); await load(); } catch (err) { fail(err); } }}><option>Pending</option><option>Approved</option><option>Rejected</option></select>{p.gender === "Female" && <small className="mt-1 block">Eligibility flagged</small>}</td><td className="px-3 py-3">{p.guardianName || "—"}<small className="mt-1 block">{p.guardianPhone}</small></td><td className="px-3 py-3"><div className="flex gap-1"><button className="grid h-8 w-8 place-items-center rounded border border-scout-border" onClick={() => openParticipant(p)}><Pencil size={15}/></button><button className="grid h-8 w-8 place-items-center rounded border border-[#ecd8d2] text-[#a24d3f]" onClick={() => remove(`/admin/participants/${p._id}`, p.fullName)}><Trash2 size={15}/></button></div></td></tr>)}
-            {!filteredParticipants.length && <tr><td colSpan="8" className="py-8 text-center text-xs text-scout-muted">No participants yet.</td></tr>}
-          </tbody></table></div>
-        </section>}
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <SearchBox
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Search participant or school..."
+                />
 
-        {section === "events" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6">
-          <div className="mb-5 flex items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">PROGRAMME ACTIVITIES</span><h2 className="mt-2 font-serif text-2xl">Sports & events</h2></div><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2.5 text-xs font-semibold text-scout-secondary" onClick={() => openEvent()}><Plus size={16}/> Create event</button></div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{events.map(ev => <article className="border border-scout-border bg-scout-surface p-4" key={ev._id}><div className="flex justify-between"><span className="rounded-full bg-[#f2e8d1] px-2 py-1 text-[9px] text-scout-brown">{ev.category}</span><span className={`rounded-full px-2 py-1 text-[9px] ${ev.isActive ? "bg-[#e5ede4] text-[#356343]" : "bg-[#f7e5e1] text-[#a45143]"}`}>{ev.isActive ? "Active" : "Inactive"}</span></div><h3 className="mt-4 font-serif text-xl text-scout-secondary">{ev.name}</h3><p className="mt-2 min-h-8 text-[10px] leading-relaxed text-scout-muted">{ev.description || "No description provided."}</p><small className="text-[9px] text-scout-muted">{ev.date ? new Date(ev.date).toLocaleDateString() : "Date not set"} · {ev.location || "Location not set"}</small><div className="mt-2 flex gap-3 border-t border-scout-border py-3 text-[9px] text-scout-golden"><span>1st: {ev.positionPoints?.["1"] ?? 100}</span><span>2nd: {ev.positionPoints?.["2"] ?? 75}</span><span>3rd: {ev.positionPoints?.["3"] ?? 50}</span></div><div className="flex gap-2"><button className="inline-flex items-center gap-2 rounded-lg border border-scout-border px-3 py-2 text-[11px]" onClick={() => openEvent(ev)}><Pencil size={14}/> Edit</button><button className="inline-flex items-center gap-2 rounded-lg border border-scout-border px-3 py-2 text-[11px] text-[#a45143]" onClick={() => remove(`/admin/events/${ev._id}`, ev.name)}><Trash2 size={14}/> Delete</button></div></article>)}{!events.length && <p className="py-8 text-center text-xs text-scout-muted">No events created. Add the first competition or activity.</p>}</div>
-        </section>}
+                <span className="text-xs text-scout-muted">
+                  {filteredParticipants.length} participants
+                </span>
+              </div>
 
-        {section === "scores" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6">
-          <div className="mb-5 flex items-center justify-between"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">SCORING CENTRE</span><h2 className="mt-2 font-serif text-2xl">Points & marks</h2></div><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2.5 text-xs font-semibold text-scout-secondary" onClick={() => openScore()}><Plus size={16}/> Award points</button></div>
-          <p className="mb-4 text-[10px] text-scout-muted">{scores.length} score records · totals recalculate automatically</p>
-          <div className="w-full overflow-x-auto"><table className="w-full min-w-[720px] border-collapse text-left"><thead><tr>{["School","Activity","Category","Marks","Position","Points","Actions"].map(h => <th className="border-b border-scout-border px-3 py-3 text-[9px] uppercase tracking-wider text-scout-golden" key={h}>{h}</th>)}</tr></thead><tbody>{scores.map(s => <tr key={s._id} className="border-b border-scout-border text-[11px] text-scout-muted"><td className="px-3 py-3"><b className="text-scout-secondary">{s.school?.schoolName || "—"}</b></td><td className="px-3 py-3">{s.title}<small className="mt-1 block">{s.event?.name || s.description || ""}</small></td><td className="px-3 py-3">{s.category}</td><td className="px-3 py-3">{s.marks ?? "—"}{s.maxMarks ? ` / ${s.maxMarks}` : ""}</td><td className="px-3 py-3">{s.position || "—"}</td><td className="px-3 py-3"><b className={s.points < 0 ? "text-[#a34d40]" : "text-[#557c4d]"}>{s.points}</b></td><td className="px-3 py-3"><div className="flex gap-1"><button className="grid h-8 w-8 place-items-center rounded border border-scout-border" onClick={() => openScore(s)}><Pencil size={15}/></button><button className="grid h-8 w-8 place-items-center rounded border border-[#ecd8d2] text-[#a24d3f]" onClick={() => remove(`/admin/scores/${s._id}`, "score record")}><Trash2 size={15}/></button></div></td></tr>)}{!scores.length && <tr><td colSpan="7" className="py-8 text-center text-xs text-scout-muted">No scores yet. Award points to start the leaderboard.</td></tr>}</tbody></table></div>
-        </section>}
+              <div className="w-full overflow-x-auto rounded-xl border border-scout-border">
+                <table className="w-full min-w-[900px] border-collapse text-left">
+                  <thead className="bg-scout-background">
+                    <tr>
+                      {["Participant", "School", "Rank", "Age", "Mobile", "Review", "Guardian", "Actions"].map((heading) => (
+                        <th key={heading} className="border-b border-scout-border px-4 py-4 text-[9px] font-bold uppercase tracking-wider text-scout-golden">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
 
-        {section === "rankings" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6"><div className="mb-4 flex items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">LIVE LEADERBOARD</span><h2 className="mt-2 font-serif text-2xl">School rankings</h2></div><select className="rounded border border-scout-border bg-scout-background px-3 py-2 text-xs" value={rankCategory} onChange={e => setRankCategory(e.target.value)}><option>Overall</option><option>Sports</option><option>Scouting</option><option>Achievement</option></select></div><p className="mb-4 text-[10px] text-scout-muted">Rankings are calculated from saved score records.</p><div className="overflow-x-auto"><table className="w-full min-w-[600px] border-collapse"><thead><tr>{["Rank","School","District","Score entries","Total points"].map(h => <th className="border-b border-scout-border px-3 py-3 text-left text-[9px] uppercase tracking-wider text-scout-golden" key={h}>{h}</th>)}</tr></thead><tbody>{leaderboard.map(row => <tr key={row.schoolId} className="border-b border-scout-border text-[11px] text-scout-muted"><td className="px-3 py-3 font-serif text-lg text-scout-golden">#{row.rank}</td><td className="px-3 py-3 font-semibold text-scout-secondary">{row.schoolName}</td><td className="px-3 py-3">{row.district || "—"}</td><td className="px-3 py-3">{row.scoreEntries}</td><td className="px-3 py-3 font-bold text-[#557c4d]">{row.points.toLocaleString()}</td></tr>)}{!leaderboard.length && <tr><td colSpan="5" className="py-8 text-center text-xs text-scout-muted">No schools have earned points in this ranking yet.</td></tr>}</tbody></table></div></section>}
+                  <tbody>
+                    {filteredParticipants.map((participant) => (
+                      <tr key={participant._id} className="border-b border-scout-border text-xs text-scout-muted transition hover:bg-scout-background/60">
+                        <td className="px-4 py-4">
+                          <b className="text-scout-secondary">
+                            {participant.fullName}
+                          </b>
+                          <small className="mt-1 block">
+                            {participant.gender || ""}
+                          </small>
+                        </td>
 
-        {section === "certificates" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6"><div className="mb-5 flex items-center justify-between gap-3"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">RECOGNITION</span><h2 className="mt-2 font-serif text-2xl">Certificates & achievements</h2></div><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2.5 text-xs font-semibold text-scout-secondary" onClick={() => openCertificate()}><Plus size={16}/> Issue certificate</button></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] border-collapse"><thead><tr>{["Certificate","Recipient","Type","Issued","Points","File","Actions"].map(h => <th className="border-b border-scout-border px-3 py-3 text-left text-[9px] uppercase tracking-wider text-scout-golden" key={h}>{h}</th>)}</tr></thead><tbody>{certificates.map(c => <tr key={c._id} className="border-b border-scout-border text-[11px] text-scout-muted"><td className="px-3 py-3"><b className="text-scout-secondary">{c.title}</b><small className="mt-1 block">{c.certificateNumber || "No certificate number"}</small></td><td className="px-3 py-3">{c.recipientType === "participant" ? c.participant?.fullName : c.school?.schoolName}</td><td className="px-3 py-3">{c.recipientType}</td><td className="px-3 py-3">{c.issuedDate ? new Date(c.issuedDate).toLocaleDateString() : "—"}</td><td className="px-3 py-3">{c.pointsAwarded || 0}</td><td className="px-3 py-3">{c.fileUrl ? <a className="underline text-scout-golden" href={c.fileUrl} target="_blank" rel="noreferrer">Open file ↗</a> : "—"}</td><td className="px-3 py-3"><div className="flex gap-1"><button className="grid h-8 w-8 place-items-center rounded border border-scout-border" onClick={() => openCertificate(c)}><Pencil size={15}/></button><button className="grid h-8 w-8 place-items-center rounded border border-[#ecd8d2] text-[#a24d3f]" onClick={() => remove(`/admin/certificates/${c._id}`, c.title)}><Trash2 size={15}/></button></div></td></tr>)}{!certificates.length && <tr><td colSpan="7" className="py-8 text-center text-xs text-scout-muted">No certificates issued yet.</td></tr>}</tbody></table></div></section>}
+                        <td className="px-4 py-4">
+                          {participant.school?.schoolName || "—"}
+                        </td>
 
-        {section === "reports" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6"><div className="mb-5"><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">DATA & EXPORTS</span><h2 className="mt-2 font-serif text-2xl">Programme reports</h2></div><div className="grid gap-3 md:grid-cols-3"><article className="border border-scout-border p-4"><FileText className="text-scout-golden"/><h3 className="mt-3 font-serif text-lg">Complete data export</h3><p className="my-3 text-[10px] leading-relaxed text-scout-muted">Download programme data as JSON.</p><button className="inline-flex items-center gap-2 rounded-lg bg-scout-accent px-3 py-2 text-xs font-semibold text-scout-secondary" onClick={exportReport}><Download size={15}/> Export all data</button></article><article className="border border-scout-border p-4"><TrendingUp className="text-scout-golden"/><h3 className="mt-3 font-serif text-lg">Leaderboard snapshot</h3><p className="my-3 text-[10px] text-scout-muted">Current overall ranking.</p><strong className="text-xs text-scout-golden">{leaderboard.length} ranked schools</strong></article><article className="border border-scout-border p-4"><ClipboardList className="text-scout-golden"/><h3 className="mt-3 font-serif text-lg">Scoring records</h3><p className="my-3 text-[10px] text-scout-muted">Point adjustments and scores.</p><strong className="text-xs text-scout-golden">{scores.length} saved records</strong></article></div></section>}
+                        <td className="px-4 py-4">
+                          {participant.scoutRank || "—"}
+                        </td>
 
-        {section === "activity" && <section className="border border-scout-border bg-scout-surface p-4 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">AUDIT TRAIL</span><h2 className="mt-2 font-serif text-2xl">Admin activity history</h2></div><span className="rounded-full bg-[#f2e8d1] px-2 py-1 text-[9px]">{activities.length} recent actions</span></div><div>{activities.map(a => <article key={a._id} className="flex gap-3 border-b border-scout-border py-4"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e8e0cd]"><History size={15}/></span><div><b className="text-xs text-scout-secondary">{a.action}</b><p className="my-1 text-[10px] text-scout-muted">{a.details || a.entityType}</p><small className="text-[9px] text-scout-muted">{a.admin?.name || "Admin"} · {new Date(a.createdAt).toLocaleString()}</small></div></article>)}{!activities.length && <p className="py-8 text-center text-xs text-scout-muted">No admin actions recorded yet.</p>}</div></section>}
+                        <td className="px-4 py-4">
+                          {participant.age || "—"}
+                        </td>
 
-        {busy && <div className="mt-4 flex items-center gap-2 text-xs text-scout-muted"><RefreshCw className="animate-spin" size={15}/> Updating live data…</div>}
-      </section>
-    </main>
+                        <td className="px-4 py-4">
+                          {participant.mobileNumber || "—"}
+                        </td>
 
-    {modal === "school" && <Modal title={editing ? "Edit school" : "Create school account"} onClose={() => setModal("")}>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={saveSchool}>
-        <Input label="School name *" required value={schoolForm.schoolName} onChange={v => setSchoolForm(f => ({...f, schoolName:v}))}/>
-        <Input label={editing ? "Account email" : "Login email *"} type="email" required={!editing} value={schoolForm.email} onChange={v => setSchoolForm(f => ({...f, email:v}))}/>
-        <Input label={editing ? "New password (leave blank to keep current)" : "Temporary password * (8+ characters)"} type="password" required={!editing} value={schoolForm.password} onChange={v => setSchoolForm(f => ({...f, password:v}))}/>
-        <Input label="School telephone" value={schoolForm.schoolPhone} onChange={v => setSchoolForm(f => ({...f, schoolPhone:v}))}/>
-        <Input label="District" value={schoolForm.district} onChange={v => setSchoolForm(f => ({...f, district:v}))}/>
-        <Input label="Scout group" value={schoolForm.scoutGroup} onChange={v => setSchoolForm(f => ({...f, scoutGroup:v}))}/>
-        <Input label="Participants" type="number" value={schoolForm.participantCount} onChange={v => setSchoolForm(f => ({...f, participantCount:v}))}/>
-        <Input label="Scout leaders" type="number" value={schoolForm.leaderCount} onChange={v => setSchoolForm(f => ({...f, leaderCount:v}))}/>
-        <Input label="Other adults" type="number" value={schoolForm.otherAdultCount} onChange={v => setSchoolForm(f => ({...f, otherAdultCount:v}))}/>
-        <Input label="Guardian name" value={schoolForm.guardianName} onChange={v => setSchoolForm(f => ({...f, guardianName:v}))}/>
-        <Input label="Guardian phone" value={schoolForm.guardianPhone} onChange={v => setSchoolForm(f => ({...f, guardianPhone:v}))}/>
-        <Input label="Guardian email" type="email" value={schoolForm.guardianEmail} onChange={v => setSchoolForm(f => ({...f, guardianEmail:v}))}/>
-        <Input label="Contact person" value={schoolForm.contactPersonName} onChange={v => setSchoolForm(f => ({...f, contactPersonName:v}))}/>
-        <Input label="Contact phone" value={schoolForm.contactPersonPhone} onChange={v => setSchoolForm(f => ({...f, contactPersonPhone:v}))}/>
-        <Input label="Contact position" value={schoolForm.contactPersonPosition} onChange={v => setSchoolForm(f => ({...f, contactPersonPosition:v}))}/>
-        <SelectField label="Registration status" value={schoolForm.status} onChange={v => setSchoolForm(f => ({...f, status:v}))} options={["Draft","Submitted","Approved","Needs changes"].map(x=>[x,x])}/>
-        <TextArea label="School address" value={schoolForm.schoolAddress} onChange={v => setSchoolForm(f => ({...f, schoolAddress:v}))}/>
-        <TextArea label="Additional notes" value={schoolForm.notes} onChange={v => setSchoolForm(f => ({...f, notes:v}))}/>
-        {editing && <p className="admin-form-note">Existing account email and password are not changed from this school profile editor.</p>}
-        <div className="admin-form-actions"><button type="button" className="admin-secondary" onClick={() => setModal("")}>Cancel</button><button className="admin-primary"><Check size={15}/> Save school</button></div>
-      </form>
-    </Modal>}
+                        <td className="px-4 py-4">
+                          <select
+                            className="rounded-lg border border-scout-border bg-scout-background px-2 py-2 text-[10px] text-scout-secondary outline-none"
+                            value={participant.reviewStatus || "Pending"}
+                            onChange={async (e) => {
+                              const reviewStatus = e.target.value;
 
-    {modal === "participant" && <Modal title={editing ? "Edit participant" : "Add participant"} onClose={() => setModal("")}>
-      <form className="admin-form-grid" onSubmit={saveParticipant}>
-        <SelectField label="School *" value={participantForm.school} onChange={v => setParticipantForm(f=>({...f,school:v}))} options={[["","Choose school"],...schoolOptions]}/>
-        <Input label="Full name *" value={participantForm.fullName} onChange={v=>setParticipantForm(f=>({...f,fullName:v}))}/>
-        <Input label="Scout rank" value={participantForm.scoutRank} onChange={v=>setParticipantForm(f=>({...f,scoutRank:v}))}/>
-        <Input label="Age" type="number" value={participantForm.age} onChange={v=>setParticipantForm(f=>({...f,age:v}))}/>
-        <SelectField label="Gender" value={participantForm.gender} onChange={v=>setParticipantForm(f=>({...f,gender:v,eligibilityStatus:v==="Female"?"Needs admin review":"Pending review",reviewStatus:"Pending"}))} options={[["","Choose gender"],["Male","Male"],["Female","Female"]]}/>
-        <Input label="Mobile number" value={participantForm.mobileNumber} onChange={v=>setParticipantForm(f=>({...f,mobileNumber:v}))}/>
-        <SelectField label="Admin review" value={participantForm.reviewStatus} onChange={v=>setParticipantForm(f=>({...f,reviewStatus:v,eligibilityStatus:v==="Approved"?"Eligible":(f.gender==="Female"?"Needs admin review":"Pending review")}))} options={["Pending","Approved","Rejected"].map(x=>[x,x])}/>
-        <Input label="Guardian name" value={participantForm.guardianName} onChange={v=>setParticipantForm(f=>({...f,guardianName:v}))}/>
-        <Input label="Guardian phone" value={participantForm.guardianPhone} onChange={v=>setParticipantForm(f=>({...f,guardianPhone:v}))}/>
-        <TextArea label="Notes" value={participantForm.notes} onChange={v=>setParticipantForm(f=>({...f,notes:v}))}/>
-        <div className="admin-form-actions"><button type="button" className="admin-secondary" onClick={()=>setModal("")}>Cancel</button><button className="admin-primary"><Check size={15}/> Save participant</button></div>
-      </form>
-    </Modal>}
+                              try {
+                                await api.patch(`/admin/participants/${participant._id}`, {
+                                  reviewStatus,
+                                  eligibilityStatus:
+                                    reviewStatus === "Approved"
+                                      ? "Eligible"
+                                      : participant.gender === "Female"
+                                        ? "Needs admin review"
+                                        : "Pending review"
+                                });
 
-    {modal === "event" && <Modal title={editing ? "Edit event" : "Create event"} onClose={() => setModal("")}>
-      <form className="admin-form-grid" onSubmit={saveEvent}>
-        <Input label="Event name *" value={eventForm.name} onChange={v=>setEventForm(f=>({...f,name:v}))}/>
-        <SelectField label="Category" value={eventForm.category} onChange={v=>setEventForm(f=>({...f,category:v}))} options={["Sports","Scouting","Achievement"].map(x=>[x,x])}/>
-        <Input label="Date" type="date" value={eventForm.date} onChange={v=>setEventForm(f=>({...f,date:v}))}/>
-        <Input label="Location" value={eventForm.location} onChange={v=>setEventForm(f=>({...f,location:v}))}/>
-        <SelectField label="Scoring method" value={eventForm.scoringMode} onChange={v=>setEventForm(f=>({...f,scoringMode:v}))} options={[["manual","Manual points"],["position","Automatic by position"],["both","Manual + automatic"]]}/>
-        <SelectField label="Status" value={String(eventForm.isActive)} onChange={v=>setEventForm(f=>({...f,isActive:v==="true"}))} options={[["true","Active"],["false","Inactive"]]}/>
-        <Input label="1st place points" type="number" value={eventForm.first} onChange={v=>setEventForm(f=>({...f,first:v}))}/>
-        <Input label="2nd place points" type="number" value={eventForm.second} onChange={v=>setEventForm(f=>({...f,second:v}))}/>
-        <Input label="3rd place points" type="number" value={eventForm.third} onChange={v=>setEventForm(f=>({...f,third:v}))}/>
-        <TextArea label="Description" value={eventForm.description} onChange={v=>setEventForm(f=>({...f,description:v}))}/>
-        <div className="admin-form-actions"><button type="button" className="admin-secondary" onClick={()=>setModal("")}>Cancel</button><button className="admin-primary"><Check size={15}/> Save event</button></div>
-      </form>
-    </Modal>}
+                                message("Participant review updated.");
+                                await load();
+                              } catch (err) {
+                                fail(err);
+                              }
+                            }}
+                          >
+                            <option>Pending</option>
+                            <option>Approved</option>
+                            <option>Rejected</option>
+                          </select>
 
-    {modal === "score" && <Modal title={editing ? "Edit score / points" : "Award points or enter marks"} onClose={() => setModal("")}>
-      <form className="admin-form-grid" onSubmit={saveScore}>
-        <SelectField label="School *" value={scoreForm.school} onChange={v=>setScoreForm(f=>({...f,school:v}))} options={[["","Choose school"],...schoolOptions]}/>
-        <SelectField label="Event (optional)" value={scoreForm.event} onChange={v=>{const ev=events.find(x=>x._id===v);setScoreForm(f=>({...f,event:v,category:ev?.category||f.category}));}} options={[["","No event"],...events.map(x=>[x._id,x.name])]}/>
-        <SelectField label="Category" value={scoreForm.category} onChange={v=>setScoreForm(f=>({...f,category:v}))} options={["Sports","Scouting","Achievement"].map(x=>[x,x])}/>
-        <Input label="Activity / result title *" value={scoreForm.title} onChange={v=>setScoreForm(f=>({...f,title:v}))}/>
-        <Input label="Marks achieved" type="number" value={scoreForm.marks} onChange={v=>setScoreForm(f=>({...f,marks:v}))}/>
-        <Input label="Maximum marks" type="number" value={scoreForm.maxMarks} onChange={v=>setScoreForm(f=>({...f,maxMarks:v}))}/>
-        <Input label="Position (1, 2, 3...)" type="number" value={scoreForm.position} onChange={v=>setScoreForm(f=>({...f,position:v}))}/>
-        <Input label="Points to award (manual)" type="number" value={scoreForm.points} onChange={v=>setScoreForm(f=>({...f,points:v}))}/>
-        <Input label="Evidence URL (optional)" value={scoreForm.evidenceUrl} onChange={v=>setScoreForm(f=>({...f,evidenceUrl:v}))}/>
-        <TextArea label="Description / reason" value={scoreForm.description} onChange={v=>setScoreForm(f=>({...f,description:v}))}/>
-        <p className="admin-form-note wide">If an event uses position-based scoring, a configured position (1st/2nd/3rd) automatically selects its points. Otherwise the manual points value is used. Negative points are allowed for penalties.</p>
-        <div className="admin-form-actions"><button type="button" className="admin-secondary" onClick={()=>setModal("")}>Cancel</button><button className="admin-primary"><Check size={15}/> Save score</button></div>
-      </form>
-    </Modal>}
+                          {participant.gender === "Female" && (
+                            <small className="mt-1 block text-[#a45143]">
+                              Eligibility flagged
+                            </small>
+                          )}
+                        </td>
 
-    {modal === "certificate" && <Modal title={editing ? "Edit certificate" : "Issue certificate"} onClose={() => setModal("")}>
-      <form className="admin-form-grid" onSubmit={saveCertificate}>
-        <SelectField label="Recipient type" value={certificateForm.recipientType} onChange={v=>setCertificateForm(f=>({...f,recipientType:v,participant:""}))} options={[["school","School"],["participant","Individual participant"]]}/>
-        <SelectField label="School *" value={certificateForm.school} onChange={v=>setCertificateForm(f=>({...f,school:v,participant:""}))} options={[["","Choose school"],...schoolOptions]}/>
-        {certificateForm.recipientType==="participant" && <SelectField label="Participant *" value={certificateForm.participant} onChange={v=>setCertificateForm(f=>({...f,participant:v}))} options={[["","Choose participant"],...participantOptions]}/>}
-        <Input label="Certificate title *" value={certificateForm.title} onChange={v=>setCertificateForm(f=>({...f,title:v}))}/>
-        <Input label="Certificate number" value={certificateForm.certificateNumber} onChange={v=>setCertificateForm(f=>({...f,certificateNumber:v}))}/>
-        <Input label="Issue date" type="date" value={certificateForm.issuedDate} onChange={v=>setCertificateForm(f=>({...f,issuedDate:v}))}/>
-        <Input label="Points for this achievement" type="number" value={certificateForm.pointsAwarded} onChange={v=>setCertificateForm(f=>({...f,pointsAwarded:v}))}/>
-        <Input label="Certificate file URL (optional)" value={certificateForm.fileUrl} onChange={v=>setCertificateForm(f=>({...f,fileUrl:v}))}/>
-        <TextArea label="Description" value={certificateForm.description} onChange={v=>setCertificateForm(f=>({...f,description:v}))}/>
-        <p className="admin-form-note wide">A positive points value creates or updates an Achievement score entry for the school. Upload storage is not configured in this project yet, so use a publicly accessible or secured file URL for now.</p>
-        <div className="admin-form-actions"><button type="button" className="admin-secondary" onClick={()=>setModal("")}>Cancel</button><button className="admin-primary"><Check size={15}/> Save certificate</button></div>
-      </form>
-    </Modal>}
-  </Shell>;
+                        <td className="px-4 py-4">
+                          {participant.guardianName || "—"}
+                          <small className="mt-1 block">
+                            {participant.guardianPhone}
+                          </small>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              className={actionButton}
+                              onClick={() => openParticipant(participant)}
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={dangerButton}
+                              onClick={() =>
+                                remove(
+                                  `/admin/participants/${participant._id}`,
+                                  participant.fullName
+                                )
+                              }
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {!filteredParticipants.length && (
+                      <tr>
+                        <td colSpan="8" className="p-8">
+                          <EmptyState>No participants found.</EmptyState>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* EVENTS */}
+          {section === "events" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="PROGRAMME ACTIVITIES"
+                title="Sports & events"
+              >
+                <button
+                  type="button"
+                  className={buttonPrimary}
+                  onClick={() => openEvent()}
+                >
+                  <Plus size={16} />
+                  Create event
+                </button>
+              </SectionHeading>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {events.map((event) => (
+                  <article
+                    key={event._id}
+                    className="rounded-2xl border border-scout-border bg-scout-surface p-5 transition hover:border-scout-golden/60 hover:shadow-md"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <StatusPill>{event.category}</StatusPill>
+                      <StatusPill type={event.isActive ? "success" : "danger"}>
+                        {event.isActive ? "Active" : "Inactive"}
+                      </StatusPill>
+                    </div>
+
+                    <h3 className="mt-5 font-serif text-xl font-semibold text-scout-secondary">
+                      {event.name}
+                    </h3>
+
+                    <p className="mt-2 min-h-10 text-[11px] leading-relaxed text-scout-muted">
+                      {event.description || "No description provided."}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[10px] text-scout-muted">
+                      <span className="flex items-center gap-1.5">
+                        <CalendarDays size={13} />
+                        {event.date
+                          ? new Date(event.date).toLocaleDateString()
+                          : "Date not set"}
+                      </span>
+
+                      <span>{event.location || "Location not set"}</span>
+                    </div>
+
+                    <div className="my-4 grid grid-cols-3 gap-2 rounded-xl bg-scout-background p-3 text-center">
+                      {[
+                        ["1st", event.positionPoints?.["1"] ?? 100],
+                        ["2nd", event.positionPoints?.["2"] ?? 75],
+                        ["3rd", event.positionPoints?.["3"] ?? 50]
+                      ].map(([position, points]) => (
+                        <div key={position}>
+                          <p className="text-[9px] text-scout-muted">
+                            {position}
+                          </p>
+                          <p className="mt-1 text-xs font-bold text-scout-golden">
+                            {points} pts
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex gap-2 border-t border-scout-border pt-4">
+                      <button
+                        type="button"
+                        className={buttonSecondary}
+                        onClick={() => openEvent(event)}
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ecd8d2] px-4 py-3 text-xs font-semibold text-[#a45143] transition hover:bg-[#fff1ed]"
+                        onClick={() =>
+                          remove(`/admin/events/${event._id}`, event.name)
+                        }
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+
+                {!events.length && (
+                  <div className="md:col-span-2">
+                    <EmptyState>
+                      No events created. Add the first competition or activity.
+                    </EmptyState>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* SCORES */}
+          {section === "scores" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="SCORING CENTRE"
+                title="Points & marks"
+              >
+                <button
+                  type="button"
+                  className={buttonPrimary}
+                  onClick={() => openScore()}
+                >
+                  <Plus size={16} />
+                  Award points
+                </button>
+              </SectionHeading>
+
+              <p className="mb-5 text-[10px] text-scout-muted">
+                {scores.length} score records · totals recalculate automatically
+              </p>
+
+              <div className="w-full overflow-x-auto rounded-xl border border-scout-border">
+                <table className="w-full min-w-[760px] border-collapse text-left">
+                  <thead className="bg-scout-background">
+                    <tr>
+                      {["School", "Activity", "Category", "Marks", "Position", "Points", "Actions"].map((heading) => (
+                        <th key={heading} className="border-b border-scout-border px-4 py-4 text-[9px] font-bold uppercase tracking-wider text-scout-golden">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {scores.map((score) => (
+                      <tr key={score._id} className="border-b border-scout-border text-[11px] text-scout-muted hover:bg-scout-background/60">
+                        <td className="px-4 py-4 font-semibold text-scout-secondary">
+                          {score.school?.schoolName || "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {score.title}
+                          <small className="mt-1 block">
+                            {score.event?.name || score.description || ""}
+                          </small>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {score.category}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {score.marks ?? "—"}
+                          {score.maxMarks ? ` / ${score.maxMarks}` : ""}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {score.position || "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <b className={score.points < 0 ? "text-[#a34d40]" : "text-[#557c4d]"}>
+                            {score.points}
+                          </b>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              className={actionButton}
+                              onClick={() => openScore(score)}
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={dangerButton}
+                              onClick={() =>
+                                remove(`/admin/scores/${score._id}`, "score record")
+                              }
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {!scores.length && (
+                      <tr>
+                        <td colSpan="7" className="p-8">
+                          <EmptyState>
+                            No scores yet. Award points to start the leaderboard.
+                          </EmptyState>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* RANKINGS */}
+          {section === "rankings" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="LIVE LEADERBOARD"
+                title="School rankings"
+              >
+                <select
+                  className="rounded-xl border border-scout-border bg-scout-background px-3 py-3 text-xs text-scout-secondary outline-none focus:border-scout-golden"
+                  value={rankCategory}
+                  onChange={(e) => setRankCategory(e.target.value)}
+                >
+                  <option>Overall</option>
+                  <option>Sports</option>
+                  <option>Scouting</option>
+                  <option>Achievement</option>
+                </select>
+              </SectionHeading>
+
+              <p className="mb-5 text-[10px] text-scout-muted">
+                Rankings are calculated from saved score records.
+              </p>
+
+              <div className="overflow-x-auto rounded-xl border border-scout-border">
+                <table className="w-full min-w-[650px] border-collapse text-left">
+                  <thead className="bg-scout-background">
+                    <tr>
+                      {["Rank", "School", "District", "Score entries", "Total points"].map((heading) => (
+                        <th key={heading} className="border-b border-scout-border px-4 py-4 text-[9px] font-bold uppercase tracking-wider text-scout-golden">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {leaderboard.map((row) => (
+                      <tr key={row.schoolId} className="border-b border-scout-border text-[11px] text-scout-muted hover:bg-scout-background/60">
+                        <td className="px-4 py-4 font-serif text-lg font-semibold text-scout-golden">
+                          #{row.rank}
+                        </td>
+
+                        <td className="px-4 py-4 font-semibold text-scout-secondary">
+                          {row.schoolName}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {row.district || "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {row.scoreEntries}
+                        </td>
+
+                        <td className="px-4 py-4 font-bold text-[#557c4d]">
+                          {Number(row.points).toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+
+                    {!leaderboard.length && (
+                      <tr>
+                        <td colSpan="5" className="p-8">
+                          <EmptyState>
+                            No schools have earned points in this ranking yet.
+                          </EmptyState>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* CERTIFICATES */}
+          {section === "certificates" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="RECOGNITION"
+                title="Certificates & achievements"
+              >
+                <button
+                  type="button"
+                  className={buttonPrimary}
+                  onClick={() => openCertificate()}
+                >
+                  <Plus size={16} />
+                  Issue certificate
+                </button>
+              </SectionHeading>
+
+              <div className="overflow-x-auto rounded-xl border border-scout-border">
+                <table className="w-full min-w-[760px] border-collapse text-left">
+                  <thead className="bg-scout-background">
+                    <tr>
+                      {["Certificate", "Recipient", "Type", "Issued", "Points", "File", "Actions"].map((heading) => (
+                        <th key={heading} className="border-b border-scout-border px-4 py-4 text-[9px] font-bold uppercase tracking-wider text-scout-golden">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {certificates.map((certificate) => (
+                      <tr key={certificate._id} className="border-b border-scout-border text-[11px] text-scout-muted hover:bg-scout-background/60">
+                        <td className="px-4 py-4">
+                          <b className="text-scout-secondary">
+                            {certificate.title}
+                          </b>
+                          <small className="mt-1 block">
+                            {certificate.certificateNumber || "No certificate number"}
+                          </small>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {certificate.recipientType === "participant"
+                            ? certificate.participant?.fullName
+                            : certificate.school?.schoolName}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {certificate.recipientType}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {certificate.issuedDate
+                            ? new Date(certificate.issuedDate).toLocaleDateString()
+                            : "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {certificate.pointsAwarded || 0}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {certificate.fileUrl ? (
+                            <a
+                              className="font-semibold text-scout-golden underline"
+                              href={certificate.fileUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Open file ↗
+                            </a>
+                          ) : "—"}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              className={actionButton}
+                              onClick={() => openCertificate(certificate)}
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={dangerButton}
+                              onClick={() =>
+                                remove(
+                                  `/admin/certificates/${certificate._id}`,
+                                  certificate.title
+                                )
+                              }
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {!certificates.length && (
+                      <tr>
+                        <td colSpan="7" className="p-8">
+                          <EmptyState>No certificates issued yet.</EmptyState>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* REPORTS */}
+          {section === "reports" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="DATA & EXPORTS"
+                title="Programme reports"
+              />
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <article className="rounded-2xl border border-scout-border bg-scout-background p-5">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-scout-surface">
+                    <FileText className="text-scout-golden" />
+                  </div>
+
+                  <h3 className="mt-4 font-serif text-lg font-semibold text-scout-secondary">
+                    Complete data export
+                  </h3>
+
+                  <p className="my-3 min-h-10 text-[10px] leading-relaxed text-scout-muted">
+                    Download programme data as a JSON file.
+                  </p>
+
+                  <button
+                    type="button"
+                    className={buttonPrimary}
+                    onClick={exportReport}
+                  >
+                    <Download size={15} />
+                    Export all data
+                  </button>
+                </article>
+
+                <article className="rounded-2xl border border-scout-border bg-scout-background p-5">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-scout-surface">
+                    <TrendingUp className="text-scout-golden" />
+                  </div>
+
+                  <h3 className="mt-4 font-serif text-lg font-semibold text-scout-secondary">
+                    Leaderboard snapshot
+                  </h3>
+
+                  <p className="my-3 min-h-10 text-[10px] text-scout-muted">
+                    Current overall ranking.
+                  </p>
+
+                  <strong className="text-xs text-scout-golden">
+                    {leaderboard.length} ranked schools
+                  </strong>
+                </article>
+
+                <article className="rounded-2xl border border-scout-border bg-scout-background p-5">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-scout-surface">
+                    <ClipboardList className="text-scout-golden" />
+                  </div>
+
+                  <h3 className="mt-4 font-serif text-lg font-semibold text-scout-secondary">
+                    Scoring records
+                  </h3>
+
+                  <p className="my-3 min-h-10 text-[10px] text-scout-muted">
+                    Point adjustments and scoring records.
+                  </p>
+
+                  <strong className="text-xs text-scout-golden">
+                    {scores.length} saved records
+                  </strong>
+                </article>
+              </div>
+            </section>
+          )}
+
+          {/* ACTIVITY */}
+          {section === "activity" && (
+            <section className="rounded-2xl border border-scout-border bg-scout-surface p-4 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="AUDIT TRAIL"
+                title="Admin activity history"
+              >
+                <StatusPill>
+                  {activities.length} recent actions
+                </StatusPill>
+              </SectionHeading>
+
+              <div>
+                {activities.map((activity) => (
+                  <article
+                    key={activity._id}
+                    className="flex gap-4 border-b border-scout-border py-5 last:border-0"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-scout-background text-scout-golden">
+                      <History size={17} />
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <b className="text-xs text-scout-secondary">
+                        {activity.action}
+                      </b>
+
+                      <p className="my-1 text-[10px] leading-relaxed text-scout-muted">
+                        {activity.details || activity.entityType}
+                      </p>
+
+                      <small className="text-[9px] text-scout-muted">
+                        {activity.admin?.name || "Admin"} ·{" "}
+                        {new Date(activity.createdAt).toLocaleString()}
+                      </small>
+                    </div>
+                  </article>
+                ))}
+
+                {!activities.length && (
+                  <EmptyState>No admin actions recorded yet.</EmptyState>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* LOADING */}
+          {busy && (
+            <div className="mt-5 flex items-center gap-2 rounded-xl bg-scout-background px-4 py-3 text-xs text-scout-muted">
+              <RefreshCw size={15} className="animate-spin" />
+              Updating live data...
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* SCHOOL MODAL */}
+      {modal === "school" && (
+        <Modal
+          title={editing ? "Edit school" : "Create school account"}
+          onClose={() => setModal("")}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            onSubmit={saveSchool}
+          >
+            <Input
+              label="School name *"
+              required
+              value={schoolForm.schoolName}
+              onChange={(value) => updateSchool("schoolName", value)}
+            />
+
+            <Input
+              label={editing ? "Account email" : "Login email *"}
+              type="email"
+              required={!editing}
+              value={schoolForm.email}
+              onChange={(value) => updateSchool("email", value)}
+            />
+
+            <Input
+              label={
+                editing
+                  ? "New password (leave blank to keep current)"
+                  : "Temporary password * (8+ characters)"
+              }
+              type="password"
+              required={!editing}
+              minLength={editing ? undefined : 8}
+              value={schoolForm.password}
+              onChange={(value) => updateSchool("password", value)}
+            />
+
+            <Input
+              label="School telephone"
+              value={schoolForm.schoolPhone}
+              onChange={(value) => updateSchool("schoolPhone", value)}
+            />
+
+            <Input
+              label="District"
+              value={schoolForm.district}
+              onChange={(value) => updateSchool("district", value)}
+            />
+
+            <Input
+              label="Scout group"
+              value={schoolForm.scoutGroup}
+              onChange={(value) => updateSchool("scoutGroup", value)}
+            />
+
+            <Input
+              label="Participants"
+              type="number"
+              min="0"
+              value={schoolForm.participantCount}
+              onChange={(value) => updateSchool("participantCount", value)}
+            />
+
+            <Input
+              label="Scout leaders"
+              type="number"
+              min="0"
+              value={schoolForm.leaderCount}
+              onChange={(value) => updateSchool("leaderCount", value)}
+            />
+
+            <Input
+              label="Other adults"
+              type="number"
+              min="0"
+              value={schoolForm.otherAdultCount}
+              onChange={(value) => updateSchool("otherAdultCount", value)}
+            />
+
+            <Input
+              label="Guardian name"
+              value={schoolForm.guardianName}
+              onChange={(value) => updateSchool("guardianName", value)}
+            />
+
+            <Input
+              label="Guardian phone"
+              value={schoolForm.guardianPhone}
+              onChange={(value) => updateSchool("guardianPhone", value)}
+            />
+
+            <Input
+              label="Guardian email"
+              type="email"
+              value={schoolForm.guardianEmail}
+              onChange={(value) => updateSchool("guardianEmail", value)}
+            />
+
+            <Input
+              label="Contact person"
+              value={schoolForm.contactPersonName}
+              onChange={(value) => updateSchool("contactPersonName", value)}
+            />
+
+            <Input
+              label="Contact phone"
+              value={schoolForm.contactPersonPhone}
+              onChange={(value) => updateSchool("contactPersonPhone", value)}
+            />
+
+            <Input
+              label="Contact position"
+              value={schoolForm.contactPersonPosition}
+              onChange={(value) => updateSchool("contactPersonPosition", value)}
+            />
+
+            <SelectField
+              label="Registration status"
+              value={schoolForm.status}
+              onChange={(value) => updateSchool("status", value)}
+              options={["Draft", "Submitted", "Approved", "Needs changes"].map(
+                (value) => [value, value]
+              )}
+            />
+
+            <TextArea
+              label="School address"
+              value={schoolForm.schoolAddress}
+              onChange={(value) => updateSchool("schoolAddress", value)}
+            />
+
+            <TextArea
+              label="Additional notes"
+              value={schoolForm.notes}
+              onChange={(value) => updateSchool("notes", value)}
+            />
+
+            {editing && (
+              <p className="rounded-xl border border-scout-border bg-scout-background p-3 text-[10px] leading-relaxed text-scout-muted sm:col-span-2">
+                Existing account email and password are not changed from this school profile editor unless your backend supports those updates.
+              </p>
+            )}
+
+            <FormActions
+              onClose={() => setModal("")}
+              label={saving ? "Saving..." : "Save school"}
+            />
+          </form>
+        </Modal>
+      )}
+
+      {/* PARTICIPANT MODAL */}
+      {modal === "participant" && (
+        <Modal
+          title={editing ? "Edit participant" : "Add participant"}
+          onClose={() => setModal("")}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            onSubmit={saveParticipant}
+          >
+            <SelectField
+              label="School *"
+              value={participantForm.school}
+              onChange={(value) => updateParticipant("school", value)}
+              options={[["", "Choose school"], ...schoolOptions]}
+            />
+
+            <Input
+              label="Full name *"
+              required
+              value={participantForm.fullName}
+              onChange={(value) => updateParticipant("fullName", value)}
+            />
+
+            <Input
+              label="Scout rank"
+              value={participantForm.scoutRank}
+              onChange={(value) => updateParticipant("scoutRank", value)}
+            />
+
+            <Input
+              label="Age"
+              type="number"
+              min="1"
+              value={participantForm.age}
+              onChange={(value) => updateParticipant("age", value)}
+            />
+
+            <SelectField
+              label="Gender"
+              value={participantForm.gender}
+              onChange={(value) => {
+                setParticipantForm((form) => ({
+                  ...form,
+                  gender: value,
+                  eligibilityStatus:
+                    value === "Female"
+                      ? "Needs admin review"
+                      : "Pending review",
+                  reviewStatus: "Pending"
+                }));
+              }}
+              options={[
+                ["", "Choose gender"],
+                ["Male", "Male"],
+                ["Female", "Female"]
+              ]}
+            />
+
+            <Input
+              label="Mobile number"
+              value={participantForm.mobileNumber}
+              onChange={(value) => updateParticipant("mobileNumber", value)}
+            />
+
+            <SelectField
+              label="Admin review"
+              value={participantForm.reviewStatus}
+              onChange={(value) => {
+                setParticipantForm((form) => ({
+                  ...form,
+                  reviewStatus: value,
+                  eligibilityStatus:
+                    value === "Approved"
+                      ? "Eligible"
+                      : form.gender === "Female"
+                        ? "Needs admin review"
+                        : "Pending review"
+                }));
+              }}
+              options={["Pending", "Approved", "Rejected"].map(
+                (value) => [value, value]
+              )}
+            />
+
+            <Input
+              label="Guardian name"
+              value={participantForm.guardianName}
+              onChange={(value) => updateParticipant("guardianName", value)}
+            />
+
+            <Input
+              label="Guardian phone"
+              value={participantForm.guardianPhone}
+              onChange={(value) => updateParticipant("guardianPhone", value)}
+            />
+
+            <TextArea
+              label="Notes"
+              value={participantForm.notes}
+              onChange={(value) => updateParticipant("notes", value)}
+            />
+
+            <FormActions
+              onClose={() => setModal("")}
+              label={saving ? "Saving..." : "Save participant"}
+            />
+          </form>
+        </Modal>
+      )}
+
+      {/* EVENT MODAL */}
+      {modal === "event" && (
+        <Modal
+          title={editing ? "Edit event" : "Create event"}
+          onClose={() => setModal("")}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            onSubmit={saveEvent}
+          >
+            <Input
+              label="Event name *"
+              required
+              value={eventForm.name}
+              onChange={(value) => updateEvent("name", value)}
+            />
+
+            <SelectField
+              label="Category"
+              value={eventForm.category}
+              onChange={(value) => updateEvent("category", value)}
+              options={["Sports", "Scouting", "Achievement"].map(
+                (value) => [value, value]
+              )}
+            />
+
+            <Input
+              label="Date"
+              type="date"
+              value={eventForm.date}
+              onChange={(value) => updateEvent("date", value)}
+            />
+
+            <Input
+              label="Location"
+              value={eventForm.location}
+              onChange={(value) => updateEvent("location", value)}
+            />
+
+            <SelectField
+              label="Scoring method"
+              value={eventForm.scoringMode}
+              onChange={(value) => updateEvent("scoringMode", value)}
+              options={[
+                ["manual", "Manual points"],
+                ["position", "Automatic by position"],
+                ["both", "Manual + automatic"]
+              ]}
+            />
+
+            <SelectField
+              label="Status"
+              value={String(eventForm.isActive)}
+              onChange={(value) => updateEvent("isActive", value === "true")}
+              options={[
+                ["true", "Active"],
+                ["false", "Inactive"]
+              ]}
+            />
+
+            <Input
+              label="1st place points"
+              type="number"
+              value={eventForm.first}
+              onChange={(value) => updateEvent("first", value)}
+            />
+
+            <Input
+              label="2nd place points"
+              type="number"
+              value={eventForm.second}
+              onChange={(value) => updateEvent("second", value)}
+            />
+
+            <Input
+              label="3rd place points"
+              type="number"
+              value={eventForm.third}
+              onChange={(value) => updateEvent("third", value)}
+            />
+
+            <TextArea
+              label="Description"
+              value={eventForm.description}
+              onChange={(value) => updateEvent("description", value)}
+            />
+
+            <FormActions
+              onClose={() => setModal("")}
+              label={saving ? "Saving..." : "Save event"}
+            />
+          </form>
+        </Modal>
+      )}
+
+      {/* SCORE MODAL */}
+      {modal === "score" && (
+        <Modal
+          title={editing ? "Edit score / points" : "Award points or enter marks"}
+          onClose={() => setModal("")}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            onSubmit={saveScore}
+          >
+            <SelectField
+              label="School *"
+              value={scoreForm.school}
+              onChange={(value) => updateScore("school", value)}
+              options={[["", "Choose school"], ...schoolOptions]}
+            />
+
+            <SelectField
+              label="Event (optional)"
+              value={scoreForm.event}
+              onChange={(value) => {
+                const event = events.find((item) => item._id === value);
+
+                setScoreForm((form) => ({
+                  ...form,
+                  event: value,
+                  category: event?.category || form.category
+                }));
+              }}
+              options={[
+                ["", "No event"],
+                ...events.map((event) => [event._id, event.name])
+              ]}
+            />
+
+            <SelectField
+              label="Category"
+              value={scoreForm.category}
+              onChange={(value) => updateScore("category", value)}
+              options={["Sports", "Scouting", "Achievement"].map(
+                (value) => [value, value]
+              )}
+            />
+
+            <Input
+              label="Activity / result title *"
+              required
+              value={scoreForm.title}
+              onChange={(value) => updateScore("title", value)}
+            />
+
+            <Input
+              label="Marks achieved"
+              type="number"
+              value={scoreForm.marks}
+              onChange={(value) => updateScore("marks", value)}
+            />
+
+            <Input
+              label="Maximum marks"
+              type="number"
+              value={scoreForm.maxMarks}
+              onChange={(value) => updateScore("maxMarks", value)}
+            />
+
+            <Input
+              label="Position (1, 2, 3...)"
+              type="number"
+              value={scoreForm.position}
+              onChange={(value) => updateScore("position", value)}
+            />
+
+            <Input
+              label="Points to award (manual)"
+              type="number"
+              value={scoreForm.points}
+              onChange={(value) => updateScore("points", value)}
+            />
+
+            <Input
+              label="Evidence URL (optional)"
+              value={scoreForm.evidenceUrl}
+              onChange={(value) => updateScore("evidenceUrl", value)}
+            />
+
+            <TextArea
+              label="Description / reason"
+              value={scoreForm.description}
+              onChange={(value) => updateScore("description", value)}
+            />
+
+            <p className="rounded-xl border border-scout-border bg-scout-background p-3 text-[10px] leading-relaxed text-scout-muted sm:col-span-2">
+              If an event uses position-based scoring, a configured position (1st, 2nd or 3rd) automatically selects its points. Otherwise the manual points value is used. Negative points are allowed for penalties.
+            </p>
+
+            <FormActions
+              onClose={() => setModal("")}
+              label={saving ? "Saving..." : "Save score"}
+            />
+          </form>
+        </Modal>
+      )}
+
+      {/* CERTIFICATE MODAL */}
+      {modal === "certificate" && (
+        <Modal
+          title={editing ? "Edit certificate" : "Issue certificate"}
+          onClose={() => setModal("")}
+        >
+          <form
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            onSubmit={saveCertificate}
+          >
+            <SelectField
+              label="Recipient type"
+              value={certificateForm.recipientType}
+              onChange={(value) => {
+                setCertificateForm((form) => ({
+                  ...form,
+                  recipientType: value,
+                  participant: ""
+                }));
+              }}
+              options={[
+                ["school", "School"],
+                ["participant", "Individual participant"]
+              ]}
+            />
+
+            <SelectField
+              label="School *"
+              value={certificateForm.school}
+              onChange={(value) => {
+                setCertificateForm((form) => ({
+                  ...form,
+                  school: value,
+                  participant: ""
+                }));
+              }}
+              options={[["", "Choose school"], ...schoolOptions]}
+            />
+
+            {certificateForm.recipientType === "participant" && (
+              <SelectField
+                label="Participant *"
+                value={certificateForm.participant}
+                onChange={(value) => updateCertificate("participant", value)}
+                options={[
+                  ["", "Choose participant"],
+                  ...participantOptions
+                ]}
+              />
+            )}
+
+            <Input
+              label="Certificate title *"
+              required
+              value={certificateForm.title}
+              onChange={(value) => updateCertificate("title", value)}
+            />
+
+            <Input
+              label="Certificate number"
+              value={certificateForm.certificateNumber}
+              onChange={(value) => updateCertificate("certificateNumber", value)}
+            />
+
+            <Input
+              label="Issue date"
+              type="date"
+              value={certificateForm.issuedDate}
+              onChange={(value) => updateCertificate("issuedDate", value)}
+            />
+
+            <Input
+              label="Points for this achievement"
+              type="number"
+              value={certificateForm.pointsAwarded}
+              onChange={(value) => updateCertificate("pointsAwarded", value)}
+            />
+
+            <Input
+              label="Certificate file URL (optional)"
+              value={certificateForm.fileUrl}
+              onChange={(value) => updateCertificate("fileUrl", value)}
+            />
+
+            <TextArea
+              label="Description"
+              value={certificateForm.description}
+              onChange={(value) => updateCertificate("description", value)}
+            />
+
+            <p className="rounded-xl border border-scout-border bg-scout-background p-3 text-[10px] leading-relaxed text-scout-muted sm:col-span-2">
+              A positive points value creates or updates an Achievement score entry for the school. File uploads are not handled by this form; use a publicly accessible or secured file URL.
+            </p>
+
+            <FormActions
+              onClose={() => setModal("")}
+              label={saving ? "Saving..." : "Save certificate"}
+            />
+          </form>
+        </Modal>
+      )}
+    </Shell>
+  );
 }
