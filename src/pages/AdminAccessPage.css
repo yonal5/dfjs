@@ -1,0 +1,126 @@
+
+/* ADMIN ACCESS PAGE */
+
+.admin-access-page {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 65px 30px 55px;
+  box-sizing: border-box;
+}
+
+/* PAGE HEADER */
+
+.admin-access-page-header {
+  max-width: 700px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.admin-access-page-header .eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.admin-access-page-header h1 {
+  margin: 0 0 14px;
+  color: #2b2b21;
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.admin-access-page-header p {
+  color: #77776c;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* ADMIN GRID */
+
+.admin-access-page .admin-access-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 950px;
+  margin: 0 auto;
+}
+
+.admin-access-page .admin-access-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 27px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.admin-access-page .admin-access-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(30, 35, 25, .09);
+}
+
+.admin-access-icon {
+  margin-bottom: 15px;
+  color: #d9a621;
+}
+
+.admin-access-page .admin-access-card h2 {
+  margin: 0 0 10px;
+  color: #2b2b21;
+  font-size: 19px;
+}
+
+.admin-access-page .admin-access-card p {
+  margin: 0 0 20px;
+  color: #77776c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.admin-access-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: #b48712;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* BACK LINK */
+
+.admin-access-back {
+  max-width: 950px;
+  margin: 30px auto 0;
+}
+
+.admin-access-back .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .admin-access-page {
+    padding: 40px 17px;
+  }
+
+  .admin-access-page-header {
+    margin-bottom: 28px;
+  }
+
+  .admin-access-page .admin-access-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .admin-access-page .admin-access-card {
+    min-height: 175px;
+    padding: 22px;
+  }
+}
