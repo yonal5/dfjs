@@ -27,24 +27,43 @@ const blankScore = { school: "", event: "", category: "Sports", title: "", marks
 const blankCertificate = { recipientType: "school", school: "", participant: "", title: "", certificateNumber: "", issuedDate: new Date().toISOString().slice(0, 10), description: "", fileUrl: "", pointsAwarded: 0 };
 
 function Field({ label, children, wide = false }) {
-  return <label className={wide ? "admin-field wide" : "admin-field"}><span>{label}</span>{children}</label>;
-}
-function Input({ label, value, onChange, type = "text", ...props }) {
-  return <Field label={label}><input type={type} value={value ?? ""} onChange={e => onChange(e.target.value)} {...props} /></Field>;
-}
-function SelectField({ label, value, onChange, options }) {
-  return <Field label={label}><select value={value ?? ""} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select></Field>;
-}
-function TextArea({ label, value, onChange }) {
-  return <Field label={label} wide><textarea rows="3" value={value || ""} onChange={e => onChange(e.target.value)} /></Field>;
-}
-function Modal({ title, onClose, children }) {
-  return <div className="admin-modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-    <section className="admin-modal">
-      <div className="admin-modal-head"><h2>{title}</h2><button className="icon-button" onClick={onClose}><X size={19}/></button></div>
+  return (
+    <label className={`${wide ? "sm:col-span-2" : ""} grid min-w-0 gap-2 text-[11px] font-semibold text-scout-brown`}>
+      <span>{label}</span>
       {children}
-    </section>
-  </div>;
+    </label>
+  );
+}
+
+function Input({ label, value, onChange, type = "text", ...props }) {
+  const inputClass = "w-full min-w-0 rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
+  return <Field label={label}><input className={inputClass} type={type} value={value ?? ""} onChange={e => onChange(e.target.value)} {...props} /></Field>;
+}
+
+function SelectField({ label, value, onChange, options }) {
+  const selectClass = "w-full min-w-0 rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
+  return <Field label={label}><select className={selectClass} value={value ?? ""} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select></Field>;
+}
+
+function TextArea({ label, value, onChange }) {
+  const textareaClass = "w-full resize-y rounded-lg border border-scout-border bg-scout-surface px-3 py-2.5 text-[12px] text-scout-secondary outline-none focus:border-scout-accent focus:ring-2 focus:ring-scout-accent/20";
+  return <Field label={label} wide><textarea className={textareaClass} rows="3" value={value || ""} onChange={e => onChange(e.target.value)} /></Field>;
+}
+
+function Modal({ title, onClose, children }) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-scout-primary/60 p-3 sm:p-5" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <section className="max-h-[92vh] w-full max-w-[760px] overflow-y-auto rounded-xl bg-scout-surface p-4 shadow-2xl sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <h2 className="font-serif text-2xl font-medium text-scout-secondary">{title}</h2>
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-scout-border bg-scout-background text-scout-brown hover:bg-[#d7e0d9]" onClick={onClose}>
+            <X size={19}/>
+          </button>
+        </div>
+        {children}
+      </section>
+    </div>
+  );
 }
 
 export default function AdminDashboard() {
