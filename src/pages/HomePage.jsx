@@ -59,11 +59,11 @@ export default function HomePage() {
         </section>
 
         <section className="grid grid-cols-3 gap-[35px] px-[10%] pb-[90px] max-md:grid-cols-1 max-md:px-[7%] max-md:pb-12">
-          {{
+          { [
             ["01", "Register your school", "Create one account using your school name and email."],
             ["02", "Add group details", "Enter participant numbers and guardian information."],
             ["03", "Stay organised", "Update your school's registration whenever needed."]
-          }.map(([number, title, copy]) => (
+          ].map(([number, title, copy]) => (
             <article key={number} className="border-t border-scout-border pt-5">
               <span className="text-[10px] tracking-[2px] text-scout-golden">{number}</span>
               <h3 className="my-4 font-serif text-xl font-semibold">{title}</h3>
