@@ -1,26 +1,13 @@
 
 import { useEffect, useState } from "react";
-import {
-  Save,
-  RefreshCw,
-  ShieldCheck
-} from "lucide-react";
+import { Save, RefreshCw, ShieldCheck } from "lucide-react";
 import api from "../api";
 import Shell from "../components/Shell";
 
 const departments = [
-  {
-    id: "registration",
-    name: "Registration Centre Organisers"
-  },
-  {
-    id: "event",
-    name: "Event Organisers"
-  },
-  {
-    id: "checkpoint",
-    name: "Checkpoint Assessors / Point Officers"
-  }
+  { id: "registration", name: "Registration Centre Organisers" },
+  { id: "event", name: "Event Organisers" },
+  { id: "checkpoint", name: "Checkpoint Assessors / Point Officers" }
 ];
 
 export default function AdminAccounts() {
@@ -43,12 +30,12 @@ export default function AdminAccounts() {
 
       const nextForms = {};
 
-      departments.forEach(department => {
+      departments.forEach(({ id }) => {
         const account = loadedAccounts.find(
-          item => item.adminType === department.id
+          item => item.adminType === id
         );
 
-        nextForms[department.id] = {
+        nextForms[id] = {
           name: account?.name || "",
           email: account?.email || "",
           password: ""
@@ -99,7 +86,6 @@ export default function AdminAccounts() {
       );
 
       setMessage(data.message || "Account saved successfully.");
-
       await loadAccounts();
     } catch (err) {
       setError(
@@ -128,13 +114,13 @@ export default function AdminAccounts() {
         </header>
 
         {message && (
-          <div className="accounts-alert success" role="status">
+          <div className="success accounts-alert" role="status">
             {message}
           </div>
         )}
 
         {error && (
-          <div className="accounts-alert error" role="alert">
+          <div className="error accounts-alert" role="alert">
             {error}
           </div>
         )}
@@ -147,20 +133,20 @@ export default function AdminAccounts() {
         ) : (
           <div className="accounts-grid">
             {departments.map(department => {
-              const form = forms[department.id] || {};
-
+              const { id, name } = department;
+              const form = forms[id] || {};
               const exists = accounts.some(
-                account => account.adminType === department.id
+                account => account.adminType === id
               );
 
               return (
-                <section className="admin-card accounts-card" key={department.id}>
+                <section className="admin-card accounts-card" key={id}>
                   <div className="accounts-card-header">
                     <div className="accounts-icon">
                       <ShieldCheck size={25} />
                     </div>
 
-                    <h2>{department.name}</h2>
+                    <h2>{name}</h2>
 
                     <p>
                       {exists
@@ -173,7 +159,7 @@ export default function AdminAccounts() {
                     className="accounts-form"
                     onSubmit={event => {
                       event.preventDefault();
-                      saveAccount(department.id);
+                      saveAccount(id);
                     }}
                   >
                     <label>
@@ -183,11 +169,7 @@ export default function AdminAccounts() {
                         placeholder="Enter account name"
                         value={form.name || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "name",
-                            event.target.value
-                          )
+                          changeField(id, "name", event.target.value)
                         }
                         required
                       />
@@ -200,11 +182,7 @@ export default function AdminAccounts() {
                         placeholder="Enter department email"
                         value={form.email || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "email",
-                            event.target.value
-                          )
+                          changeField(id, "email", event.target.value)
                         }
                         required
                       />
@@ -227,11 +205,7 @@ export default function AdminAccounts() {
                         minLength={8}
                         value={form.password || ""}
                         onChange={event =>
-                          changeField(
-                            department.id,
-                            "password",
-                            event.target.value
-                          )
+                          changeField(id, "password", event.target.value)
                         }
                         required={!exists}
                         autoComplete="new-password"
@@ -239,16 +213,18 @@ export default function AdminAccounts() {
                     </label>
 
                     <button
-                      className="button button-green full accounts-save"
                       type="submit"
-                      disabled={busy === department.id}
+                      className="button button-green full accounts-save"
+                      disabled={busy === id}
                     >
                       <Save size={17} />
-                      {busy === department.id
-                        ? "Saving..."
-                        : exists
-                          ? "Update account"
-                          : "Create account"}
+                      <span>
+                        {busy === id
+                          ? "Saving..."
+                          : exists
+                            ? "Update account"
+                            : "Create account"}
+                      </span>
                     </button>
                   </form>
                 </section>
@@ -257,17 +233,17 @@ export default function AdminAccounts() {
           </div>
         )}
 
-        <div className="accounts-footer">
+        <footer className="accounts-footer">
           <button
-            className="button accounts-refresh"
             type="button"
+            className="button accounts-refresh"
             onClick={loadAccounts}
             disabled={loading || Boolean(busy)}
           >
             <RefreshCw size={17} />
-            Refresh accounts
+            <span>Refresh accounts</span>
           </button>
-        </div>
+        </footer>
       </main>
 
       <style>{`
@@ -293,8 +269,8 @@ export default function AdminAccounts() {
 
         .accounts-alert {
           padding: 13px 16px;
-          border-radius: 9px;
           margin-bottom: 20px;
+          border-radius: 9px;
           font-size: 14px;
         }
 
@@ -308,11 +284,13 @@ export default function AdminAccounts() {
         }
 
         .accounts-spin {
-          animation: accounts-rotate 1s linear infinite;
+          animation: accounts-spin 1s linear infinite;
         }
 
-        @keyframes accounts-rotate {
-          to { transform: rotate(360deg); }
+        @keyframes accounts-spin {
+          to {
+            transform: rotate(360deg);
+          }
         }
 
         .accounts-grid {
@@ -324,10 +302,10 @@ export default function AdminAccounts() {
         .accounts-card {
           min-width: 0;
           padding: 25px;
+          box-sizing: border-box;
           border: 1px solid #ded8ca;
           border-radius: 13px;
           background: #fffdf8;
-          box-sizing: border-box;
         }
 
         .accounts-card-header {
@@ -335,11 +313,11 @@ export default function AdminAccounts() {
         }
 
         .accounts-icon {
+          display: grid;
           width: 48px;
           height: 48px;
-          display: grid;
-          place-items: center;
           margin-bottom: 16px;
+          place-items: center;
           border-radius: 13px;
           background: #d9a62122;
           color: #b48712;
@@ -395,10 +373,10 @@ export default function AdminAccounts() {
 
         .accounts-save {
           display: flex;
+          min-height: 45px;
           align-items: center;
           justify-content: center;
           gap: 9px;
-          min-height: 45px;
           margin-top: 4px;
         }
 
