@@ -29,11 +29,14 @@ export default function HomePage() {
             </p>
 
           
-             <section className="col-span-full mt-2 flex justify-end border-t border-scout-border pt-5">
+             <div className="mt-8 flex items-center gap-6 max-md:flex-col max-md:items-stretch">
+          
+
             <Link to="/admin/access" className="inline-flex items-center gap-3 rounded-sm bg-scout-accent px-5 py-3 text-sm font-semibold text-scout-secondary">
               <ShieldCheck size={17} /> Administrator Access <ArrowRight size={16} />
             </Link>
-          </section>
+    
+            </div>
          
 
             <div className="mt-14 flex items-center gap-2 text-[11px] tracking-wide text-[#d7cdbd] max-md:mt-7">
