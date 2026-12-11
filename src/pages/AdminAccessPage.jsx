@@ -75,12 +75,19 @@ export default function AdminAccessPage() {
             })}
           </div>
 
-          <div className="admin-access-back">
-            <Link to="/" className="text-link">
-              <ArrowLeft size={16} />
-              Back to homepage
-            </Link>
-          </div>
+          <div className="mt-8 flex w-full items-center justify-center">
+          <Link
+            to="/"
+            className="group inline-flex items-center justify-center gap-2 rounded-xl border border-scout-border bg-white px-5 py-3 text-sm font-semibold text-scout-secondary shadow-sm transition-all duration-200 hover:border-scout-primary hover:bg-scout-primary hover:text-white hover:shadow-md active:scale-95"
+          >
+            <ArrowLeft
+              size={16}
+              className="transition-transform duration-200 group-hover:-translate-x-1"
+            />
+        
+            Back to homepage
+          </Link>
+        </div>
         </section>
       </main>
 
