@@ -29,13 +29,11 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex items-center gap-6 max-md:flex-col max-md:items-stretch">
-              <Link className="inline-flex items-center justify-center gap-3 rounded-sm bg-scout-surface px-5 py-4 text-[13px] font-semibold text-scout-secondary transition hover:-translate-y-0.5" to="/register">
-                Register to Start HIKING <ArrowRight size={17} />
-              </Link>
-
-              <Link className="w-fit border-b border-scout-golden pb-1 text-xs text-scout-surface" to="/login">
-                Already registered? Sign in
-              </Link>
+             <section className="col-span-full mt-2 flex justify-end border-t border-scout-border pt-5">
+            <Link to="/admin/access" className="inline-flex items-center gap-3 rounded-sm bg-scout-accent px-5 py-3 text-sm font-semibold text-scout-secondary">
+              <ShieldCheck size={17} /> Administrator Access <ArrowRight size={16} />
+            </Link>
+          </section>
             </div>
 
             <div className="mt-14 flex items-center gap-2 text-[11px] tracking-wide text-[#d7cdbd] max-md:mt-7">
@@ -71,11 +69,7 @@ export default function HomePage() {
             </article>
           ))}
 
-          <section className="col-span-full mt-2 flex justify-end border-t border-scout-border pt-5">
-            <Link to="/admin/access" className="inline-flex items-center gap-3 rounded-sm bg-scout-accent px-5 py-3 text-sm font-semibold text-scout-secondary">
-              <ShieldCheck size={17} /> Administrator Access <ArrowRight size={16} />
-            </Link>
-          </section>
+          
         </section>
       </main>
     </Shell>
