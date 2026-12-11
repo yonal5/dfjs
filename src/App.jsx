@@ -1,11 +1,10 @@
-
+import AdminQRManagement from "./pages/AdminQRManagement";
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./auth";
-
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
-
+import OfflineQueueStatus from "./components/OfflineQueueStatus";
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
 import AdminAccessPage from "./pages/AdminAccessPage";
@@ -14,7 +13,7 @@ import AdminAccounts from "./pages/AdminAccounts";
 import RegistrationDashboard from "./pages/RegistrationDashboard";
 import EventDashboard from "./pages/EventDashboard";
 import CheckpointDashboard from "./pages/CheckpointDashboard";
-import OfflineStatus from "./components/OfflineStatus";
+import HikeScanner from "./pages/HikeScanner";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -69,7 +68,16 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+{/* ADMIN QR PASS MANAGEMENT */}
 
+    <Route
+      path="/admin/qr"
+      element={
+        <ProtectedRoute adminType="registration">
+          <AdminQRManagement />
+        </ProtectedRoute>
+      }
+    />
       <Route
         path="/profile"
         element={
@@ -117,14 +125,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-          <Route
-            path="/notifications"
-            element={
-              <ProtectedRoute shared>
-                <NotificationsPage />
-              </ProtectedRoute>
-            }
-          />
+
       {/* CHECKPOINT ASSESSOR */}
       <Route
         path="/admin/checkpoints"
@@ -144,6 +145,7 @@ function AppRoutes() {
         </ProtectedRoute>
       }
     />
+      <Route path="/admin/hike" element={<ProtectedRoute adminType="checkpoint"><HikeScanner /></ProtectedRoute>} />
       {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
@@ -153,11 +155,8 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-
       <AppRoutes />
-
-      <OfflineStatus />
-
+      <OfflineQueueStatus />
     </AuthProvider>
   );
 }

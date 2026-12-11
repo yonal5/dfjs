@@ -10,6 +10,10 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("scout_token");
 
+  if (config.expectedToken && config.expectedToken !== token) {
+    throw new Error("Account changed. Synchronisation paused.");
+  }
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -12,7 +13,9 @@ import {
   Settings,
   Bell,
   ChevronDown,
-  LayoutDashboard
+  LayoutDashboard,
+  QrCode,
+  ScanLine
 } from "lucide-react";
 
 import { useAuth } from "../auth";
@@ -53,7 +56,9 @@ export default function Shell({ children, admin = false }) {
       ? departmentNames[user.adminType] || "Administrator"
       : "School Account";
 
+  // ========================================
   // NOTIFICATION UPDATES
+  // ========================================
 
   useEffect(() => {
     if (!user) {
@@ -70,15 +75,19 @@ export default function Shell({ children, admin = false }) {
       fetching = true;
 
       try {
-        const { data } = await api.get("/notifications/me");
+        const { data } = await api.get(
+          "/notifications/me"
+        );
 
         if (active) {
           setUnreadCount(
             Math.max(0, Number(data.unreadCount) || 0)
           );
         }
+
       } catch {
-        // Preserve the previous count.
+        // Preserve the previous notification count.
+
       } finally {
         fetching = false;
       }
@@ -92,27 +101,45 @@ export default function Shell({ children, admin = false }) {
       }
     }, 15000);
 
-    window.addEventListener("focus", loadNotifications);
+    window.addEventListener(
+      "focus",
+      loadNotifications
+    );
+
+    window.addEventListener(
+      "online",
+      loadNotifications
+    );
 
     return () => {
       active = false;
+
       clearInterval(interval);
 
       window.removeEventListener(
         "focus",
         loadNotifications
       );
+
+      window.removeEventListener(
+        "online",
+        loadNotifications
+      );
     };
   }, [user, location.pathname]);
 
-  // CLOSE MENUS WHEN CHANGING PAGES
+  // ========================================
+  // CLOSE MENUS ON PAGE CHANGE
+  // ========================================
 
   useEffect(() => {
     setOpen(false);
     setAccountOpen(false);
   }, [location.pathname]);
 
+  // ========================================
   // ESCAPE KEY AND MOBILE SCROLL LOCK
+  // ========================================
 
   useEffect(() => {
     const handleKeyDown = event => {
@@ -122,24 +149,37 @@ export default function Shell({ children, admin = false }) {
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
 
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
     if (open) {
       document.body.style.overflow = "hidden";
     }
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+
+      document.body.style.overflow =
+        previousOverflow;
     };
   }, [open]);
 
+  // ========================================
   // CLOSE SIDEBAR ON DESKTOP
+  // ========================================
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1280px)");
+    const media = window.matchMedia(
+      "(min-width: 1280px)"
+    );
 
     const handleResize = () => {
       if (media.matches) {
@@ -147,10 +187,16 @@ export default function Shell({ children, admin = false }) {
       }
     };
 
-    media.addEventListener("change", handleResize);
+    media.addEventListener(
+      "change",
+      handleResize
+    );
 
     return () => {
-      media.removeEventListener("change", handleResize);
+      media.removeEventListener(
+        "change",
+        handleResize
+      );
     };
   }, []);
 
@@ -165,7 +211,9 @@ export default function Shell({ children, admin = false }) {
     close();
   };
 
+  // ========================================
   // NAVIGATION ITEMS
+  // ========================================
 
   const navItems = [
     {
@@ -176,11 +224,18 @@ export default function Shell({ children, admin = false }) {
   ];
 
   if (user?.role === "admin") {
+
     navItems.push({
       title: "Dashboard",
       path: userDashboard,
       icon: LayoutDashboard
     });
+
+    if (["main", "checkpoint"].includes(user.adminType)) {
+      navItems.push({ title: "Hike Scanner", path: "/admin/hike", icon: ScanLine });
+    }
+
+    // MAIN ADMIN ONLY
 
     if (user.adminType === "main") {
       navItems.push({
@@ -189,13 +244,35 @@ export default function Shell({ children, admin = false }) {
         icon: Settings
       });
     }
+
+    // QR PASS MANAGEMENT
+    // MAIN ADMIN AND REGISTRATION ADMIN ONLY
+
+    if (
+      ["main", "registration"].includes(
+        user.adminType
+      )
+    ) {
+      navItems.push({
+        title: "QR Passes",
+        path: "/admin/qr",
+        icon: QrCode
+      });
+    }
+
   } else if (user) {
+
+    // SCHOOL ACCOUNT
+
     navItems.push({
       title: "Profile",
       path: "/profile",
       icon: UserRound
     });
+
   }
+
+  // SHARED NOTIFICATION CENTRE
 
   if (user) {
     navItems.push({
@@ -206,7 +283,9 @@ export default function Shell({ children, admin = false }) {
     });
   }
 
-  // NOTIFICATION COUNTER
+  // ========================================
+  // ANIMATED NOTIFICATION COUNTER
+  // ========================================
 
   const renderCounter = () => {
     if (!hasNotifications) return null;
@@ -229,12 +308,15 @@ export default function Shell({ children, admin = false }) {
     );
   };
 
+  // ========================================
   // NAVIGATION LINK
+  // ========================================
 
   const renderNavLink = (item, mobile = false) => {
     const Icon = item.icon;
 
-    const active = location.pathname === item.path;
+    const active =
+      location.pathname === item.path;
 
     const unread =
       item.notification && hasNotifications;
@@ -251,7 +333,11 @@ export default function Shell({ children, admin = false }) {
           text-sm font-medium
           transition-all duration-200
 
-          ${mobile ? "w-full px-4 py-3.5" : "px-3 py-2.5"}
+          ${
+            mobile
+              ? "w-full px-4 py-3.5"
+              : "px-3 py-2.5"
+          }
 
           ${
             active
@@ -267,7 +353,11 @@ export default function Shell({ children, admin = false }) {
           size={18}
           className={`
             shrink-0
-            ${unread ? "animate-pulse motion-reduce:animate-none" : ""}
+            ${
+              unread
+                ? "animate-pulse motion-reduce:animate-none"
+                : ""
+            }
           `}
         />
 
@@ -282,7 +372,9 @@ export default function Shell({ children, admin = false }) {
   return (
     <div className="flex min-h-screen flex-col bg-scout-background">
 
-      {/* ================= HEADER ================= */}
+      {/* ========================================
+          HEADER
+      ======================================== */}
 
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-scout-primary shadow-sm">
 
@@ -311,6 +403,7 @@ export default function Shell({ children, admin = false }) {
           <div className="hidden shrink-0 items-center gap-3 xl:flex">
 
             {user ? (
+
               <div className="relative">
 
                 {/* ACCOUNT BUTTON */}
@@ -350,7 +443,11 @@ export default function Shell({ children, admin = false }) {
                     size={15}
                     className={`
                       text-white/50 transition-transform
-                      ${accountOpen ? "rotate-180" : ""}
+                      ${
+                        accountOpen
+                          ? "rotate-180"
+                          : ""
+                      }
                     `}
                   />
 
@@ -359,13 +456,16 @@ export default function Shell({ children, admin = false }) {
                 {/* ACCOUNT DROPDOWN */}
 
                 {accountOpen && (
+
                   <>
 
                     <button
                       type="button"
                       aria-label="Close account menu"
                       className="fixed inset-0 z-40 cursor-default"
-                      onClick={() => setAccountOpen(false)}
+                      onClick={() =>
+                        setAccountOpen(false)
+                      }
                     />
 
                     <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-scout-border bg-white shadow-xl">
@@ -400,6 +500,27 @@ export default function Shell({ children, admin = false }) {
 
                         </Link>
 
+                        {/* ADMIN QR SHORTCUT */}
+
+                        {user.role === "admin" &&
+                          ["main", "registration"].includes(
+                            user.adminType
+                          ) && (
+
+                          <Link
+                            to="/admin/qr"
+                            onClick={close}
+                            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-scout-secondary hover:bg-scout-surface"
+                          >
+
+                            <QrCode size={17} />
+
+                            QR Pass Management
+
+                          </Link>
+
+                        )}
+
                         <button
                           type="button"
                           onClick={handleLogout}
@@ -417,10 +538,13 @@ export default function Shell({ children, admin = false }) {
                     </div>
 
                   </>
+
                 )}
 
               </div>
+
             ) : (
+
               <>
 
                 <Link
@@ -444,6 +568,7 @@ export default function Shell({ children, admin = false }) {
                 </Link>
 
               </>
+
             )}
 
           </div>
@@ -452,7 +577,9 @@ export default function Shell({ children, admin = false }) {
 
           <button
             type="button"
-            onClick={() => setOpen(current => !current)}
+            onClick={() =>
+              setOpen(current => !current)
+            }
             aria-label="Open navigation"
             aria-expanded={open}
             aria-controls="mobile-sidebar"
@@ -462,6 +589,7 @@ export default function Shell({ children, admin = false }) {
             <Menu size={23} />
 
             {user && hasNotifications && (
+
               <span className="absolute -right-1 -top-1 flex h-3 w-3">
 
                 <span className="absolute inset-0 animate-ping rounded-full bg-scout-accent opacity-70 motion-reduce:animate-none" />
@@ -469,6 +597,7 @@ export default function Shell({ children, admin = false }) {
                 <span className="relative h-3 w-3 rounded-full bg-scout-accent" />
 
               </span>
+
             )}
 
           </button>
@@ -477,7 +606,9 @@ export default function Shell({ children, admin = false }) {
 
       </header>
 
-      {/* ================= MOBILE OVERLAY ================= */}
+      {/* ========================================
+          MOBILE OVERLAY
+      ======================================== */}
 
       <button
         type="button"
@@ -489,6 +620,7 @@ export default function Shell({ children, admin = false }) {
           backdrop-blur-sm
           transition-opacity duration-300
           xl:hidden
+
           ${
             open
               ? "visible opacity-100"
@@ -497,23 +629,29 @@ export default function Shell({ children, admin = false }) {
         `}
       />
 
-      {/* ================= MOBILE SIDEBAR ================= */}
+      {/* ========================================
+          MOBILE SIDEBAR
+      ======================================== */}
 
       <aside
         id="mobile-sidebar"
         aria-label="Mobile navigation"
-        inert={!open}
+        aria-hidden={!open}
         className={`
           fixed bottom-0 right-0 top-0 z-[60]
           flex w-[320px] max-w-[88vw]
           flex-col overflow-y-auto
           border-l border-white/10
           bg-scout-primary shadow-2xl
-          transition-transform duration-300 ease-in-out
+          transition-all duration-300 ease-in-out
           motion-reduce:transition-none
           xl:hidden
 
-          ${open ? "translate-x-0" : "translate-x-full"}
+          ${
+            open
+              ? "visible translate-x-0"
+              : "invisible translate-x-full"
+          }
         `}
       >
 
@@ -553,6 +691,7 @@ export default function Shell({ children, admin = false }) {
         {/* MOBILE ACCOUNT CARD */}
 
         {user && (
+
           <div className="mx-4 mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
 
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
@@ -578,6 +717,7 @@ export default function Shell({ children, admin = false }) {
             </div>
 
           </div>
+
         )}
 
         {/* MOBILE NAVIGATION */}
@@ -595,6 +735,7 @@ export default function Shell({ children, admin = false }) {
           )}
 
           {!user && (
+
             <>
 
               <Link
@@ -622,6 +763,7 @@ export default function Shell({ children, admin = false }) {
               </Link>
 
             </>
+
           )}
 
         </nav>
@@ -631,6 +773,7 @@ export default function Shell({ children, admin = false }) {
         <div className="mt-auto border-t border-white/10 p-4">
 
           {user && (
+
             <button
               type="button"
               onClick={handleLogout}
@@ -642,6 +785,7 @@ export default function Shell({ children, admin = false }) {
               Sign out
 
             </button>
+
           )}
 
           <p className="mt-5 text-center text-[10px] tracking-wide text-white/30">
@@ -654,11 +798,15 @@ export default function Shell({ children, admin = false }) {
 
       </aside>
 
-      {/* ================= PAGE CONTENT ================= */}
+      {/* ========================================
+          PAGE CONTENT
+      ======================================== */}
 
       {children}
 
-      {/* ================= FOOTER ================= */}
+      {/* ========================================
+          FOOTER
+      ======================================== */}
 
       <footer className="mt-auto flex flex-col justify-between gap-2 border-t border-scout-border px-[5%] py-5 text-[10px] tracking-wide text-scout-muted sm:flex-row">
 
