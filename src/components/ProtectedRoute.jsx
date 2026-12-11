@@ -12,69 +12,67 @@ export default function ProtectedRoute({
   children,
   admin = false,
   adminType = null,
-  mainOnly = false
+  mainOnly = false,
+  shared = false
 }) {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="grid min-h-[60vh] place-items-center font-serif text-[22px] text-scout-golden">
-        Preparing your trail...
+      <div className="flex min-h-screen items-center justify-center bg-scout-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-scout-border border-t-scout-golden" />
+
+          <p className="text-sm font-semibold text-scout-primary">
+            Preparing your trail...
+          </p>
+        </div>
       </div>
     );
   }
 
+  // Authentication required
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  const role = String(user.role || "").toLowerCase().trim();
-  const type = String(user.adminType || "").toLowerCase().trim();
+  const isAdmin = user.role === "admin";
 
-  const isAdmin = role === "admin";
+  const dashboardPath =
+    destinations[user.adminType] || "/admin/access";
 
-  // Admin-only pages
+  // Shared pages: schools and administrators
+  if (shared && !admin && !adminType && !mainOnly) {
+    return children;
+  }
+
+  // Protected administrator pages
   if (admin || adminType || mainOnly) {
     if (!isAdmin) {
       return <Navigate to="/portal" replace />;
     }
 
-    // Main administrator can access every admin page.
-    if (type === "main") {
+    // Main administrator has full access
+    if (user.adminType === "main") {
       return children;
     }
 
-    // Restrict main administrator accounts page.
+    // Main administrator only
     if (mainOnly) {
-      return (
-        <Navigate
-          to={destinations[type] || "/login"}
-          replace
-        />
-      );
+      return <Navigate to={dashboardPath} replace />;
     }
 
-    // Restrict each department to its own page.
-    if (adminType && type !== adminType) {
-      return (
-        <Navigate
-          to={destinations[type] || "/login"}
-          replace
-        />
-      );
+    // Department permission check
+    if (adminType && user.adminType !== adminType) {
+      return <Navigate to={dashboardPath} replace />;
     }
 
     return children;
   }
 
-  // Do not allow administrators to use the school portal.
+  // Prevent administrators accessing school-only pages
   if (isAdmin) {
-    return (
-      <Navigate
-        to={destinations[type] || "/login"}
-        replace
-      />
-    );
+    return <Navigate to={dashboardPath} replace />;
   }
 
   return children;
