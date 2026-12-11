@@ -128,8 +128,15 @@ function AppRoutes() {
         }
       />
 
-      <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-
+     {/* SHARED NOTIFICATION CENTRE */}
+    <Route
+      path="/notifications"
+      element={
+        <ProtectedRoute shared>
+          <NotificationsPage />
+        </ProtectedRoute>
+      }
+    />
       {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
