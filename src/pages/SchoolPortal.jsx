@@ -132,243 +132,10 @@ function ApplicationDocuments({ documents, onChange }) {
   const percentage = (completed / documentList.length) * 100;
 
   return (
-    <section className="application-documents">
-      <style>{`
-        .application-documents {
-          margin-top: 22px;
-        }
+    <section className="space-y-4">
+      
 
-        .documents-overview {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 18px;
-          padding: 22px;
-          margin-bottom: 20px;
-          border: 1px solid rgba(43, 43, 33, 0.12);
-          border-radius: 16px;
-          background: #f7f5ed;
-        }
-
-        .documents-overview h3 {
-          margin: 0 0 6px;
-          font-size: 16px;
-          color: #20251e;
-        }
-
-        .documents-overview p {
-          margin: 0;
-          font-size: 13px;
-          color: #77796f;
-        }
-
-        .documents-counter {
-          min-width: 65px;
-          height: 65px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          border-radius: 14px;
-          background: #20291f;
-          color: #fff;
-          flex-shrink: 0;
-        }
-
-        .documents-counter strong {
-          font-size: 22px;
-          line-height: 1;
-        }
-
-        .documents-counter span {
-          margin-top: 5px;
-          font-size: 10px;
-          opacity: .8;
-        }
-
-        .documents-progress-track {
-          height: 7px;
-          margin-top: 16px;
-          overflow: hidden;
-          border-radius: 30px;
-          background: #e3e0d6;
-        }
-
-        .documents-progress-fill {
-          height: 100%;
-          border-radius: inherit;
-          background: #81976a;
-          transition: width .2s ease;
-        }
-
-        .documents-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 15px;
-        }
-
-        .document-item {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          min-height: 190px;
-          padding: 20px;
-          border: 1px solid rgba(43, 43, 33, .13);
-          border-radius: 15px;
-          background: #fffefa;
-          cursor: pointer;
-          transition: border-color .2s ease, background .2s ease;
-        }
-
-        .document-item:hover {
-          border-color: #879d6e;
-        }
-
-        .document-item.is-complete {
-          border-color: #9ab58a;
-          background: #f5f9f0;
-        }
-
-        .document-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 18px;
-        }
-
-        .document-number {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1.4px;
-          color: #999587;
-        }
-
-        .document-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          border-radius: 12px;
-          background: #f0eee5;
-          color: #535c48;
-        }
-
-        .document-item.is-complete .document-icon {
-          background: #e3efd8;
-          color: #537a3f;
-        }
-
-        .document-item h3 {
-          margin: 0 0 8px;
-          color: #24291f;
-          font-size: 15px;
-          line-height: 1.45;
-        }
-
-        .document-item p {
-          margin: 0 0 18px;
-          color: #818176;
-          font-size: 12px;
-          line-height: 1.6;
-        }
-
-        .document-bottom {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin-top: auto;
-          padding-top: 13px;
-          border-top: 1px solid rgba(43, 43, 33, .09);
-        }
-
-        .document-status {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          font-size: 11px;
-          font-weight: 700;
-          color: #a17c45;
-        }
-
-        .document-item.is-complete .document-status {
-          color: #548043;
-        }
-
-        .document-toggle {
-          position: relative;
-          width: 43px;
-          height: 24px;
-          flex-shrink: 0;
-        }
-
-        .document-toggle input {
-          position: absolute;
-          opacity: 0;
-          width: 1px;
-          height: 1px;
-        }
-
-        .document-toggle-track {
-          position: absolute;
-          inset: 0;
-          border-radius: 30px;
-          background: #d9d6cc;
-          transition: background .2s ease;
-        }
-
-        .document-toggle-track::after {
-          content: "";
-          position: absolute;
-          top: 3px;
-          left: 3px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: white;
-          box-shadow: 0 1px 4px rgba(0,0,0,.18);
-          transition: transform .2s ease;
-        }
-
-        .document-toggle input:checked + .document-toggle-track {
-          background: #718d5c;
-        }
-
-        .document-toggle input:checked + .document-toggle-track::after {
-          transform: translateX(19px);
-        }
-
-        .document-toggle input:focus-visible + .document-toggle-track {
-          outline: 3px solid rgba(113, 141, 92, .3);
-          outline-offset: 3px;
-        }
-
-        .documents-complete-message {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 15px 17px;
-          margin-top: 18px;
-          border: 1px solid #c9dfba;
-          border-radius: 12px;
-          background: #f1f8eb;
-          color: #4e713e;
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-        @media (max-width: 650px) {
-          .documents-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .documents-overview {
-            padding: 16px;
-          }
-        }
-      `}</style>
-
-      <div className="documents-overview">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5">
         <div style={{ flex: 1 }}>
           <h3>Document submission progress</h3>
           <p>
@@ -377,35 +144,35 @@ function ApplicationDocuments({ documents, onChange }) {
               : `${completed} of 4 required documents completed.`}
           </p>
 
-          <div className="documents-progress-track">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200">
             <div
-              className="documents-progress-fill"
+              className="h-full rounded-full bg-[#718d5c] transition-all"
               style={{ width: `${percentage}%` }}
             />
           </div>
         </div>
 
-        <div className="documents-counter">
+        <div className="grid shrink-0 justify-items-center rounded-xl bg-[#20291f] p-4 text-white [&_strong]:text-2xl [&_span]:text-xs">
           <strong>{completed}/4</strong>
           <span>COMPLETE</span>
         </div>
       </div>
 
-      <div className="documents-grid">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {documentList.map(document => {
           const isComplete = Boolean(documents?.[document.key]);
 
           return (
             <label
               key={document.key}
-              className={`document-item ${isComplete ? "is-complete" : ""}`}
+              className={`flex min-h-48 cursor-pointer flex-col gap-3 rounded-xl border p-5 ${isComplete ? "border-green-300 bg-green-50" : "border-gray-200 bg-white"}`}
             >
-              <div className="document-top">
-                <span className="document-number">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">
                   DOC / {document.number}
                 </span>
 
-                <div className="document-icon">
+                <div className="rounded-lg bg-[#edf2e8] p-3 text-[#55734a]">
                   {isComplete
                     ? <CheckCircle2 size={22} />
                     : <FileText size={21} />}
@@ -415,14 +182,14 @@ function ApplicationDocuments({ documents, onChange }) {
               <h3>{document.title}</h3>
               <p>{document.description}</p>
 
-              <div className="document-bottom">
-                <span className="document-status">
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-auto border-t border-gray-200 pt-3">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#edf2e8] px-3 py-1 text-xs font-semibold text-[#55734a]">
                   <CheckCircle2 size={14} />
                   {isComplete ? "Submitted" : "Not submitted"}
                 </span>
 
-                <span className="document-toggle">
-                  <input
+                <span className="relative inline-flex items-center">
+                  <input className="peer h-6 w-11 cursor-pointer appearance-none rounded-full focus-visible:ring-2 focus-visible:ring-green-700"
                     type="checkbox"
                     checked={isComplete}
                     onChange={event =>
@@ -430,7 +197,7 @@ function ApplicationDocuments({ documents, onChange }) {
                     }
                     aria-label={`Mark ${document.title} as submitted`}
                   />
-                  <span className="document-toggle-track" />
+                  <span className="pointer-events-none absolute inset-0 rounded-full bg-gray-300 peer-checked:bg-[#718d5c] after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
                 </span>
               </div>
             </label>
@@ -439,7 +206,7 @@ function ApplicationDocuments({ documents, onChange }) {
       </div>
 
       {completed === 4 && (
-        <div className="documents-complete-message">
+        <div className="flex items-center gap-2 rounded-lg bg-green-50 p-4 text-green-800">
           <CheckCircle2 size={19} />
           All four required documents are marked as submitted.
         </div>
@@ -991,21 +758,21 @@ export default function SchoolPortal() {
   // LEADERS AND GUARDIANS
   const renderPeople = (title, people, setter, type, roles) => (
     <>
-      <div className="form-divider" />
+      <div className="my-6 border-t border-[#deded4]" />
 
-      <div className="participant-heading">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <h2>{title}</h2>
         <span>{people.length} registered</span>
       </div>
 
       {people.map((person, index) => (
-        <div className="participant-card" key={person.clientKey}>
-          <div className="participant-heading">
+        <div className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7" key={person.clientKey}>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <h3>{type} {index + 1}</h3>
 
             <button
               type="button"
-              className="delete-btn"
+              className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
               onClick={() => removePerson(setter, index, type)}
             >
               <Trash2 size={15} />
@@ -1013,10 +780,10 @@ export default function SchoolPortal() {
             </button>
           </div>
 
-          <div className="form-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300 [&_input]:p-3 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:p-3 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-gray-300 [&_select]:p-3 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold">
             <label>
               Full name
-              <input
+              <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                 value={person.fullName || ""}
                 onChange={e => updatePerson(setter, index, "fullName", e.target.value)}
               />
@@ -1024,7 +791,7 @@ export default function SchoolPortal() {
 
             <label>
               Age
-              <input
+              <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                 type="number"
                 value={person.age ?? ""}
                 onChange={e => updatePerson(setter, index, "age", e.target.value)}
@@ -1033,7 +800,7 @@ export default function SchoolPortal() {
 
             <label>
               Gender
-              <select
+              <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                 value={person.gender || ""}
                 onChange={e => updatePerson(setter, index, "gender", e.target.value)}
               >
@@ -1045,15 +812,15 @@ export default function SchoolPortal() {
 
             <label>
               Mobile number
-              <input
+              <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                 value={person.mobileNumber || ""}
                 onChange={e => updatePerson(setter, index, "mobileNumber", e.target.value)}
               />
             </label>
 
-            <label className="wide">
+            <label className="sm:col-span-2">
               Role / position
-              <select
+              <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                 value={person.role || ""}
                 onChange={e => updatePerson(setter, index, "role", e.target.value)}
               >
@@ -1069,7 +836,7 @@ export default function SchoolPortal() {
 
       <button
         type="button"
-        className="button button-green"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#20291f] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
         onClick={() => addPerson(setter)}
       >
         <Plus size={16} />
@@ -1107,9 +874,9 @@ export default function SchoolPortal() {
     });
 
     return (
-      <section className={`assignment-panel ${isObservation ? "observation-panel" : "challenge-panel"}`}>
-        <div className="assignment-panel-heading">
-          <div className="assignment-icon">
+      <section className={`min-w-0 rounded-xl border p-4 ${isObservation ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div className="rounded-lg bg-white p-3 text-[#55734a]">
             {isObservation ? <Eye size={22} /> : <Target size={22} />}
           </div>
 
@@ -1118,13 +885,13 @@ export default function SchoolPortal() {
             <small>{assignedCount} people assigned</small>
           </div>
 
-          <span className="assignment-count">{assignedCount}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#edf2e8] px-3 py-1 text-xs font-semibold text-[#55734a]">{assignedCount}</span>
         </div>
 
-        <div className="assignment-add-grid">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label>
             <span>Add scout</span>
-            <select
+            <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
               value=""
               onChange={e => {
                 const person = participants.find(p => p.clientKey === e.target.value);
@@ -1142,7 +909,7 @@ export default function SchoolPortal() {
 
           <label>
             <span>Add leader</span>
-            <select
+            <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
               value=""
               onChange={e => {
                 const person = leaders.find(p => p.clientKey === e.target.value);
@@ -1159,20 +926,20 @@ export default function SchoolPortal() {
           </label>
         </div>
 
-        <div className="assigned-people-area">
-          <div className="assigned-people-heading">
+        <div className="mt-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm">
             <Users size={16} />
             <strong>Assigned people</strong>
           </div>
 
           {assignedCount === 0 ? (
-            <div className="assignment-empty">
+            <div className="grid justify-items-center gap-2 rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
               <Users size={25} />
               <p>No one assigned yet</p>
               <small>Add scouts or leaders using the fields above.</small>
             </div>
           ) : (
-            <div className="assigned-people-grid">
+            <div className="grid gap-2">
               {assignedScouts.map(person => {
                 const saved = getScoutCategoryFromRecords(person, category);
                 const initials = (person.fullName || "S")
@@ -1184,22 +951,22 @@ export default function SchoolPortal() {
                   .toUpperCase();
 
                 return (
-                  <div className="assigned-person-card" key={`scout-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
+                  <div className="flex items-center gap-3 rounded-lg bg-white p-3" key={`scout-${person.clientKey}`}>
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#edf2e8] font-bold text-[#55734a]">{initials}</div>
 
-                    <div className="assigned-person-info">
+                    <div className="min-w-0 flex-1 break-words text-sm [&_span]:block [&_span]:text-xs [&_span]:text-gray-500">
                       <strong>{person.fullName}</strong>
                       <span>Scout</span>
                     </div>
 
                     {saved ? (
-                      <span className="assigned-saved-icon" title="Has a saved record">
+                      <span className="text-green-700" title="Has a saved record">
                         <CheckCircle2 size={17} />
                       </span>
                     ) : (
                       <button
                         type="button"
-                        className="assignment-remove-btn"
+                        className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
                         title="Remove assignment"
                         onClick={() => removeAssignment(person, category, "Scout")}
                       >
@@ -1220,17 +987,17 @@ export default function SchoolPortal() {
                   .toUpperCase();
 
                 return (
-                  <div className="assigned-person-card leader-assigned-card" key={`leader-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
+                  <div className="flex items-center gap-3 rounded-lg bg-white p-3" key={`leader-${person.clientKey}`}>
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#edf2e8] font-bold text-[#55734a]">{initials}</div>
 
-                    <div className="assigned-person-info">
+                    <div className="min-w-0 flex-1 break-words text-sm [&_span]:block [&_span]:text-xs [&_span]:text-gray-500">
                       <strong>{person.fullName}</strong>
                       <span>{person.role || "Leader"}</span>
                     </div>
 
                     <button
                       type="button"
-                      className="assignment-remove-btn"
+                      className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
                       title="Remove assignment"
                       onClick={() => removeAssignment(person, category, "Leader")}
                     >
@@ -1249,8 +1016,8 @@ export default function SchoolPortal() {
   if (loading) {
     return (
       <Shell>
-        <main className="portal">
-          <div className="profile-card">Loading school registration...</div>
+        <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+          <div className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7 space-y-5">Loading school registration...</div>
         </main>
       </Shell>
     );
@@ -1258,25 +1025,25 @@ export default function SchoolPortal() {
 
   return (
     <Shell>
-      <main className="portal">
-        <div className="portal-heading">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#20291f] p-6 text-white [&_h1]:my-3 [&_h1]:text-3xl [&_h1]:font-bold [&_p]:text-white/70">
           <div>
-            <span className="eyebrow dark">SCHOOL REGISTRATION PORTAL</span>
+            <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">SCHOOL REGISTRATION PORTAL</span>
             <h1>Your school,<br /><em>your adventure.</em></h1>
             <p>Complete your school's Scout Hike registration.</p>
           </div>
 
-          <div className="portal-badge">
+          <div className="flex items-center gap-3 rounded-xl bg-white/10 p-4 text-[#d9a621] text-xs font-bold">
             <Compass size={28} />
             <span>SCHOOL<br />PROFILE</span>
           </div>
         </div>
 
-        <form className="profile-card" onSubmit={save}>
-          <span className="eyebrow dark">01 / SCHOOL INFORMATION</span>
+        <form className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7 space-y-5" onSubmit={save}>
+          <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">01 / SCHOOL INFORMATION</span>
           <h2>School details</h2>
 
-          <div className="form-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300 [&_input]:p-3 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:p-3 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-gray-300 [&_select]:p-3 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold">
             {field("School name", "schoolName", { required: true })}
             {field("School telephone", "schoolPhone", { required: true })}
             {field("School address", "schoolAddress", { required: true, type: "textarea", wide: true })}
@@ -1284,10 +1051,10 @@ export default function SchoolPortal() {
             {field("Scout troop / group", "scoutGroup")}
           </div>
 
-          <div className="form-divider" />
-          <span className="eyebrow dark">02 / SCOUTS</span>
+          <div className="my-6 border-t border-[#deded4]" />
+          <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">02 / SCOUTS</span>
 
-          <div className="participant-heading">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <h2>Scout information</h2>
             <span>{participants.length}/{MAX_SCOUTS} scouts</span>
           </div>
@@ -1298,27 +1065,27 @@ export default function SchoolPortal() {
             const category = getScoutCategory(person);
 
             return (
-              <div className="participant-card scout-select-card" key={person.clientKey}>
-                <div className="participant-heading">
+              <div className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7" key={person.clientKey}>
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                   <div>
                     <h3>Scout {index + 1}</h3>
                     {category && (
-                      <span className="scout-selected-label">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#edf2e8] px-3 py-1 text-xs font-semibold text-[#55734a]">
                         <UserCheck size={14} />
                         {category}
                       </span>
                     )}
                   </div>
 
-                  <button type="button" className="delete-btn" onClick={() => removeScout(index)}>
+                  <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100" onClick={() => removeScout(index)}>
                     <Trash2 size={15} /> Remove
                   </button>
                 </div>
 
-                <div className="form-grid">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300 [&_input]:p-3 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:p-3 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-gray-300 [&_select]:p-3 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold">
                   <label>
                     Full name
-                    <input
+                    <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                       required
                       value={person.fullName || ""}
                       onChange={e => updatePerson(setParticipants, index, "fullName", e.target.value)}
@@ -1327,7 +1094,7 @@ export default function SchoolPortal() {
 
                   <label>
                     Age
-                    <input
+                    <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                       type="number"
                       required
                       value={person.age ?? ""}
@@ -1337,7 +1104,7 @@ export default function SchoolPortal() {
 
                   <label>
                     Gender
-                    <select
+                    <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                       required
                       value={person.gender || ""}
                       onChange={e => updatePerson(setParticipants, index, "gender", e.target.value)}
@@ -1350,15 +1117,15 @@ export default function SchoolPortal() {
 
                   <label>
                     Mobile number
-                    <input
+                    <input className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                       value={person.mobileNumber || ""}
                       onChange={e => updatePerson(setParticipants, index, "mobileNumber", e.target.value)}
                     />
                   </label>
 
-                  <label className="wide">
+                  <label className="sm:col-span-2">
                     Scout rank / membership
-                    <select
+                    <select className="w-full min-w-0 rounded-lg border border-[#deded4] bg-white px-3 py-3 text-sm font-normal outline-none focus:border-[#92702d]"
                       required
                       value={person.scoutRank || ""}
                       onChange={e => updatePerson(setParticipants, index, "scoutRank", e.target.value)}
@@ -1374,7 +1141,7 @@ export default function SchoolPortal() {
                 </div>
 
                 {person.gender === "Female" && (
-                  <p className="error">
+                  <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                     This participant will be flagged for admin review because this is a boys-only hike.
                   </p>
                 )}
@@ -1382,8 +1149,8 @@ export default function SchoolPortal() {
             );
           })}
 
-          <div className="participant-card">
-            <div className="participant-heading">
+          <div className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
               <div>
                 <h3>Add scouts</h3>
                 <small>{participants.length} of {MAX_SCOUTS} registered</small>
@@ -1391,7 +1158,7 @@ export default function SchoolPortal() {
 
               <button
                 type="button"
-                className="button button-green"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#20291f] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
                 disabled={participants.length >= MAX_SCOUTS}
                 onClick={addScout}
               >
@@ -1414,8 +1181,8 @@ export default function SchoolPortal() {
             "Other"
           ])}
 
-          <div className="form-divider" />
-          <span className="eyebrow dark">03 / SCOUT DEVELOPMENT</span>
+          <div className="my-6 border-t border-[#deded4]" />
+          <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">03 / SCOUT DEVELOPMENT</span>
           <h2>Observations & Challenges</h2>
 
           <p>
@@ -1423,19 +1190,19 @@ export default function SchoolPortal() {
             belong to Observation or Challenge, but not both.
           </p>
 
-          <div className="scout-development-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-start">
             {renderAssignmentPanel("Observation")}
             {renderAssignmentPanel("Challenge")}
           </div>
 
           {records.length > 0 && (
             <>
-              <div className="form-divider" />
+              <div className="my-6 border-t border-[#deded4]" />
               <h2>Saved records</h2>
 
               {records.map(record => (
-                <div className="participant-card" key={record._id}>
-                  <div className="participant-heading">
+                <div className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7" key={record._id}>
+                  <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                     <div>
                       <h3>
                         {record.scoutName || record.participant?.fullName || "Unknown scout"}
@@ -1446,7 +1213,7 @@ export default function SchoolPortal() {
 
                     <button
                       type="button"
-                      className="delete-btn"
+                      className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100"
                       onClick={() => deleteScoutRecord(record._id)}
                     >
                       <Trash2 size={15} /> Delete
@@ -1464,9 +1231,9 @@ export default function SchoolPortal() {
             </>
           )}
 
-          <div className="form-divider" />
+          <div className="my-6 border-t border-[#deded4]" />
 
-          <span className="eyebrow dark">04 / APPLICATION DOCUMENTS</span>
+          <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">04 / APPLICATION DOCUMENTS</span>
           <h2>Required documents</h2>
           <p>
             Mark each document once the school has provided it.
@@ -1488,22 +1255,22 @@ export default function SchoolPortal() {
           />
 
           {/* REGISTRATION SUBMISSION */}
-          <div className="form-divider" />
+          <div className="my-6 border-t border-[#deded4]" />
 
           {error && (
-            <div className="error" role="alert">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
               {error}
             </div>
           )}
 
           {message && (
-            <div className="success" role="status">
+            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-800" role="status">
               <CheckCircle2 size={18} />
               {message}
             </div>
           )}
 
-          <div className="registration-submit">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5">
             <div>
               <h3>Ready to submit?</h3>
               <p>
@@ -1514,7 +1281,7 @@ export default function SchoolPortal() {
 
             <button
               type="submit"
-              className="button button-green"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#20291f] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
               disabled={busy}
             >
               {busy ? (
