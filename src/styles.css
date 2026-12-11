@@ -54,3 +54,235 @@
     max-width: 100%;
   }
 }
+
+@layer components {
+  .portal {
+    @apply mx-auto w-full max-w-[1180px] px-[4%] py-10 md:py-14;
+  }
+
+  .portal-heading {
+    @apply mb-8 flex items-start justify-between gap-6;
+  }
+
+  .portal-heading h1 {
+    @apply mt-3 mb-2 font-serif text-4xl leading-[1.05] text-scout-primary md:text-5xl;
+  }
+
+  .portal-heading h1 em {
+    @apply text-scout-golden;
+  }
+
+  .portal-heading p {
+    @apply mt-3 text-sm text-scout-muted;
+  }
+
+  .portal-badge {
+    @apply flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-2 rounded-full border border-scout-border bg-scout-surface text-center text-[10px] font-bold leading-tight tracking-[0.16em] text-scout-brown;
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-bold tracking-[0.18em];
+  }
+
+  .eyebrow.dark {
+    @apply text-scout-brown;
+  }
+
+  .profile-card {
+    @apply rounded-2xl border border-scout-border/70 bg-scout-surface p-5 shadow-[0_18px_50px_rgba(43,43,33,0.08)] md:p-8;
+  }
+
+  .profile-card > h2,
+  .participant-heading h2 {
+    @apply mt-2 mb-5 font-serif text-2xl text-scout-primary;
+  }
+
+  .form-divider {
+    @apply my-8 h-px w-full bg-scout-border/70;
+  }
+
+  .form-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  }
+
+  .form-grid .wide {
+    @apply md:col-span-2;
+  }
+
+  .participant-heading {
+    @apply mb-4 flex items-center justify-between gap-3;
+  }
+
+  .participant-heading h3 {
+    @apply m-0 text-base text-scout-primary;
+  }
+
+  .participant-heading > span,
+  .participant-heading small {
+    @apply text-xs text-scout-muted;
+  }
+
+  .participant-card {
+    @apply mb-4 rounded-xl border border-scout-border/70 bg-white/70 p-4 md:p-5;
+  }
+
+  .scout-select-card {
+    @apply border-l-4 border-l-scout-golden;
+  }
+
+  .scout-selected-label {
+    @apply mt-2 inline-flex items-center gap-1.5 rounded-full bg-scout-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-scout-surface;
+  }
+
+  .delete-btn,
+  .assignment-remove-btn,
+  .button {
+    @apply inline-flex items-center justify-center gap-2 border-0 font-bold transition duration-200;
+  }
+
+  .delete-btn {
+    @apply rounded-md px-3 py-2 text-xs text-[#9a4b3d] hover:bg-[#f5e8e4];
+  }
+
+  .button {
+    @apply rounded-md px-4 py-3 text-xs disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .button-green {
+    @apply bg-scout-primary text-scout-surface hover:bg-[#273426];
+  }
+
+  .error {
+    @apply rounded-lg border border-[#d6aaa1] bg-[#fff2ee] px-4 py-3 text-sm text-[#8a3f32];
+  }
+
+  .success {
+    @apply flex items-center gap-2 rounded-lg border border-[#bfd2ad] bg-[#edf5e7] px-4 py-3 text-sm font-semibold text-[#4e713e];
+  }
+
+  .scout-development-grid {
+    @apply grid grid-cols-1 gap-5 lg:grid-cols-2;
+  }
+
+  .assignment-panel {
+    @apply overflow-hidden rounded-2xl border border-scout-border/70 bg-white/55;
+  }
+
+  .observation-panel {
+    @apply border-t-4 border-t-[#849b71];
+  }
+
+  .challenge-panel {
+    @apply border-t-4 border-t-scout-golden;
+  }
+
+  .assignment-panel-heading {
+    @apply flex items-center gap-3 px-5 py-4;
+  }
+
+  .assignment-panel-heading h3 {
+    @apply m-0 text-base text-scout-primary;
+  }
+
+  .assignment-panel-heading small {
+    @apply text-xs text-scout-muted;
+  }
+
+  .assignment-icon {
+    @apply grid h-11 w-11 place-items-center rounded-xl bg-scout-primary text-scout-surface;
+  }
+
+  .assignment-count {
+    @apply ml-auto grid h-9 w-9 place-items-center rounded-full bg-scout-surface text-sm font-bold text-scout-primary;
+  }
+
+  .assignment-add-grid {
+    @apply grid grid-cols-1 gap-3 border-y border-scout-border/70 px-5 py-4 md:grid-cols-2;
+  }
+
+  .assignment-add-grid label {
+    @apply grid gap-2 text-[11px] font-bold text-scout-brown;
+  }
+
+  .assignment-add-grid select {
+    @apply w-full rounded-md border border-scout-border bg-scout-surface px-3 py-3 text-xs text-scout-secondary outline-none focus:border-scout-accent;
+  }
+
+  .assigned-people-area {
+    @apply min-h-40 px-5 py-4;
+  }
+
+  .assigned-people-heading {
+    @apply mb-3 flex items-center gap-2 text-xs text-scout-brown;
+  }
+
+  .assignment-empty {
+    @apply flex min-h-32 flex-col items-center justify-center rounded-xl border border-dashed border-scout-border text-scout-muted;
+  }
+
+  .assignment-empty p {
+    @apply mb-1 mt-2 text-sm font-semibold;
+  }
+
+  .assignment-empty small {
+    @apply text-[11px];
+  }
+
+  .assigned-people-grid {
+    @apply grid grid-cols-1 gap-3;
+  }
+
+  .assigned-person-card {
+    @apply flex items-center gap-3 rounded-xl border border-scout-border/70 bg-scout-surface px-3 py-3;
+  }
+
+  .assigned-person-avatar {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-scout-primary text-xs font-bold text-scout-surface;
+  }
+
+  .assigned-person-info {
+    @apply grid min-w-0 flex-1;
+  }
+
+  .assigned-person-info strong {
+    @apply truncate text-xs text-scout-primary;
+  }
+
+  .assigned-person-info span {
+    @apply mt-1 text-[10px] text-scout-muted;
+  }
+
+  .assigned-saved-icon {
+    @apply text-[#5f8050];
+  }
+
+  .assignment-remove-btn {
+    @apply h-8 w-8 rounded-md text-scout-muted hover:bg-[#eadfd7] hover:text-[#9a4b3d];
+  }
+
+  .registration-submit {
+    @apply flex flex-col items-start justify-between gap-5 rounded-2xl border border-scout-border bg-scout-primary px-5 py-6 text-scout-surface md:flex-row md:items-center md:px-7;
+  }
+
+  .registration-submit h3 {
+    @apply m-0 mb-1 font-serif text-xl;
+  }
+
+  .registration-submit p {
+    @apply m-0 max-w-xl text-xs leading-5 text-[#cfd7cf];
+  }
+
+  .registration-submit .button-green {
+    @apply shrink-0 bg-scout-accent text-scout-primary hover:bg-[#ecc04a];
+  }
+
+  @media (max-width: 640px) {
+    .portal-badge {
+      display: none;
+    }
+
+    .portal-heading h1 {
+      font-size: 2.25rem;
+    }
+  }
+}

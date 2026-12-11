@@ -14,7 +14,7 @@ import AdminAccounts from "./pages/AdminAccounts";
 import RegistrationDashboard from "./pages/RegistrationDashboard";
 import EventDashboard from "./pages/EventDashboard";
 import CheckpointDashboard from "./pages/CheckpointDashboard";
-
+import OfflineStatus from "./components/OfflineStatus";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -117,7 +117,14 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute shared>
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
       {/* CHECKPOINT ASSESSOR */}
       <Route
         path="/admin/checkpoints"
@@ -146,7 +153,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
+
       <AppRoutes />
+
+      <OfflineStatus />
+
     </AuthProvider>
   );
 }
