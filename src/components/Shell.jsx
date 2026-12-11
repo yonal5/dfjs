@@ -10,21 +10,51 @@ import {
   UserRound,
   ShieldCheck,
   Settings,
-  Bell
+  Bell,
+  ChevronDown,
+  LayoutDashboard
 } from "lucide-react";
 
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
 import api from "../api";
 
+const dashboardPaths = {
+  main: "/admin",
+  registration: "/admin/registration",
+  event: "/admin/events",
+  checkpoint: "/admin/checkpoints"
+};
+
+const departmentNames = {
+  main: "Main Administrator",
+  registration: "Registration Centre",
+  event: "Event Organiser",
+  checkpoint: "Checkpoint Assessor"
+};
+
 export default function Shell({ children, admin = false }) {
   const { user, logout } = useAuth();
   const location = useLocation();
 
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // AUTOMATIC NOTIFICATION UPDATES
+  const hasNotifications = unreadCount > 0;
+
+  const userDashboard =
+    user?.role === "admin"
+      ? dashboardPaths[user.adminType] || "/admin"
+      : "/portal";
+
+  const roleName =
+    user?.role === "admin"
+      ? departmentNames[user.adminType] || "Administrator"
+      : "School Account";
+
+  // NOTIFICATION UPDATES
+
   useEffect(() => {
     if (!user) {
       setUnreadCount(0);
@@ -43,306 +73,552 @@ export default function Shell({ children, admin = false }) {
         const { data } = await api.get("/notifications/me");
 
         if (active) {
-          setUnreadCount(Number(data.unreadCount) || 0);
+          setUnreadCount(
+            Math.max(0, Number(data.unreadCount) || 0)
+          );
         }
-      } catch (error) {
-        // Keep the previous count if the connection fails.
+      } catch {
+        // Preserve the previous count.
       } finally {
         fetching = false;
       }
     };
 
-    // Load immediately
     loadNotifications();
 
-    // Refresh every 15 seconds
     const interval = setInterval(() => {
       if (!document.hidden) {
         loadNotifications();
       }
     }, 15000);
 
-    // Refresh when the user returns to the website
-    const handleVisibility = () => {
-      if (!document.hidden) {
-        loadNotifications();
-      }
-    };
-
     window.addEventListener("focus", loadNotifications);
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibility
-    );
-
-    // Clean up
     return () => {
       active = false;
-
       clearInterval(interval);
 
       window.removeEventListener(
         "focus",
         loadNotifications
       );
-
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibility
-      );
     };
   }, [user, location.pathname]);
 
-  // CLOSE MOBILE MENU
-  const close = () => setOpen(false);
+  // CLOSE MENUS WHEN CHANGING PAGES
 
-  // ADMIN DASHBOARD ROUTES
-  const dashboardPath = {
-    main: "/admin",
-    registration: "/admin/registration",
-    event: "/admin/events",
-    checkpoint: "/admin/checkpoints"
+  useEffect(() => {
+    setOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname]);
+
+  // ESCAPE KEY AND MOBILE SCROLL LOCK
+
+  useEffect(() => {
+    const handleKeyDown = event => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setAccountOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+
+    if (open) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  // CLOSE SIDEBAR ON DESKTOP
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1280px)");
+
+    const handleResize = () => {
+      if (media.matches) {
+        setOpen(false);
+      }
+    };
+
+    media.addEventListener("change", handleResize);
+
+    return () => {
+      media.removeEventListener("change", handleResize);
+    };
+  }, []);
+
+  const close = () => {
+    setOpen(false);
+    setAccountOpen(false);
   };
 
-  const userDashboard =
-    user?.role === "admin"
-      ? dashboardPath[user.adminType] || "/admin"
-      : "/portal";
+  const handleLogout = () => {
+    logout();
+    setUnreadCount(0);
+    close();
+  };
 
-  const hasNotifications = unreadCount > 0;
+  // NAVIGATION ITEMS
+
+  const navItems = [
+    {
+      title: "Home",
+      path: "/",
+      icon: Home
+    }
+  ];
+
+  if (user?.role === "admin") {
+    navItems.push({
+      title: "Dashboard",
+      path: userDashboard,
+      icon: LayoutDashboard
+    });
+
+    if (user.adminType === "main") {
+      navItems.push({
+        title: "Admin Accounts",
+        path: "/admin/accounts",
+        icon: Settings
+      });
+    }
+  } else if (user) {
+    navItems.push({
+      title: "Profile",
+      path: "/profile",
+      icon: UserRound
+    });
+  }
+
+  if (user) {
+    navItems.push({
+      title: "Notifications",
+      path: "/notifications",
+      icon: Bell,
+      notification: true
+    });
+  }
+
+  // NOTIFICATION COUNTER
+
+  const renderCounter = () => {
+    if (!hasNotifications) return null;
+
+    return (
+      <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-center">
+
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-ping rounded-full bg-scout-accent opacity-60 motion-reduce:animate-none"
+        />
+
+        <span className="relative flex h-5 min-w-5 items-center justify-center rounded-full bg-scout-accent px-1 text-[10px] font-bold text-scout-primary">
+
+          {unreadCount > 99 ? "99+" : unreadCount}
+
+        </span>
+
+      </span>
+    );
+  };
+
+  // NAVIGATION LINK
+
+  const renderNavLink = (item, mobile = false) => {
+    const Icon = item.icon;
+
+    const active = location.pathname === item.path;
+
+    const unread =
+      item.notification && hasNotifications;
+
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        onClick={close}
+        aria-current={active ? "page" : undefined}
+        className={`
+          relative flex items-center gap-2.5
+          whitespace-nowrap rounded-xl
+          text-sm font-medium
+          transition-all duration-200
+
+          ${mobile ? "w-full px-4 py-3.5" : "px-3 py-2.5"}
+
+          ${
+            active
+              ? "bg-scout-accent/15 text-scout-accent ring-1 ring-scout-accent/20"
+              : unread
+                ? "bg-scout-accent/10 text-scout-accent"
+                : "text-[#d7cdbd] hover:bg-white/10 hover:text-white"
+          }
+        `}
+      >
+
+        <Icon
+          size={18}
+          className={`
+            shrink-0
+            ${unread ? "animate-pulse motion-reduce:animate-none" : ""}
+          `}
+        />
+
+        <span>{item.title}</span>
+
+        {item.notification && renderCounter()}
+
+      </Link>
+    );
+  };
 
   return (
-    <div
-      className={
-        admin
-          ? "min-h-screen bg-scout-background"
-          : "flex min-h-screen flex-col bg-scout-background"
-      }
-    >
+    <div className="flex min-h-screen flex-col bg-scout-background">
 
-      {/* HEADER */}
+      {/* ================= HEADER ================= */}
 
-      <header className="relative z-30 flex min-h-[82px] items-center justify-between border-b border-white/10 bg-scout-primary px-[5%] lg:px-[7.5%]">
+      <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-scout-primary shadow-sm">
 
-        <SchoolLogo />
+        <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 xl:px-8">
 
-        {/* MOBILE MENU BUTTON */}
+          {/* SCHOOL LOGO */}
 
-        <button
-          type="button"
-          className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-scout-surface transition-colors hover:bg-white/10 md:hidden"
-          onClick={() => setOpen(current => !current)}
-          aria-label="Toggle navigation"
-          aria-expanded={open}
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
+          <div className="min-w-0 shrink">
 
-          {/* MOBILE NOTIFICATION INDICATOR */}
+            <SchoolLogo />
 
-          {user && hasNotifications && !open && (
-            <span className="absolute right-0 top-0 flex h-3 w-3">
+          </div>
 
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-scout-accent opacity-75 motion-reduce:animate-none" />
+          {/* DESKTOP NAVIGATION */}
 
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-scout-accent" />
+          <nav className="hidden shrink-0 items-center gap-1 xl:flex">
 
-            </span>
-          )}
+            {navItems.map(item =>
+              renderNavLink(item)
+            )}
 
-        </button>
+          </nav>
 
-        {/* NAVIGATION */}
+          {/* DESKTOP ACCOUNT SECTION */}
 
-        <nav
-          className={`
-            ${open ? "flex" : "hidden"}
-            absolute left-0 right-0 top-full z-40
-            flex-col items-stretch gap-2
-            border-b border-scout-border
-            bg-scout-primary px-[5%] py-4
-            text-sm text-[#d7cdbd]
-            md:relative md:flex md:flex-row
-            md:items-center md:justify-end
-            md:gap-4 md:border-0
-            md:bg-transparent md:p-0
-            xl:gap-7
-          `}
-        >
+          <div className="hidden shrink-0 items-center gap-3 xl:flex">
 
-          {/* HOME */}
+            {user ? (
+              <div className="relative">
 
-          <Link
-            to="/"
-            onClick={close}
-            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-white/5 hover:text-white md:px-0 md:hover:bg-transparent"
-          >
-            <Home size={16} />
-            Home
-          </Link>
+                {/* ACCOUNT BUTTON */}
 
-          {user ? (
-            <>
-
-              {/* ADMIN NAVIGATION */}
-
-              {user.role === "admin" ? (
-                <>
-
-                  <Link
-                    to={userDashboard}
-                    onClick={close}
-                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-white/5 hover:text-white md:px-0 md:hover:bg-transparent"
-                  >
-                    <ShieldCheck size={16} />
-                    Dashboard
-                  </Link>
-
-                  {/* MAIN ADMIN ONLY */}
-
-                  {user.adminType === "main" && (
-                    <Link
-                      to="/admin/accounts"
-                      onClick={close}
-                      className="inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-white/5 hover:text-white md:px-0 md:hover:bg-transparent"
-                    >
-                      <Settings size={16} />
-                      Manage Admin Accounts
-                    </Link>
-                  )}
-
-                </>
-              ) : (
-
-                /* SCHOOL PROFILE */
-
-                <Link
-                  to="/profile"
-                  onClick={close}
-                  className="inline-flex items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:bg-white/5 hover:text-white md:px-0 md:hover:bg-transparent"
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAccountOpen(current => !current)
+                  }
+                  aria-expanded={accountOpen}
+                  className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-all hover:bg-white/10"
                 >
-                  <UserRound size={16} />
-                  Profile
-                </Link>
 
-              )}
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-scout-accent/15 text-scout-accent">
 
-              {/* ANIMATED NOTIFICATIONS */}
+                    <UserRound size={19} />
 
-              <Link
-                to="/notifications"
-                onClick={close}
-                aria-label={
-                  hasNotifications
-                    ? `Notifications, ${unreadCount} unread`
-                    : "Notifications"
-                }
-                className={`
-                  relative inline-flex items-center
-                  gap-2 rounded-xl px-3 py-2.5
-                  transition-all duration-300
-                  ${
-                    hasNotifications
-                      ? "bg-scout-accent/10 text-scout-accent ring-1 ring-scout-accent/20 hover:bg-scout-accent/20"
-                      : "hover:bg-white/5 hover:text-white"
-                  }
-                `}
-              >
+                  </div>
 
-                {/* BLINKING BELL */}
+                  <div className="max-w-[150px] text-left">
 
-                <Bell
-                  size={18}
-                  className={
-                    hasNotifications
-                      ? "shrink-0 animate-pulse text-scout-accent motion-reduce:animate-none"
-                      : "shrink-0"
-                  }
-                />
+                    <p className="truncate text-xs font-bold text-white">
 
-                {/* NOTIFICATION TEXT */}
+                      {user.name}
 
-                <span
-                  className={
-                    hasNotifications
-                      ? "whitespace-nowrap font-bold"
-                      : "whitespace-nowrap"
-                  }
-                >
-                  Notifications
-                </span>
+                    </p>
 
-                {/* ANIMATED NOTIFICATION COUNTER */}
+                    <p className="mt-0.5 truncate text-[10px] text-white/50">
 
-                {hasNotifications && (
-                  <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-center">
+                      {roleName}
 
-                    {/* OUTER PULSING GLOW */}
+                    </p>
 
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 animate-ping rounded-full bg-scout-accent opacity-60 motion-reduce:animate-none"
+                  </div>
+
+                  <ChevronDown
+                    size={15}
+                    className={`
+                      text-white/50 transition-transform
+                      ${accountOpen ? "rotate-180" : ""}
+                    `}
+                  />
+
+                </button>
+
+                {/* ACCOUNT DROPDOWN */}
+
+                {accountOpen && (
+                  <>
+
+                    <button
+                      type="button"
+                      aria-label="Close account menu"
+                      className="fixed inset-0 z-40 cursor-default"
+                      onClick={() => setAccountOpen(false)}
                     />
 
-                    {/* COUNTER */}
+                    <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-scout-border bg-white shadow-xl">
 
-                    <span className="relative flex h-5 min-w-5 items-center justify-center rounded-full bg-scout-accent px-1 text-[10px] font-bold text-scout-primary shadow-[0_0_12px_#d9a62166]">
+                      <div className="border-b border-scout-border/50 bg-scout-surface p-4">
 
-                      {unreadCount > 99
-                        ? "99+"
-                        : unreadCount}
+                        <p className="truncate text-sm font-bold text-scout-primary">
 
-                    </span>
+                          {user.name}
 
-                  </span>
+                        </p>
+
+                        <p className="mt-1 text-xs text-scout-muted">
+
+                          {roleName}
+
+                        </p>
+
+                      </div>
+
+                      <div className="space-y-1 p-2">
+
+                        <Link
+                          to={userDashboard}
+                          onClick={close}
+                          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-scout-secondary hover:bg-scout-surface"
+                        >
+
+                          <LayoutDashboard size={17} />
+
+                          Dashboard
+
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                        >
+
+                          <LogOut size={17} />
+
+                          Sign out
+
+                        </button>
+
+                      </div>
+
+                    </div>
+
+                  </>
                 )}
 
-              </Link>
+              </div>
+            ) : (
+              <>
 
-              {/* USER NAME */}
+                <Link
+                  to="/login"
+                  className="rounded-lg px-4 py-2.5 text-sm font-medium text-scout-surface hover:bg-white/10"
+                >
 
-              <span className="px-3 py-2 text-sm font-medium text-scout-surface md:px-0 md:py-0">
-                {user.name}
+                  Sign in
+
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="flex items-center gap-2 rounded-xl bg-scout-accent px-4 py-3 text-sm font-bold text-scout-primary transition-colors hover:bg-[#e8b83b]"
+                >
+
+                  Create account
+
+                  <ArrowRight size={16} />
+
+                </Link>
+
+              </>
+            )}
+
+          </div>
+
+          {/* MOBILE MENU BUTTON */}
+
+          <button
+            type="button"
+            onClick={() => setOpen(current => !current)}
+            aria-label="Open navigation"
+            aria-expanded={open}
+            aria-controls="mobile-sidebar"
+            className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10 xl:hidden"
+          >
+
+            <Menu size={23} />
+
+            {user && hasNotifications && (
+              <span className="absolute -right-1 -top-1 flex h-3 w-3">
+
+                <span className="absolute inset-0 animate-ping rounded-full bg-scout-accent opacity-70 motion-reduce:animate-none" />
+
+                <span className="relative h-3 w-3 rounded-full bg-scout-accent" />
+
               </span>
+            )}
 
-              {/* SIGN OUT */}
+          </button>
 
-              <button
-                type="button"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-scout-surface transition-all hover:bg-red-500/10 hover:text-red-300 md:px-4 md:py-3"
-                onClick={() => {
-                  logout();
-                  setUnreadCount(0);
-                  close();
-                }}
-              >
-                <LogOut size={16} />
-                Sign out
-              </button>
+        </div>
 
-            </>
-          ) : (
+      </header>
+
+      {/* ================= MOBILE OVERLAY ================= */}
+
+      <button
+        type="button"
+        aria-label="Close navigation"
+        onClick={close}
+        tabIndex={open ? 0 : -1}
+        className={`
+          fixed inset-0 z-50 bg-black/60
+          backdrop-blur-sm
+          transition-opacity duration-300
+          xl:hidden
+          ${
+            open
+              ? "visible opacity-100"
+              : "invisible pointer-events-none opacity-0"
+          }
+        `}
+      />
+
+      {/* ================= MOBILE SIDEBAR ================= */}
+
+      <aside
+        id="mobile-sidebar"
+        aria-label="Mobile navigation"
+        inert={!open}
+        className={`
+          fixed bottom-0 right-0 top-0 z-[60]
+          flex w-[320px] max-w-[88vw]
+          flex-col overflow-y-auto
+          border-l border-white/10
+          bg-scout-primary shadow-2xl
+          transition-transform duration-300 ease-in-out
+          motion-reduce:transition-none
+          xl:hidden
+
+          ${open ? "translate-x-0" : "translate-x-full"}
+        `}
+      >
+
+        {/* SIDEBAR HEADER */}
+
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 p-5">
+
+          <div>
+
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-scout-accent">
+
+              Scout Hike Programme
+
+            </p>
+
+            <h2 className="mt-1 text-lg font-bold text-white">
+
+              G.L.G.M.C.T
+
+            </h2>
+
+          </div>
+
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close sidebar"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10"
+          >
+
+            <X size={22} />
+
+          </button>
+
+        </div>
+
+        {/* MOBILE ACCOUNT CARD */}
+
+        {user && (
+          <div className="mx-4 mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
+
+              <UserRound size={24} />
+
+            </div>
+
+            <div className="min-w-0">
+
+              <p className="truncate text-sm font-bold text-white">
+
+                {user.name}
+
+              </p>
+
+              <p className="mt-1 text-xs text-white/50">
+
+                {roleName}
+
+              </p>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* MOBILE NAVIGATION */}
+
+        <nav className="flex flex-1 flex-col gap-2 p-4">
+
+          <p className="mb-2 mt-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+
+            Navigation
+
+          </p>
+
+          {navItems.map(item =>
+            renderNavLink(item, true)
+          )}
+
+          {!user && (
             <>
-
-              {/* SIGN IN */}
 
               <Link
                 to="/login"
                 onClick={close}
-                className="rounded-lg px-3 py-2 transition-colors hover:text-white md:px-0"
+                className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm text-white hover:bg-white/10"
               >
-                Sign in
-              </Link>
 
-              {/* CREATE ACCOUNT */}
+                <ShieldCheck size={18} />
+
+                Sign in
+
+              </Link>
 
               <Link
                 to="/register"
                 onClick={close}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-scout-accent px-4 py-3 font-semibold text-scout-secondary transition-all hover:bg-[#e8b83b] active:scale-95"
+                className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-scout-accent px-4 py-3.5 text-sm font-bold text-scout-primary"
               >
+
                 Create account
-                <ArrowRight size={15} />
+
+                <ArrowRight size={17} />
+
               </Link>
 
             </>
@@ -350,22 +626,52 @@ export default function Shell({ children, admin = false }) {
 
         </nav>
 
-      </header>
+        {/* MOBILE SIDEBAR FOOTER */}
 
-      {/* PAGE CONTENT */}
+        <div className="mt-auto border-t border-white/10 p-4">
+
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-red-400/10 bg-red-500/10 px-4 py-3.5 text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/20"
+            >
+
+              <LogOut size={18} />
+
+              Sign out
+
+            </button>
+          )}
+
+          <p className="mt-5 text-center text-[10px] tracking-wide text-white/30">
+
+            G.L.G.M.C.T · 2027
+
+          </p>
+
+        </div>
+
+      </aside>
+
+      {/* ================= PAGE CONTENT ================= */}
 
       {children}
 
-      {/* FOOTER */}
+      {/* ================= FOOTER ================= */}
 
-      <footer className="mt-auto flex flex-col justify-between gap-2 border-t border-scout-border px-[7.5%] py-5 text-[10px] tracking-wide text-scout-muted sm:flex-row">
+      <footer className="mt-auto flex flex-col justify-between gap-2 border-t border-scout-border px-[5%] py-5 text-[10px] tracking-wide text-scout-muted sm:flex-row">
 
         <span>
+
           © 2027 ST. Servatius College · Scout Hike Programme
+
         </span>
 
         <span>
+
           Explore with purpose. Return with stories.
+
         </span>
 
       </footer>
