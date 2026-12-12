@@ -17,7 +17,7 @@ import HikeScanner from "./pages/HikeScanner";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import NotificationsPage from "./pages/NotificationsPage";
-
+import CommandCentre from "./pages/CommandCentre";
 function AppRoutes() {
   return (
     <Routes>
@@ -65,6 +65,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <SchoolPortal />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/command"
+        element={
+          <ProtectedRoute mainOnly>
+            <CommandCentre />
           </ProtectedRoute>
         }
       />
