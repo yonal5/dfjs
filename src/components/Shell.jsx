@@ -15,7 +15,8 @@ import {
   ChevronDown,
   LayoutDashboard,
   QrCode,
-  ScanLine
+  ScanLine,
+  Radio
 } from "lucide-react";
 
 import { useAuth } from "../auth";
