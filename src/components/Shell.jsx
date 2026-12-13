@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import EmergencyAlert from "./EmergencyAlert";
 
+
 import {
   LogOut,
   ArrowRight,
@@ -18,8 +19,10 @@ import {
   QrCode,
   ScanLine,
   Radio,
-  AlertTriangle
+  AlertTriangle,
+  Map as HikeMapIcon
 } from "lucide-react";
+
 
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
