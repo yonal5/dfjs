@@ -96,10 +96,8 @@ export default function HomePage() {
             absolute bottom-14 right-[8%]
             flex h-[250px] w-[250px]
             shrink-0 items-center justify-center
-            rounded-full
-            border border-scout-accent/60
+            
             bg-scout-primary/15
-            backdrop-blur-sm
             max-lg:h-[190px]
             max-lg:w-[190px]
             max-md:bottom-8
@@ -113,7 +111,7 @@ export default function HomePage() {
               src="/school-logo.png"
               alt="School Logo"
               className="
-                h-[220px] w-[220px]
+                h-[270px] w-[270px]
                 object-contain
                 drop-shadow-lg
                 max-lg:h-[160px]
@@ -264,3 +262,4 @@ export default function HomePage() {
     </Shell>
   );
 }
+
