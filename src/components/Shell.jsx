@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import EmergencyAlert from "./EmergencyAlert";
 
 import {
   LogOut,
@@ -16,7 +17,8 @@ import {
   LayoutDashboard,
   QrCode,
   ScanLine,
-  Radio
+  Radio,
+  AlertTriangle
 } from "lucide-react";
 
 import { useAuth } from "../auth";
@@ -179,7 +181,7 @@ export default function Shell({ children, admin = false }) {
 
   useEffect(() => {
     const media = window.matchMedia(
-      "(min-width: 1280px)"
+      "(min-width: 1536px)"
     );
 
     const handleResize = () => {
@@ -234,6 +236,13 @@ export default function Shell({ children, admin = false }) {
 
     if (["main", "checkpoint"].includes(user.adminType)) {
       navItems.push({ title: "Hike Scanner", path: "/admin/hike", icon: ScanLine });
+
+      navItems.push({
+        title: "Emergency SOS",
+        path: "/admin/emergency",
+        icon: AlertTriangle,
+        emergency: true
+      });
     }
 
     // MAIN ADMIN ONLY
@@ -243,6 +252,12 @@ export default function Shell({ children, admin = false }) {
         title: "Admin Accounts",
         path: "/admin/accounts",
         icon: Settings
+      });
+
+      navItems.push({
+        title: "Command Centre",
+        path: "/admin/command",
+        icon: Radio
       });
     }
 
@@ -345,7 +360,9 @@ export default function Shell({ children, admin = false }) {
               ? "bg-scout-accent/15 text-scout-accent ring-1 ring-scout-accent/20"
               : unread
                 ? "bg-scout-accent/10 text-scout-accent"
-                : "text-[#d7cdbd] hover:bg-white/10 hover:text-white"
+                : item.emergency
+                  ? "bg-red-500/15 text-red-300 ring-1 ring-red-400/20 hover:bg-red-500/25 hover:text-red-100"
+                  : "text-[#d7cdbd] hover:bg-white/10 hover:text-white"
           }
         `}
       >
@@ -379,7 +396,7 @@ export default function Shell({ children, admin = false }) {
 
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-scout-primary shadow-sm">
 
-        <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 xl:px-8">
+        <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
 
           {/* SCHOOL LOGO */}
 
@@ -391,7 +408,7 @@ export default function Shell({ children, admin = false }) {
 
           {/* DESKTOP NAVIGATION */}
 
-          <nav className="hidden shrink-0 items-center gap-1 xl:flex">
+          <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto 2xl:flex">
 
             {navItems.map(item =>
               renderNavLink(item)
@@ -401,7 +418,7 @@ export default function Shell({ children, admin = false }) {
 
           {/* DESKTOP ACCOUNT SECTION */}
 
-          <div className="hidden shrink-0 items-center gap-3 xl:flex">
+          <div className="hidden shrink-0 items-center gap-3 2xl:flex">
 
             {user ? (
 
@@ -584,7 +601,7 @@ export default function Shell({ children, admin = false }) {
             aria-label="Open navigation"
             aria-expanded={open}
             aria-controls="mobile-sidebar"
-            className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10 xl:hidden"
+            className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10 2xl:hidden"
           >
 
             <Menu size={23} />
@@ -607,6 +624,11 @@ export default function Shell({ children, admin = false }) {
 
       </header>
 
+      {/* GLOBAL EMERGENCY ALERT — MAIN ADMIN ONLY */}
+      {user?.role === "admin" && user.adminType === "main" && (
+        <EmergencyAlert />
+      )}
+
       {/* ========================================
           MOBILE OVERLAY
       ======================================== */}
@@ -620,7 +642,7 @@ export default function Shell({ children, admin = false }) {
           fixed inset-0 z-50 bg-black/60
           backdrop-blur-sm
           transition-opacity duration-300
-          xl:hidden
+          2xl:hidden
 
           ${
             open
@@ -646,7 +668,7 @@ export default function Shell({ children, admin = false }) {
           bg-scout-primary shadow-2xl
           transition-all duration-300 ease-in-out
           motion-reduce:transition-none
-          xl:hidden
+          2xl:hidden
 
           ${
             open
