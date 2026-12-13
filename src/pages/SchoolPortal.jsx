@@ -135,8 +135,8 @@ function ApplicationDocuments({ documents, onChange }) {
     <section className="space-y-4">
       
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5">
-        <div style={{ flex: 1 }}>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5 [&_h3]:font-bold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-scout-muted">
+        <div className="min-w-0 flex-1">
           <h3>Document submission progress</h3>
           <p>
             {completed === 4
@@ -1028,7 +1028,7 @@ export default function SchoolPortal() {
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#20291f] p-6 text-white [&_h1]:my-3 [&_h1]:text-3xl [&_h1]:font-bold [&_p]:text-white/70">
           <div>
-            <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">SCHOOL REGISTRATION PORTAL</span>
+            <span className="block text-xs font-bold uppercase tracking-widest text-scout-accent">SCHOOL REGISTRATION PORTAL</span>
             <h1>Your school,<br /><em>your adventure.</em></h1>
             <p>Complete your school's Scout Hike registration.</p>
           </div>
@@ -1039,7 +1039,7 @@ export default function SchoolPortal() {
           </div>
         </div>
 
-        <form className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7 space-y-5" onSubmit={save}>
+        <form className="rounded-2xl border border-[#deded4] bg-white p-5 shadow-sm sm:p-7 space-y-5 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-semibold [&>p]:text-sm [&>p]:text-scout-muted" onSubmit={save}>
           <span className="block text-xs font-bold uppercase tracking-widest text-[#92702d]">01 / SCHOOL INFORMATION</span>
           <h2>School details</h2>
 
@@ -1270,7 +1270,7 @@ export default function SchoolPortal() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f5f3eb] p-5 [&_h3]:font-bold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-scout-muted">
             <div>
               <h3>Ready to submit?</h3>
               <p>

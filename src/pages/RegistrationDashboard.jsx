@@ -132,244 +132,10 @@ function ApplicationDocuments({ documents, onChange }) {
   const percentage = (completed / documentList.length) * 100;
 
   return (
-    <section className="application-documents">
-      <style>{`
-        .application-documents {
-          margin-top: 22px;
-        }
+    <section className="space-y-4">
 
-        .documents-overview {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 18px;
-          padding: 22px;
-          margin-bottom: 20px;
-          border: 1px solid rgba(43, 43, 33, 0.12);
-          border-radius: 16px;
-          background: #f7f5ed;
-        }
-
-        .documents-overview h3 {
-          margin: 0 0 6px;
-          font-size: 16px;
-          color: #20251e;
-        }
-
-        .documents-overview p {
-          margin: 0;
-          font-size: 13px;
-          color: #77796f;
-        }
-
-        .documents-counter {
-          min-width: 65px;
-          height: 65px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          border-radius: 14px;
-          background: #20291f;
-          color: #fff;
-          flex-shrink: 0;
-        }
-
-        .documents-counter strong {
-          font-size: 22px;
-          line-height: 1;
-        }
-
-        .documents-counter span {
-          margin-top: 5px;
-          font-size: 10px;
-          opacity: .8;
-        }
-
-        .documents-progress-track {
-          height: 7px;
-          margin-top: 16px;
-          overflow: hidden;
-          border-radius: 30px;
-          background: #e3e0d6;
-        }
-
-        .documents-progress-fill {
-          height: 100%;
-          border-radius: inherit;
-          background: #81976a;
-          transition: width .2s ease;
-        }
-
-        .documents-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 15px;
-        }
-
-        .document-item {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          min-height: 190px;
-          padding: 20px;
-          border: 1px solid rgba(43, 43, 33, .13);
-          border-radius: 15px;
-          background: #fffefa;
-          cursor: pointer;
-          transition: border-color .2s ease, background .2s ease;
-        }
-
-        .document-item:hover {
-          border-color: #879d6e;
-        }
-
-        .document-item.is-complete {
-          border-color: #9ab58a;
-          background: #f5f9f0;
-        }
-
-        .document-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 18px;
-        }
-
-        .document-number {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 1.4px;
-          color: #999587;
-        }
-
-        .document-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          border-radius: 12px;
-          background: #f0eee5;
-          color: #535c48;
-        }
-
-        .document-item.is-complete .document-icon {
-          background: #e3efd8;
-          color: #537a3f;
-        }
-
-        .document-item h3 {
-          margin: 0 0 8px;
-          color: #24291f;
-          font-size: 15px;
-          line-height: 1.45;
-        }
-
-        .document-item p {
-          margin: 0 0 18px;
-          color: #818176;
-          font-size: 12px;
-          line-height: 1.6;
-        }
-
-        .document-bottom {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin-top: auto;
-          padding-top: 13px;
-          border-top: 1px solid rgba(43, 43, 33, .09);
-        }
-
-        .document-status {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          font-size: 11px;
-          font-weight: 700;
-          color: #a17c45;
-        }
-
-        .document-item.is-complete .document-status {
-          color: #548043;
-        }
-
-        .document-toggle {
-          position: relative;
-          width: 43px;
-          height: 24px;
-          flex-shrink: 0;
-        }
-
-        .document-toggle input {
-          position: absolute;
-          opacity: 0;
-          width: 1px;
-          height: 1px;
-        }
-
-        .document-toggle-track {
-          position: absolute;
-          inset: 0;
-          border-radius: 30px;
-          background: #d9d6cc;
-          transition: background .2s ease;
-        }
-
-        .document-toggle-track::after {
-          content: "";
-          position: absolute;
-          top: 3px;
-          left: 3px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: white;
-          box-shadow: 0 1px 4px rgba(0,0,0,.18);
-          transition: transform .2s ease;
-        }
-
-        .document-toggle input:checked + .document-toggle-track {
-          background: #718d5c;
-        }
-
-        .document-toggle input:checked + .document-toggle-track::after {
-          transform: translateX(19px);
-        }
-
-        .document-toggle input:focus-visible + .document-toggle-track {
-          outline: 3px solid rgba(113, 141, 92, .3);
-          outline-offset: 3px;
-        }
-
-        .documents-complete-message {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 15px 17px;
-          margin-top: 18px;
-          border: 1px solid #c9dfba;
-          border-radius: 12px;
-          background: #f1f8eb;
-          color: #4e713e;
-          font-size: 13px;
-          font-weight: 600;
-        }
-
-        @media (max-width: 650px) {
-          .documents-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .documents-overview {
-            padding: 16px;
-          }
-        }
-      `}</style>
-
-      <div className="documents-overview">
-        <div style={{ flex: 1 }}>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-scout-border bg-scout-surface p-4 sm:p-5 [&_h3]:font-bold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-scout-muted">
+        <div className="min-w-0 flex-1">
           <h3>Document submission progress</h3>
           <p>
             {completed === 4
@@ -377,35 +143,35 @@ function ApplicationDocuments({ documents, onChange }) {
               : `${completed} of 4 required documents completed.`}
           </p>
 
-          <div className="documents-progress-track">
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-200">
             <div
-              className="documents-progress-fill"
+              className="h-full rounded-full bg-green-700 transition-all"
               style={{ width: `${percentage}%` }}
             />
           </div>
         </div>
 
-        <div className="documents-counter">
+        <div className="grid min-h-16 min-w-16 shrink-0 place-content-center justify-items-center rounded-xl bg-scout-primary p-3 text-white [&_strong]:text-xl [&_span]:text-[10px]">
           <strong>{completed}/4</strong>
           <span>COMPLETE</span>
         </div>
       </div>
 
-      <div className="documents-grid">
+      <div className="grid gap-4 sm:grid-cols-2">
         {documentList.map(document => {
           const isComplete = Boolean(documents?.[document.key]);
 
           return (
             <label
               key={document.key}
-              className={`document-item ${isComplete ? "is-complete" : ""}`}
+              className={`flex min-h-48 min-w-0 cursor-pointer flex-col gap-3 rounded-xl border p-5 transition-colors [&>h3]:font-bold [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-scout-muted ${isComplete ? "border-green-300 bg-green-50" : "border-scout-border bg-white hover:border-scout-golden"}`}
             >
-              <div className="document-top">
-                <span className="document-number">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold tracking-widest text-scout-brown">
                   DOC / {document.number}
                 </span>
 
-                <div className="document-icon">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-scout-surface text-scout-brown">
                   {isComplete
                     ? <CheckCircle2 size={22} />
                     : <FileText size={21} />}
@@ -415,14 +181,15 @@ function ApplicationDocuments({ documents, onChange }) {
               <h3>{document.title}</h3>
               <p>{document.description}</p>
 
-              <div className="document-bottom">
-                <span className="document-status">
+              <div className="mt-auto flex items-center justify-between gap-3 border-t border-scout-border/50 pt-3">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-scout-brown">
                   <CheckCircle2 size={14} />
                   {isComplete ? "Submitted" : "Not submitted"}
                 </span>
 
-                <span className="document-toggle">
+                <span className="relative inline-flex h-6 w-11 shrink-0 items-center">
                   <input
+                    className="peer h-6 w-11 cursor-pointer appearance-none rounded-full outline-none"
                     type="checkbox"
                     checked={isComplete}
                     onChange={event =>
@@ -430,7 +197,7 @@ function ApplicationDocuments({ documents, onChange }) {
                     }
                     aria-label={`Mark ${document.title} as submitted`}
                   />
-                  <span className="document-toggle-track" />
+                  <span className="pointer-events-none absolute inset-0 rounded-full bg-gray-300 transition-colors peer-checked:bg-green-700 peer-focus-visible:ring-2 peer-focus-visible:ring-green-700 peer-focus-visible:ring-offset-2 after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
                 </span>
               </div>
             </label>
@@ -439,7 +206,7 @@ function ApplicationDocuments({ documents, onChange }) {
       </div>
 
       {completed === 4 && (
-        <div className="documents-complete-message">
+        <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">
           <CheckCircle2 size={19} />
           All four required documents are marked as submitted.
         </div>
@@ -991,21 +758,21 @@ export default function RegistrationDashboard() {
   // LEADERS AND GUARDIANS
   const renderPeople = (title, people, setter, type, roles) => (
     <>
-      <div className="form-divider" />
+      <div className="my-6 border-t border-scout-border" />
 
-      <div className="participant-heading">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
         <h2>{title}</h2>
         <span>{people.length} registered</span>
       </div>
 
       {people.map((person, index) => (
-        <div className="participant-card" key={person.clientKey}>
-          <div className="participant-heading">
+        <div className="rounded-xl border border-scout-border bg-scout-surface/40 p-4 sm:p-5" key={person.clientKey}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
             <h3>{type} {index + 1}</h3>
 
             <button
               type="button"
-              className="delete-btn"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
               onClick={() => removePerson(setter, index, type)}
             >
               <Trash2 size={15} />
@@ -1013,7 +780,7 @@ export default function RegistrationDashboard() {
             </button>
           </div>
 
-          <div className="form-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold [&_label]:text-scout-brown [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-scout-border [&_input]:bg-white [&_input]:p-3 [&_input]:font-normal [&_input]:text-scout-secondary [&_input]:outline-none [&_input:focus]:border-scout-accent [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-scout-border [&_select]:bg-white [&_select]:p-3 [&_select]:font-normal [&_select]:text-scout-secondary [&_textarea]:w-full [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-scout-border [&_textarea]:p-3 [&_textarea]:font-normal">
             <label>
               Full name
               <input
@@ -1051,7 +818,7 @@ export default function RegistrationDashboard() {
               />
             </label>
 
-            <label className="wide">
+            <label className="sm:col-span-2">
               Role / position
               <select
                 value={person.role || ""}
@@ -1069,7 +836,7 @@ export default function RegistrationDashboard() {
 
       <button
         type="button"
-        className="button button-green"
+        className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-scout-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#273426] disabled:cursor-not-allowed disabled:opacity-50 "
         onClick={() => addPerson(setter)}
       >
         <Plus size={16} />
@@ -1107,9 +874,9 @@ export default function RegistrationDashboard() {
     });
 
     return (
-      <section className={`assignment-panel ${isObservation ? "observation-panel" : "challenge-panel"}`}>
-        <div className="assignment-panel-heading">
-          <div className="assignment-icon">
+      <section className={`min-w-0 overflow-hidden rounded-xl border border-t-4 ${isObservation ? "border-green-200 border-t-green-600 bg-green-50/40" : "border-amber-200 border-t-scout-golden bg-amber-50/40"}`}>
+        <div className="flex flex-wrap items-center gap-3 p-4 [&_h3]:font-bold [&_small]:text-xs [&_small]:text-scout-muted">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-scout-primary">
             {isObservation ? <Eye size={22} /> : <Target size={22} />}
           </div>
 
@@ -1118,10 +885,10 @@ export default function RegistrationDashboard() {
             <small>{assignedCount} people assigned</small>
           </div>
 
-          <span className="assignment-count">{assignedCount}</span>
+          <span className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-bold">{assignedCount}</span>
         </div>
 
-        <div className="assignment-add-grid">
+        <div className="grid gap-3 border-y border-scout-border/60 p-4 sm:grid-cols-2 [&_label]:grid [&_label]:gap-2 [&_label]:text-xs [&_label]:font-semibold [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-lg [&_select]:border [&_select]:border-scout-border [&_select]:bg-white [&_select]:p-3">
           <label>
             <span>Add scout</span>
             <select
@@ -1159,20 +926,20 @@ export default function RegistrationDashboard() {
           </label>
         </div>
 
-        <div className="assigned-people-area">
-          <div className="assigned-people-heading">
+        <div className="min-h-40 space-y-3 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-scout-brown">
             <Users size={16} />
             <strong>Assigned people</strong>
           </div>
 
           {assignedCount === 0 ? (
-            <div className="assignment-empty">
+            <div className="grid min-h-32 justify-items-center content-center gap-2 rounded-xl border border-dashed border-scout-border p-4 text-center text-sm text-scout-muted [&_p]:font-semibold [&_small]:text-xs">
               <Users size={25} />
               <p>No one assigned yet</p>
               <small>Add scouts or leaders using the fields above.</small>
             </div>
           ) : (
-            <div className="assigned-people-grid">
+            <div className="grid gap-3">
               {assignedScouts.map(person => {
                 const saved = getScoutCategoryFromRecords(person, category);
                 const initials = (person.fullName || "S")
@@ -1184,22 +951,22 @@ export default function RegistrationDashboard() {
                   .toUpperCase();
 
                 return (
-                  <div className="assigned-person-card" key={`scout-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
+                  <div className="flex min-w-0 items-center gap-3 rounded-xl border border-scout-border/60 bg-white p-3" key={`scout-${person.clientKey}`}>
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-scout-surface text-xs font-bold text-scout-brown">{initials}</div>
 
-                    <div className="assigned-person-info">
+                    <div className="grid min-w-0 flex-1 break-words text-sm [&_span]:text-xs [&_span]:text-scout-muted">
                       <strong>{person.fullName}</strong>
                       <span>Scout</span>
                     </div>
 
                     {saved ? (
-                      <span className="assigned-saved-icon" title="Has a saved record">
+                      <span className="shrink-0 text-green-700" title="Has a saved record">
                         <CheckCircle2 size={17} />
                       </span>
                     ) : (
                       <button
                         type="button"
-                        className="assignment-remove-btn"
+                        className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-red-50 text-red-700 hover:bg-red-100"
                         title="Remove assignment"
                         onClick={() => removeAssignment(person, category, "Scout")}
                       >
@@ -1220,17 +987,17 @@ export default function RegistrationDashboard() {
                   .toUpperCase();
 
                 return (
-                  <div className="assigned-person-card leader-assigned-card" key={`leader-${person.clientKey}`}>
-                    <div className="assigned-person-avatar">{initials}</div>
+                  <div className="flex min-w-0 items-center gap-3 rounded-xl border border-scout-border/60 bg-white p-3 " key={`leader-${person.clientKey}`}>
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-scout-surface text-xs font-bold text-scout-brown">{initials}</div>
 
-                    <div className="assigned-person-info">
+                    <div className="grid min-w-0 flex-1 break-words text-sm [&_span]:text-xs [&_span]:text-scout-muted">
                       <strong>{person.fullName}</strong>
                       <span>{person.role || "Leader"}</span>
                     </div>
 
                     <button
                       type="button"
-                      className="assignment-remove-btn"
+                      className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg bg-red-50 text-red-700 hover:bg-red-100"
                       title="Remove assignment"
                       onClick={() => removeAssignment(person, category, "Leader")}
                     >
@@ -1249,8 +1016,8 @@ export default function RegistrationDashboard() {
   if (loading) {
     return (
       <Shell>
-        <main className="portal">
-          <div className="profile-card">Loading school registration...</div>
+        <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+          <div className="min-w-0 rounded-2xl border border-scout-border bg-white p-5 shadow-sm sm:p-6 space-y-5 [&>h2]:font-serif [&>h2]:text-2xl [&>h2]:font-bold [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-scout-muted">Loading school registration...</div>
         </main>
       </Shell>
     );
@@ -1258,25 +1025,25 @@ export default function RegistrationDashboard() {
 
   return (
     <Shell>
-      <main className="portal">
-        <div className="portal-heading">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-scout-primary p-6 text-white sm:p-8 [&_h1]:my-3 [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:leading-tight sm:[&_h1]:text-5xl [&_em]:text-scout-accent [&_p]:text-sm [&_p]:text-white/70">
           <div>
-            <span className="eyebrow dark">SCHOOL REGISTRATION PORTAL</span>
+            <span className="block text-xs font-bold uppercase tracking-widest text-scout-accent">SCHOOL REGISTRATION PORTAL</span>
             <h1>Your school,<br /><em>your adventure.</em></h1>
             <p>Complete your school's Scout Hike registration.</p>
           </div>
 
-          <div className="portal-badge">
+          <div className="hidden h-24 w-24 shrink-0 flex-col items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 text-center text-[10px] font-bold tracking-widest text-scout-accent sm:flex">
             <Compass size={28} />
             <span>SCHOOL<br />PROFILE</span>
           </div>
         </div>
 
-        <form className="profile-card" onSubmit={save}>
-          <span className="eyebrow dark">01 / SCHOOL INFORMATION</span>
+        <form className="min-w-0 rounded-2xl border border-scout-border bg-white p-5 shadow-sm sm:p-6 space-y-5 [&>h2]:font-serif [&>h2]:text-2xl [&>h2]:font-bold [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-scout-muted" onSubmit={save}>
+          <span className="block text-xs font-bold uppercase tracking-widest text-scout-brown ">01 / SCHOOL INFORMATION</span>
           <h2>School details</h2>
 
-          <div className="form-grid">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold [&_label]:text-scout-brown [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-scout-border [&_input]:bg-white [&_input]:p-3 [&_input]:font-normal [&_input]:text-scout-secondary [&_input]:outline-none [&_input:focus]:border-scout-accent [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-scout-border [&_select]:bg-white [&_select]:p-3 [&_select]:font-normal [&_select]:text-scout-secondary [&_textarea]:w-full [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-scout-border [&_textarea]:p-3 [&_textarea]:font-normal">
             {field("School name", "schoolName", { required: true })}
             {field("School telephone", "schoolPhone", { required: true })}
             {field("School address", "schoolAddress", { required: true, type: "textarea", wide: true })}
@@ -1284,10 +1051,10 @@ export default function RegistrationDashboard() {
             {field("Scout troop / group", "scoutGroup")}
           </div>
 
-          <div className="form-divider" />
-          <span className="eyebrow dark">02 / SCOUTS</span>
+          <div className="my-6 border-t border-scout-border" />
+          <span className="block text-xs font-bold uppercase tracking-widest text-scout-brown ">02 / SCOUTS</span>
 
-          <div className="participant-heading">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
             <h2>Scout information</h2>
             <span>{participants.length}/{MAX_SCOUTS} scouts</span>
           </div>
@@ -1298,24 +1065,24 @@ export default function RegistrationDashboard() {
             const category = getScoutCategory(person);
 
             return (
-              <div className="participant-card scout-select-card" key={person.clientKey}>
-                <div className="participant-heading">
+              <div className="rounded-xl border border-scout-border bg-scout-surface/40 p-4 sm:p-5 border-l-4 border-l-scout-golden" key={person.clientKey}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
                   <div>
                     <h3>Scout {index + 1}</h3>
                     {category && (
-                      <span className="scout-selected-label">
+                      <span className="mt-2 inline-flex items-center gap-2 rounded-full bg-scout-primary px-3 py-1 text-xs font-bold text-white">
                         <UserCheck size={14} />
                         {category}
                       </span>
                     )}
                   </div>
 
-                  <button type="button" className="delete-btn" onClick={() => removeScout(index)}>
+                  <button type="button" className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100" onClick={() => removeScout(index)}>
                     <Trash2 size={15} /> Remove
                   </button>
                 </div>
 
-                <div className="form-grid">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold [&_label]:text-scout-brown [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-scout-border [&_input]:bg-white [&_input]:p-3 [&_input]:font-normal [&_input]:text-scout-secondary [&_input]:outline-none [&_input:focus]:border-scout-accent [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-scout-border [&_select]:bg-white [&_select]:p-3 [&_select]:font-normal [&_select]:text-scout-secondary [&_textarea]:w-full [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-scout-border [&_textarea]:p-3 [&_textarea]:font-normal">
                   <label>
                     Full name
                     <input
@@ -1356,7 +1123,7 @@ export default function RegistrationDashboard() {
                     />
                   </label>
 
-                  <label className="wide">
+                  <label className="sm:col-span-2">
                     Scout rank / membership
                     <select
                       required
@@ -1374,7 +1141,7 @@ export default function RegistrationDashboard() {
                 </div>
 
                 {person.gender === "Female" && (
-                  <p className="error">
+                  <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                     This participant will be flagged for admin review because this is a boys-only hike.
                   </p>
                 )}
@@ -1382,8 +1149,8 @@ export default function RegistrationDashboard() {
             );
           })}
 
-          <div className="participant-card">
-            <div className="participant-heading">
+          <div className="rounded-xl border border-scout-border bg-scout-surface/40 p-4 sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
               <div>
                 <h3>Add scouts</h3>
                 <small>{participants.length} of {MAX_SCOUTS} registered</small>
@@ -1391,7 +1158,7 @@ export default function RegistrationDashboard() {
 
               <button
                 type="button"
-                className="button button-green"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-scout-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#273426] disabled:cursor-not-allowed disabled:opacity-50 "
                 disabled={participants.length >= MAX_SCOUTS}
                 onClick={addScout}
               >
@@ -1414,8 +1181,8 @@ export default function RegistrationDashboard() {
             "Other"
           ])}
 
-          <div className="form-divider" />
-          <span className="eyebrow dark">03 / SCOUT DEVELOPMENT</span>
+          <div className="my-6 border-t border-scout-border" />
+          <span className="block text-xs font-bold uppercase tracking-widest text-scout-brown ">03 / SCOUT DEVELOPMENT</span>
           <h2>Observations & Challenges</h2>
 
           <p>
@@ -1423,19 +1190,19 @@ export default function RegistrationDashboard() {
             belong to Observation or Challenge, but not both.
           </p>
 
-          <div className="scout-development-grid">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {renderAssignmentPanel("Observation")}
             {renderAssignmentPanel("Challenge")}
           </div>
 
           {records.length > 0 && (
             <>
-              <div className="form-divider" />
+              <div className="my-6 border-t border-scout-border" />
               <h2>Saved records</h2>
 
               {records.map(record => (
-                <div className="participant-card" key={record._id}>
-                  <div className="participant-heading">
+                <div className="rounded-xl border border-scout-border bg-scout-surface/40 p-4 sm:p-5" key={record._id}>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-bold [&_h3]:font-bold [&>span]:text-xs [&>span]:text-scout-muted [&_small]:block [&_small]:text-xs [&_small]:text-scout-muted">
                     <div>
                       <h3>
                         {record.scoutName || record.participant?.fullName || "Unknown scout"}
@@ -1446,7 +1213,7 @@ export default function RegistrationDashboard() {
 
                     <button
                       type="button"
-                      className="delete-btn"
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
                       onClick={() => deleteScoutRecord(record._id)}
                     >
                       <Trash2 size={15} /> Delete
@@ -1464,9 +1231,9 @@ export default function RegistrationDashboard() {
             </>
           )}
 
-          <div className="form-divider" />
+          <div className="my-6 border-t border-scout-border" />
 
-          <span className="eyebrow dark">04 / APPLICATION DOCUMENTS</span>
+          <span className="block text-xs font-bold uppercase tracking-widest text-scout-brown ">04 / APPLICATION DOCUMENTS</span>
           <h2>Required documents</h2>
           <p>
             Mark each document once the school has provided it.
@@ -1487,22 +1254,22 @@ export default function RegistrationDashboard() {
             }
           />
 
-          <div className="form-divider" />
+          <div className="my-6 border-t border-scout-border" />
 
           {error && (
-            <div className="error" role="alert">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
               {error}
             </div>
           )}
 
           {message && (
-            <div className="success" role="status">
+            <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800" role="status">
               <CheckCircle2 size={18} />
               {message}
             </div>
           )}
 
-          <div className="registration-submit">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-scout-primary p-5 text-white [&_h3]:text-lg [&_h3]:font-bold [&_p]:mt-1 [&_p]:text-sm [&_p]:text-white/75 [&_button]:!bg-scout-accent [&_button]:!text-scout-primary">
             <div>
               <h3>Ready to submit?</h3>
               <p>
@@ -1513,7 +1280,7 @@ export default function RegistrationDashboard() {
 
             <button
               type="submit"
-              className="button button-green"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-scout-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#273426] disabled:cursor-not-allowed disabled:opacity-50 "
               disabled={busy}
             >
               {busy ? (

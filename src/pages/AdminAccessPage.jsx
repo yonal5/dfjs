@@ -43,10 +43,10 @@ export default function AdminAccessPage() {
 
   return (
     <Shell>
-      <main className="admin-access-page">
-        <section className="admin-access-section">
-          <div className="admin-access-heading">
-            <span className="eyebrow dark">AUTHORISED ACCESS</span>
+      <main className="min-h-[70vh] px-4 py-8 sm:px-6 sm:py-12">
+        <section className="mx-auto w-full max-w-5xl">
+          <div className="mb-8 space-y-3 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:text-scout-primary sm:[&_h2]:text-4xl [&_p]:max-w-2xl [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-scout-muted">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-scout-brown ">AUTHORISED ACCESS</span>
             <h2>Programme administration</h2>
             <p>
               Select your department to access the Scout Hike
@@ -54,7 +54,7 @@ export default function AdminAccessPage() {
             </p>
           </div>
 
-          <div className="admin-access-grid">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {departments.map(department => {
               const Icon = department.icon;
 
@@ -62,7 +62,7 @@ export default function AdminAccessPage() {
                 <Link
                   key={department.id}
                   to={department.path}
-                  className="admin-access-card"
+                  className="group flex min-h-48 min-w-0 flex-col gap-3 rounded-2xl border border-scout-border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-scout-golden hover:shadow-lg [&>svg]:text-scout-golden [&>h3]:text-lg [&>h3]:font-bold [&>h3]:text-scout-primary [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-scout-muted [&>span]:mt-auto [&>span]:inline-flex [&>span]:items-center [&>span]:gap-2 [&>span]:text-sm [&>span]:font-bold [&>span]:text-scout-brown"
                 >
                   <Icon size={27} />
                   <h3>{department.title}</h3>
@@ -90,99 +90,6 @@ export default function AdminAccessPage() {
         </div>
         </section>
       </main>
-
-      <style>{`
-        .admin-access-page {
-          min-height: 70vh;
-          padding: 45px 20px;
-        }
-
-        .admin-access-section {
-          max-width: 1050px;
-          margin: 0 auto;
-        }
-
-        .admin-access-heading {
-          margin-bottom: 35px;
-        }
-
-        .admin-access-heading h2 {
-          margin: 12px 0;
-          font-size: 32px;
-          color: #2b2b21;
-        }
-
-        .admin-access-heading p {
-          color: #77776c;
-          line-height: 1.7;
-        }
-
-        .admin-access-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 22px;
-        }
-
-        .admin-access-card {
-          display: flex;
-          flex-direction: column;
-          min-height: 180px;
-          padding: 25px;
-          box-sizing: border-box;
-          border: 1px solid #ded8ca;
-          border-radius: 12px;
-          background: #fffdf8;
-          text-decoration: none;
-          transition: .2s ease;
-        }
-
-        .admin-access-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 8px 22px rgba(0,0,0,.08);
-          border-color: #d9a621;
-        }
-
-        .admin-access-card > svg {
-          color: #d9a621;
-        }
-
-        .admin-access-card h3 {
-          margin: 15px 0 8px;
-          color: #2b2b21;
-          font-size: 19px;
-        }
-
-        .admin-access-card p {
-          margin: 0 0 18px;
-          color: #77776c;
-          font-size: 14px;
-          line-height: 1.7;
-        }
-
-        .admin-access-card span {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          margin-top: auto;
-          color: #b48712;
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .admin-access-back {
-          margin-top: 30px;
-        }
-
-        @media (max-width: 600px) {
-          .admin-access-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .admin-access-heading h2 {
-            font-size: 26px;
-          }
-        }
-      `}</style>
     </Shell>
   );
 }

@@ -52,9 +52,9 @@ const departments = [
 export default function AdminAccess() {
   return (
     <Shell>
-      <main className="department-page">
-        <section className="department-heading">
-          <span className="eyebrow dark">
+      <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+        <section className="mb-8 space-y-3 [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-scout-primary sm:[&_h1]:text-4xl [&_p]:max-w-2xl [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-scout-muted">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-scout-brown ">
             <LockKeyhole size={13} />
             AUTHORISED ACCESS
           </span>
@@ -67,41 +67,41 @@ export default function AdminAccess() {
           </p>
         </section>
 
-        <section className="department-grid">
+        <section className="grid gap-5 sm:grid-cols-2">
           {departments.map((department) => {
             const Icon = department.icon;
 
             return (
               <article
-                className={`department-card ${department.className}`}
+                className="flex min-w-0 flex-col gap-5 rounded-2xl border border-scout-border bg-white p-5 shadow-sm sm:p-6"
                 key={department.id}
               >
-                <div className="department-card-top">
-                  <span className="department-number">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-bold tracking-widest text-scout-brown">
                     {department.number}
                   </span>
 
-                  <div className="department-icon">
+                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-scout-surface text-scout-brown">
                     <Icon size={25} strokeWidth={1.8} />
                   </div>
                 </div>
 
-                <div className="department-card-content">
+                <div className="space-y-2 [&_h2]:text-xl [&_h2]:font-bold">
                   <h2>{department.title}</h2>
-                  <p className="department-description">
+                  <p className="text-sm font-semibold">
                     {department.description}
                   </p>
-                  <p className="department-detail">
+                  <p className="text-sm leading-relaxed text-scout-muted">
                     {department.detail}
                   </p>
                 </div>
 
-                <div className="department-card-bottom">
+                <div className="mt-auto space-y-3 border-t border-scout-border pt-4 [&>span]:text-[10px] [&>span]:font-bold [&>span]:tracking-widest [&>span]:text-scout-muted">
                   <span>AUTHORISED PERSONNEL ONLY</span>
 
                   <Link
                     to={`/login?department=${department.id}`}
-                    className="department-login"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-scout-primary px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#273426] disabled:cursor-not-allowed disabled:opacity-50 w-full"
                   >
                     Admin login
                     <ArrowRight size={17} />
@@ -112,7 +112,7 @@ export default function AdminAccess() {
           })}
         </section>
 
-        <div className="department-security-note">
+        <div className="flex items-start gap-3 rounded-xl border border-scout-border bg-scout-surface p-4 text-sm text-scout-brown">
           <ShieldCheck size={19} />
           <p>
             Access is restricted to authorised administration accounts.
