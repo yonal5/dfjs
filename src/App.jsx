@@ -23,7 +23,7 @@ import NotFound from "./pages/NotFound";
 import EventPresentation from "./pages/EventPresentation";
 import ProtectedRoute from "./components/ProtectedRoute";
 import OfflineQueueStatus from "./components/OfflineQueueStatus";
-
+import AdminChat from "./pages/AdminChat";
 
 function AppRoutes() {
   return (
@@ -117,7 +117,15 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
+      
+      <Route
+        path="/admin/chat"
+        element={
+          <ProtectedRoute admin>
+            <AdminChat />
+          </ProtectedRoute>
+        }
+      />
       {/* REGISTRATION ADMINISTRATOR */}
 
       <Route
