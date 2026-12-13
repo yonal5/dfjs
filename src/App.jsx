@@ -20,9 +20,10 @@ import CommandCentre from "./pages/CommandCentre";
 import AdminQRManagement from "./pages/AdminQRManagement";
 import HikeRouteMap from "./pages/HikeRouteMap";
 import NotFound from "./pages/NotFound";
-
+import EventPresentation from "./pages/EventPresentation";
 import ProtectedRoute from "./components/ProtectedRoute";
 import OfflineQueueStatus from "./components/OfflineQueueStatus";
+
 
 function AppRoutes() {
   return (
@@ -219,6 +220,16 @@ function AppRoutes() {
       {/* 404 PAGE */}
 
       <Route path="*" element={<NotFound />} />
+      
+      <Route
+        path="/admin/event-presentation"
+        element={
+          <ProtectedRoute mainOnly>
+            <EventPresentation />
+          </ProtectedRoute>
+        }
+      />
+      
       <Route
         path="/admin/certificate-studio"
         element={
