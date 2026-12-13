@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import EmergencyAlert from "./EmergencyAlert";
 
+import EmergencyAlert from "./EmergencyAlert";
 
 import {
   LogOut,
@@ -23,7 +23,6 @@ import {
   Map as HikeMapIcon
 } from "lucide-react";
 
-
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
 import api from "../api";
@@ -43,6 +42,7 @@ const departmentNames = {
 };
 
 export default function Shell({ children, admin = false }) {
+
   const { user, logout } = useAuth();
   const location = useLocation();
 
@@ -76,11 +76,13 @@ export default function Shell({ children, admin = false }) {
     let fetching = false;
 
     const loadNotifications = async () => {
+
       if (!active || fetching) return;
 
       fetching = true;
 
       try {
+
         const { data } = await api.get(
           "/notifications/me"
         );
@@ -118,6 +120,7 @@ export default function Shell({ children, admin = false }) {
     );
 
     return () => {
+
       active = false;
 
       clearInterval(interval);
@@ -131,7 +134,9 @@ export default function Shell({ children, admin = false }) {
         "online",
         loadNotifications
       );
+
     };
+
   }, [user, location.pathname]);
 
   // ========================================
@@ -139,8 +144,10 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   useEffect(() => {
+
     setOpen(false);
     setAccountOpen(false);
+
   }, [location.pathname]);
 
   // ========================================
@@ -148,11 +155,14 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   useEffect(() => {
+
     const handleKeyDown = event => {
+
       if (event.key === "Escape") {
         setOpen(false);
         setAccountOpen(false);
       }
+
     };
 
     window.addEventListener(
@@ -168,6 +178,7 @@ export default function Shell({ children, admin = false }) {
     }
 
     return () => {
+
       window.removeEventListener(
         "keydown",
         handleKeyDown
@@ -175,7 +186,9 @@ export default function Shell({ children, admin = false }) {
 
       document.body.style.overflow =
         previousOverflow;
+
     };
+
   }, [open]);
 
   // ========================================
@@ -183,14 +196,17 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   useEffect(() => {
+
     const media = window.matchMedia(
       "(min-width: 1536px)"
     );
 
     const handleResize = () => {
+
       if (media.matches) {
         setOpen(false);
       }
+
     };
 
     media.addEventListener(
@@ -199,22 +215,33 @@ export default function Shell({ children, admin = false }) {
     );
 
     return () => {
+
       media.removeEventListener(
         "change",
         handleResize
       );
+
     };
+
   }, []);
 
+  // ========================================
+  // MENU CONTROLS
+  // ========================================
+
   const close = () => {
+
     setOpen(false);
     setAccountOpen(false);
+
   };
 
   const handleLogout = () => {
+
     logout();
     setUnreadCount(0);
     close();
+
   };
 
   // ========================================
@@ -231,14 +258,27 @@ export default function Shell({ children, admin = false }) {
 
   if (user?.role === "admin") {
 
+    // DEPARTMENT DASHBOARD
+
     navItems.push({
       title: "Dashboard",
       path: userDashboard,
       icon: LayoutDashboard
     });
 
-    if (["main", "checkpoint"].includes(user.adminType)) {
-      navItems.push({ title: "Hike Scanner", path: "/admin/hike", icon: ScanLine });
+    // HIKE SCANNER AND EMERGENCY SOS
+
+    if (
+      ["main", "checkpoint"].includes(
+        user.adminType
+      )
+    ) {
+
+      navItems.push({
+        title: "Hike Scanner",
+        path: "/admin/hike",
+        icon: ScanLine
+      });
 
       navItems.push({
         title: "Emergency SOS",
@@ -246,11 +286,15 @@ export default function Shell({ children, admin = false }) {
         icon: AlertTriangle,
         emergency: true
       });
+
     }
 
-    // MAIN ADMIN ONLY
+    // ========================================
+    // MAIN ADMINISTRATOR ONLY
+    // ========================================
 
     if (user.adminType === "main") {
+
       navItems.push({
         title: "Admin Accounts",
         path: "/admin/accounts",
@@ -262,21 +306,33 @@ export default function Shell({ children, admin = false }) {
         path: "/admin/command",
         icon: Radio
       });
+
+      // INTERACTIVE HIKE ROUTE MAP
+
+      navItems.push({
+        title: "Hike Route Map",
+        path: "/admin/hike-map",
+        icon: HikeMapIcon
+      });
+
     }
 
+    // ========================================
     // QR PASS MANAGEMENT
-    // MAIN ADMIN AND REGISTRATION ADMIN ONLY
+    // ========================================
 
     if (
       ["main", "registration"].includes(
         user.adminType
       )
     ) {
+
       navItems.push({
         title: "QR Passes",
         path: "/admin/qr",
         icon: QrCode
       });
+
     }
 
   } else if (user) {
@@ -291,15 +347,19 @@ export default function Shell({ children, admin = false }) {
 
   }
 
+  // ========================================
   // SHARED NOTIFICATION CENTRE
+  // ========================================
 
   if (user) {
+
     navItems.push({
       title: "Notifications",
       path: "/notifications",
       icon: Bell,
       notification: true
     });
+
   }
 
   // ========================================
@@ -307,9 +367,11 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   const renderCounter = () => {
+
     if (!hasNotifications) return null;
 
     return (
+
       <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-center">
 
         <span
@@ -324,6 +386,7 @@ export default function Shell({ children, admin = false }) {
         </span>
 
       </span>
+
     );
   };
 
@@ -332,6 +395,7 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   const renderNavLink = (item, mobile = false) => {
+
     const Icon = item.icon;
 
     const active =
@@ -341,6 +405,7 @@ export default function Shell({ children, admin = false }) {
       item.notification && hasNotifications;
 
     return (
+
       <Link
         key={item.path}
         to={item.path}
@@ -374,6 +439,7 @@ export default function Shell({ children, admin = false }) {
           size={18}
           className={`
             shrink-0
+
             ${
               unread
                 ? "animate-pulse motion-reduce:animate-none"
@@ -387,10 +453,12 @@ export default function Shell({ children, admin = false }) {
         {item.notification && renderCounter()}
 
       </Link>
+
     );
   };
 
   return (
+
     <div className="flex min-h-screen flex-col bg-scout-background">
 
       {/* ========================================
@@ -409,7 +477,9 @@ export default function Shell({ children, admin = false }) {
 
           </div>
 
-          {/* DESKTOP NAVIGATION */}
+          {/* ========================================
+              DESKTOP NAVIGATION
+          ======================================== */}
 
           <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto 2xl:flex">
 
@@ -419,7 +489,9 @@ export default function Shell({ children, admin = false }) {
 
           </nav>
 
-          {/* DESKTOP ACCOUNT SECTION */}
+          {/* ========================================
+              DESKTOP ACCOUNT SECTION
+          ======================================== */}
 
           <div className="hidden shrink-0 items-center gap-3 2xl:flex">
 
@@ -464,6 +536,7 @@ export default function Shell({ children, admin = false }) {
                     size={15}
                     className={`
                       text-white/50 transition-transform
+
                       ${
                         accountOpen
                           ? "rotate-180"
@@ -474,7 +547,9 @@ export default function Shell({ children, admin = false }) {
 
                 </button>
 
-                {/* ACCOUNT DROPDOWN */}
+                {/* ========================================
+                    ACCOUNT DROPDOWN
+                ======================================== */}
 
                 {accountOpen && (
 
@@ -491,6 +566,8 @@ export default function Shell({ children, admin = false }) {
 
                     <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-scout-border bg-white shadow-xl">
 
+                      {/* ACCOUNT DETAILS */}
+
                       <div className="border-b border-scout-border/50 bg-scout-surface p-4">
 
                         <p className="truncate text-sm font-bold text-scout-primary">
@@ -506,6 +583,8 @@ export default function Shell({ children, admin = false }) {
                         </p>
 
                       </div>
+
+                      {/* ACCOUNT NAVIGATION */}
 
                       <div className="space-y-1 p-2">
 
@@ -541,6 +620,8 @@ export default function Shell({ children, admin = false }) {
                           </Link>
 
                         )}
+
+                        {/* SIGN OUT */}
 
                         <button
                           type="button"
@@ -594,7 +675,9 @@ export default function Shell({ children, admin = false }) {
 
           </div>
 
-          {/* MOBILE MENU BUTTON */}
+          {/* ========================================
+              MOBILE MENU BUTTON
+          ======================================== */}
 
           <button
             type="button"
@@ -608,6 +691,8 @@ export default function Shell({ children, admin = false }) {
           >
 
             <Menu size={23} />
+
+            {/* UNREAD NOTIFICATION INDICATOR */}
 
             {user && hasNotifications && (
 
@@ -627,9 +712,16 @@ export default function Shell({ children, admin = false }) {
 
       </header>
 
-      {/* GLOBAL EMERGENCY ALERT — MAIN ADMIN ONLY */}
-      {user?.role === "admin" && user.adminType === "main" && (
+      {/* ========================================
+          GLOBAL EMERGENCY ALERT
+          MAIN ADMINISTRATOR ONLY
+      ======================================== */}
+
+      {user?.role === "admin" &&
+        user.adminType === "main" && (
+
         <EmergencyAlert />
+
       )}
 
       {/* ========================================
@@ -681,7 +773,9 @@ export default function Shell({ children, admin = false }) {
         `}
       >
 
-        {/* SIDEBAR HEADER */}
+        {/* ========================================
+            SIDEBAR HEADER
+        ======================================== */}
 
         <div className="flex items-center justify-between gap-3 border-b border-white/10 p-5">
 
@@ -714,7 +808,9 @@ export default function Shell({ children, admin = false }) {
 
         </div>
 
-        {/* MOBILE ACCOUNT CARD */}
+        {/* ========================================
+            MOBILE ACCOUNT CARD
+        ======================================== */}
 
         {user && (
 
@@ -746,7 +842,9 @@ export default function Shell({ children, admin = false }) {
 
         )}
 
-        {/* MOBILE NAVIGATION */}
+        {/* ========================================
+            MOBILE NAVIGATION
+        ======================================== */}
 
         <nav className="flex flex-1 flex-col gap-2 p-4">
 
@@ -794,7 +892,9 @@ export default function Shell({ children, admin = false }) {
 
         </nav>
 
-        {/* MOBILE SIDEBAR FOOTER */}
+        {/* ========================================
+            MOBILE SIDEBAR FOOTER
+        ======================================== */}
 
         <div className="mt-auto border-t border-white/10 p-4">
 
@@ -838,7 +938,7 @@ export default function Shell({ children, admin = false }) {
 
         <span>
 
-          © 2027 ST. Servatius College · Scout Hike Programme
+          © 2027 St. Servatius College · Scout Hike Programme
 
         </span>
 
@@ -851,5 +951,7 @@ export default function Shell({ children, admin = false }) {
       </footer>
 
     </div>
+
   );
 }
+
