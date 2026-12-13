@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-
+import { History as ActivityIcon } from "lucide-react";
 import {
   LogOut,
   ArrowRight,
@@ -352,7 +352,11 @@ export default function Shell({ children, admin = false }) {
     // ========================================
 
     if (isMainAdmin) {
-
+      navItems.push({
+        title: "Activity Logs",
+        path: "/admin/activity-centre",
+        icon: ActivityIcon
+      });
       navItems.push({
         title: "Admin Accounts",
         path: "/admin/accounts",
