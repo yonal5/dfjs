@@ -44,7 +44,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="absolute bottom-14 right-[11%] flex h-[125px] w-[125px] shrink-0 items-center justify-center rounded-full border border-scout-accent/60 max-md:bottom-5 max-md:right-[6%] max-md:h-[100px] max-md:w-[100px]">
+          <div className="absolute bottom-14 right-[11%] flex h-[300px] w-[300px] shrink-0 items-center justify-center rounded-full border border-scout-accent/60 max-md:bottom-5 max-md:right-[6%] max-md:h-[100px] max-md:w-[100px]">
             <img src="/school-logo.png" alt="School Logo" className="h-20 w-20 object-contain max-md:h-14 max-md:w-14" />
           </div>
         </section>
