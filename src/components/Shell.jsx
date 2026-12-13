@@ -240,7 +240,7 @@ export default function Shell({ children, admin = false }) {
   }, [open]);
 
   // ========================================
-  // CLOSE SIDEBAR ON DESKTOP
+  // CLOSE DESKTOP ACCOUNT MENU ON SMALL SCREENS
   // ========================================
 
   useEffect(() => {
@@ -251,9 +251,7 @@ export default function Shell({ children, admin = false }) {
 
     const handleResize = () => {
 
-      if (media.matches) {
-        setOpen(false);
-      } else {
+      if (!media.matches) {
         setAccountOpen(false);
       }
 
@@ -552,25 +550,10 @@ export default function Shell({ children, admin = false }) {
           </div>
 
           {/* ========================================
-              DESKTOP NAVIGATION
-          ======================================== */}
-
-          <nav
-            aria-label="Main navigation"
-            className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 2xl:flex"
-          >
-
-            {navItems.map(item =>
-              renderNavLink(item)
-            )}
-
-          </nav>
-
-          {/* ========================================
               DESKTOP ACCOUNT SECTION
           ======================================== */}
 
-          <div className="hidden shrink-0 items-center gap-3 2xl:flex">
+          <div className="ml-auto hidden shrink-0 items-center gap-3 2xl:flex">
 
             {user ? (
 
@@ -769,18 +752,19 @@ export default function Shell({ children, admin = false }) {
           </div>
 
           {/* ========================================
-              MOBILE MENU BUTTON
+              MENU BUTTON — ALL SCREEN SIZES
           ======================================== */}
 
           <button
             type="button"
-            onClick={() =>
-              setOpen(current => !current)
-            }
+            onClick={() => {
+              setAccountOpen(false);
+              setOpen(current => !current);
+            }}
             aria-label="Open navigation"
             aria-expanded={open}
             aria-controls="mobile-sidebar"
-            className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10 2xl:hidden"
+            className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/10"
           >
 
             <Menu size={23} />
@@ -817,7 +801,7 @@ export default function Shell({ children, admin = false }) {
       )}
 
       {/* ========================================
-          MOBILE OVERLAY
+          NAVIGATION OVERLAY
       ======================================== */}
 
       <button
@@ -829,7 +813,6 @@ export default function Shell({ children, admin = false }) {
           fixed inset-0 z-50 bg-black/60
           backdrop-blur-sm
           transition-opacity duration-300
-          2xl:hidden
 
           ${
             open
@@ -840,12 +823,12 @@ export default function Shell({ children, admin = false }) {
       />
 
       {/* ========================================
-          MOBILE SIDEBAR
+          NAVIGATION SIDEBAR
       ======================================== */}
 
       <aside
         id="mobile-sidebar"
-        aria-label="Mobile navigation"
+        aria-label="Main navigation"
         aria-hidden={!open}
         className={`
           fixed bottom-0 right-0 top-0 z-[60]
@@ -855,7 +838,6 @@ export default function Shell({ children, admin = false }) {
           bg-scout-primary shadow-2xl
           transition-all duration-300 ease-in-out
           motion-reduce:transition-none
-          2xl:hidden
 
           ${
             open
