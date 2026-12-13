@@ -771,7 +771,10 @@ export default function AdminDashboard() {
           <header className="mb-6 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
             <div>
               <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
-                ST. SERVATIUS' COLLEGE / CONTROL ROOM
+                ST. SERVATIUS' COLLEGE / CONTROL ROOM <br/>
+                The Creator - Yonal Manmitha Abeysinghe <br/>
+                School registration number - 23213 <br/>
+                Grade - 8-E to 9-E 
               </p>
 
               <h1 className="mt-2 font-serif text-3xl font-semibold text-scout-secondary sm:text-[38px]">
