@@ -1,7 +1,7 @@
 
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./auth";
-
+import CertificateStudio from "./pages/CertificateStudio";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
@@ -219,6 +219,14 @@ function AppRoutes() {
       {/* 404 PAGE */}
 
       <Route path="*" element={<NotFound />} />
+      <Route
+        path="/admin/certificate-studio"
+        element={
+          <ProtectedRoute mainOnly>
+            <CertificateStudio />
+          </ProtectedRoute>
+        }
+      />
 
     </Routes>
   );
