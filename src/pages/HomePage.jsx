@@ -98,20 +98,20 @@ export default function HomePage() {
             shrink-0 items-center justify-center
             
             bg-scout-primary/15
-            max-lg:h-[190px]
-            max-lg:w-[190px]
+            max-lg:h-[210px]
+            max-lg:w-[210px]
             max-md:bottom-8
             max-md:right-1/2
             max-md:h-[180px]
             max-md:w-[180px]
-            max-md:translate-x-1/2
+            
           ">
 
             <img
               src="/school-logo.png"
               alt="School Logo"
               className="
-                h-[270px] w-[270px]
+                h-[310px] w-[310px]
                 object-contain
                 drop-shadow-lg
                 max-lg:h-[160px]
@@ -262,4 +262,3 @@ export default function HomePage() {
     </Shell>
   );
 }
-
