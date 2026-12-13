@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Award as CertificateIcon } from "lucide-react";
 import EmergencyAlert from "./EmergencyAlert";
-
+import { Monitor as PresentationIcon } from "lucide-react";
 import {
   LogOut,
   ArrowRight,
@@ -265,7 +265,12 @@ export default function Shell({ children, admin = false }) {
       path: userDashboard,
       icon: LayoutDashboard
     });
-
+    
+    navItems.push({
+      title: "Presentation Mode",
+      path: "/admin/event-presentation",
+      icon: PresentationIcon
+    });
     // HIKE SCANNER AND EMERGENCY SOS
 
     if (
