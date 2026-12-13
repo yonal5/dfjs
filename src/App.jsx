@@ -24,6 +24,7 @@ import EventPresentation from "./pages/EventPresentation";
 import ProtectedRoute from "./components/ProtectedRoute";
 import OfflineQueueStatus from "./components/OfflineQueueStatus";
 import AdminChat from "./pages/AdminChat";
+import ActivityCentre from "./pages/ActivityCentre";
 
 function AppRoutes() {
   return (
@@ -106,7 +107,16 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
+      
+      <Route
+        path="/admin/activity-centre"
+        element={
+          <ProtectedRoute mainOnly>
+            <ActivityCentre />
+          </ProtectedRoute>
+        }
+      />
+      
       {/* ADMIN ACCOUNT MANAGEMENT */}
 
       <Route
