@@ -772,7 +772,7 @@ export default function AdminDashboard() {
             <div>
               <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
                 ST. SERVATIUS' COLLEGE / CONTROL ROOM <br/>
-                The Creator - Yonal Manmitha Abeysinghe - Grade 9-E 
+                Designed & Developed by Yonal Manmitha Abeysinghe | Grade 9-E
               </p>
 
               <h1 className="mt-2 font-serif text-3xl font-semibold text-scout-secondary sm:text-[38px]">
