@@ -300,7 +300,11 @@ export default function Shell({ children, admin = false }) {
         path: "/admin/accounts",
         icon: Settings
       });
-
+      navItems.push({
+        title: "Certificate Studio",
+        path: "/admin/certificate-studio",
+        icon: CertificateIcon
+      });
       navItems.push({
         title: "Command Centre",
         path: "/admin/command",
