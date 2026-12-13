@@ -17,7 +17,9 @@ import HikeScanner from "./pages/HikeScanner";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import NotificationsPage from "./pages/NotificationsPage";
+import EmergencyCentre from "./pages/EmergencyCentre";
 import CommandCentre from "./pages/CommandCentre";
+
 function AppRoutes() {
   return (
     <Routes>
@@ -77,7 +79,14 @@ function AppRoutes() {
         }
       />
 {/* ADMIN QR PASS MANAGEMENT */}
-
+    <Route
+      path="/admin/emergency"
+      element={
+        <ProtectedRoute adminType="checkpoint">
+          <EmergencyCentre />
+        </ProtectedRoute>
+      }
+    />
     <Route
       path="/admin/qr"
       element={
