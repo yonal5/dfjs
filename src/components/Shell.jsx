@@ -1,9 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Award as CertificateIcon } from "lucide-react";
-import EmergencyAlert from "./EmergencyAlert";
-import { Monitor as PresentationIcon } from "lucide-react";
+
 import {
   LogOut,
   ArrowRight,
@@ -20,12 +18,20 @@ import {
   ScanLine,
   Radio,
   AlertTriangle,
-  Map as HikeMapIcon
+  Map as HikeMapIcon,
+  Award as CertificateIcon,
+  Monitor as PresentationIcon,
+  MessageCircle as AdminChatIcon
 } from "lucide-react";
 
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
+import EmergencyAlert from "./EmergencyAlert";
 import api from "../api";
+
+// ========================================
+// DEPARTMENT CONFIGURATION
+// ========================================
 
 const dashboardPaths = {
   main: "/admin",
@@ -41,6 +47,10 @@ const departmentNames = {
   checkpoint: "Checkpoint Assessor"
 };
 
+// ========================================
+// MAIN SHELL
+// ========================================
+
 export default function Shell({ children, admin = false }) {
 
   const { user, logout } = useAuth();
@@ -52,13 +62,31 @@ export default function Shell({ children, admin = false }) {
 
   const hasNotifications = unreadCount > 0;
 
+  const isAdmin = user?.role === "admin";
+
+  const isMainAdmin =
+    isAdmin && user.adminType === "main";
+
+  const canManageQR =
+    isAdmin &&
+    ["main", "registration"].includes(user.adminType);
+
+  const canAccessHike =
+    isAdmin &&
+    ["main", "checkpoint"].includes(user.adminType);
+
+  const canAccessChat =
+    isAdmin &&
+    ["main", "registration", "event", "checkpoint"]
+      .includes(user.adminType);
+
   const userDashboard =
-    user?.role === "admin"
+    isAdmin
       ? dashboardPaths[user.adminType] || "/admin"
       : "/portal";
 
   const roleName =
-    user?.role === "admin"
+    isAdmin
       ? departmentNames[user.adminType] || "Administrator"
       : "School Account";
 
@@ -67,6 +95,7 @@ export default function Shell({ children, admin = false }) {
   // ========================================
 
   useEffect(() => {
+
     if (!user) {
       setUnreadCount(0);
       return;
@@ -77,7 +106,11 @@ export default function Shell({ children, admin = false }) {
 
     const loadNotifications = async () => {
 
-      if (!active || fetching) return;
+      if (
+        !active ||
+        fetching ||
+        !navigator.onLine
+      ) return;
 
       fetching = true;
 
@@ -88,25 +121,36 @@ export default function Shell({ children, admin = false }) {
         );
 
         if (active) {
+
           setUnreadCount(
-            Math.max(0, Number(data.unreadCount) || 0)
+            Math.max(
+              0,
+              Number(data.unreadCount) || 0
+            )
           );
+
         }
 
       } catch {
+
         // Preserve the previous notification count.
 
       } finally {
+
         fetching = false;
+
       }
+
     };
 
     loadNotifications();
 
     const interval = setInterval(() => {
+
       if (!document.hidden) {
         loadNotifications();
       }
+
     }, 15000);
 
     window.addEventListener(
@@ -159,8 +203,10 @@ export default function Shell({ children, admin = false }) {
     const handleKeyDown = event => {
 
       if (event.key === "Escape") {
+
         setOpen(false);
         setAccountOpen(false);
+
       }
 
     };
@@ -174,7 +220,9 @@ export default function Shell({ children, admin = false }) {
       document.body.style.overflow;
 
     if (open) {
+
       document.body.style.overflow = "hidden";
+
     }
 
     return () => {
@@ -205,6 +253,8 @@ export default function Shell({ children, admin = false }) {
 
       if (media.matches) {
         setOpen(false);
+      } else {
+        setAccountOpen(false);
       }
 
     };
@@ -256,7 +306,7 @@ export default function Shell({ children, admin = false }) {
     }
   ];
 
-  if (user?.role === "admin") {
+  if (isAdmin) {
 
     // DEPARTMENT DASHBOARD
 
@@ -265,19 +315,22 @@ export default function Shell({ children, admin = false }) {
       path: userDashboard,
       icon: LayoutDashboard
     });
-    
-    navItems.push({
-      title: "Presentation Mode",
-      path: "/admin/event-presentation",
-      icon: PresentationIcon
-    });
+
+    // ADMIN CHAT
+
+    if (canAccessChat) {
+
+      navItems.push({
+        title: "Admin Chat",
+        path: "/admin/chat",
+        icon: AdminChatIcon
+      });
+
+    }
+
     // HIKE SCANNER AND EMERGENCY SOS
 
-    if (
-      ["main", "checkpoint"].includes(
-        user.adminType
-      )
-    ) {
+    if (canAccessHike) {
 
       navItems.push({
         title: "Hike Scanner",
@@ -298,30 +351,36 @@ export default function Shell({ children, admin = false }) {
     // MAIN ADMINISTRATOR ONLY
     // ========================================
 
-    if (user.adminType === "main") {
+    if (isMainAdmin) {
 
       navItems.push({
         title: "Admin Accounts",
         path: "/admin/accounts",
         icon: Settings
       });
-      navItems.push({
-        title: "Certificate Studio",
-        path: "/admin/certificate-studio",
-        icon: CertificateIcon
-      });
+
       navItems.push({
         title: "Command Centre",
         path: "/admin/command",
         icon: Radio
       });
 
-      // INTERACTIVE HIKE ROUTE MAP
-
       navItems.push({
         title: "Hike Route Map",
         path: "/admin/hike-map",
         icon: HikeMapIcon
+      });
+
+      navItems.push({
+        title: "Certificate Studio",
+        path: "/admin/certificate-studio",
+        icon: CertificateIcon
+      });
+
+      navItems.push({
+        title: "Presentation Mode",
+        path: "/admin/event-presentation",
+        icon: PresentationIcon
       });
 
     }
@@ -330,11 +389,7 @@ export default function Shell({ children, admin = false }) {
     // QR PASS MANAGEMENT
     // ========================================
 
-    if (
-      ["main", "registration"].includes(
-        user.adminType
-      )
-    ) {
+    if (canManageQR) {
 
       navItems.push({
         title: "QR Passes",
@@ -397,6 +452,7 @@ export default function Shell({ children, admin = false }) {
       </span>
 
     );
+
   };
 
   // ========================================
@@ -421,7 +477,7 @@ export default function Shell({ children, admin = false }) {
         onClick={close}
         aria-current={active ? "page" : undefined}
         className={`
-          relative flex items-center gap-2.5
+          relative flex shrink-0 items-center gap-2.5
           whitespace-nowrap rounded-xl
           text-sm font-medium
           transition-all duration-200
@@ -464,7 +520,12 @@ export default function Shell({ children, admin = false }) {
       </Link>
 
     );
+
   };
+
+  // ========================================
+  // MAIN LAYOUT
+  // ========================================
 
   return (
 
@@ -490,7 +551,10 @@ export default function Shell({ children, admin = false }) {
               DESKTOP NAVIGATION
           ======================================== */}
 
-          <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto 2xl:flex">
+          <nav
+            aria-label="Main navigation"
+            className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 2xl:flex"
+          >
 
             {navItems.map(item =>
               renderNavLink(item)
@@ -516,6 +580,7 @@ export default function Shell({ children, admin = false }) {
                     setAccountOpen(current => !current)
                   }
                   aria-expanded={accountOpen}
+                  aria-label="Open account menu"
                   className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-all hover:bg-white/10"
                 >
 
@@ -609,12 +674,27 @@ export default function Shell({ children, admin = false }) {
 
                         </Link>
 
+                        {/* ADMIN CHAT SHORTCUT */}
+
+                        {canAccessChat && (
+
+                          <Link
+                            to="/admin/chat"
+                            onClick={close}
+                            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-scout-secondary hover:bg-scout-surface"
+                          >
+
+                            <AdminChatIcon size={17} />
+
+                            Admin Chat
+
+                          </Link>
+
+                        )}
+
                         {/* ADMIN QR SHORTCUT */}
 
-                        {user.role === "admin" &&
-                          ["main", "registration"].includes(
-                            user.adminType
-                          ) && (
+                        {canManageQR && (
 
                           <Link
                             to="/admin/qr"
@@ -726,8 +806,7 @@ export default function Shell({ children, admin = false }) {
           MAIN ADMINISTRATOR ONLY
       ======================================== */}
 
-      {user?.role === "admin" &&
-        user.adminType === "main" && (
+      {isMainAdmin && (
 
         <EmergencyAlert />
 
@@ -786,7 +865,7 @@ export default function Shell({ children, admin = false }) {
             SIDEBAR HEADER
         ======================================== */}
 
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 p-5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 p-5">
 
           <div>
 
@@ -823,7 +902,7 @@ export default function Shell({ children, admin = false }) {
 
         {user && (
 
-          <div className="mx-4 mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="mx-4 mt-5 flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
 
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
 
@@ -905,7 +984,7 @@ export default function Shell({ children, admin = false }) {
             MOBILE SIDEBAR FOOTER
         ======================================== */}
 
-        <div className="mt-auto border-t border-white/10 p-4">
+        <div className="mt-auto shrink-0 border-t border-white/10 p-4">
 
           {user && (
 
@@ -947,7 +1026,7 @@ export default function Shell({ children, admin = false }) {
 
         <span>
 
-          © 2027 St. Servatius College · Scout Hike Programme
+          © 2027 ST. Servatius College · Scout Hike Programme
 
         </span>
 
@@ -962,5 +1041,5 @@ export default function Shell({ children, admin = false }) {
     </div>
 
   );
-}
 
+}
