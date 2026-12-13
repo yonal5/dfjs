@@ -772,8 +772,7 @@ export default function AdminDashboard() {
             <div>
               <p className="text-[10px] font-bold tracking-[2px] text-scout-golden">
                 ST. SERVATIUS' COLLEGE / CONTROL ROOM <br/>
-                The Creator - Yonal Manmitha Abeysinghe <br/>
-                School registration number - 23213 <br/>
+                The Creator - Yonal Manmitha Abeysinghe  
                 Grade - 8-E to 9-E 
               </p>
 
