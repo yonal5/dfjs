@@ -1,40 +1,88 @@
 
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./auth";
-import CertificateStudio from "./pages/CertificateStudio";
+
+// ========================================
+// PUBLIC PAGES
+// ========================================
+
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import AdminLogin from "./pages/AdminLogin";
+import AdminAccessPage from "./pages/AdminAccessPage";
+import NotFound from "./pages/NotFound";
+
+// ========================================
+// SCHOOL PAGES
+// ========================================
+
 import SchoolPortal from "./pages/SchoolPortal";
 import ProfilePage from "./pages/ProfilePage";
-import AdminAccessPage from "./pages/AdminAccessPage";
+
+// ========================================
+// ADMINISTRATOR DASHBOARDS
+// ========================================
+
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminAccounts from "./pages/AdminAccounts";
 import RegistrationDashboard from "./pages/RegistrationDashboard";
 import EventDashboard from "./pages/EventDashboard";
 import CheckpointDashboard from "./pages/CheckpointDashboard";
+
+// ========================================
+// ADVANCED FEATURES
+// ========================================
+
 import HikeScanner from "./pages/HikeScanner";
 import NotificationsPage from "./pages/NotificationsPage";
 import EmergencyCentre from "./pages/EmergencyCentre";
 import CommandCentre from "./pages/CommandCentre";
 import AdminQRManagement from "./pages/AdminQRManagement";
 import HikeRouteMap from "./pages/HikeRouteMap";
-import NotFound from "./pages/NotFound";
+import CertificateStudio from "./pages/CertificateStudio";
 import EventPresentation from "./pages/EventPresentation";
-import ProtectedRoute from "./components/ProtectedRoute";
-import OfflineQueueStatus from "./components/OfflineQueueStatus";
 import AdminChat from "./pages/AdminChat";
 import ActivityCentre from "./pages/ActivityCentre";
+
+// ========================================
+// PHASE 2 — NEW FEATURES
+// ========================================
+
+import {
+  RegistrationChecklist,
+  PrintableRegistrationPack,
+  LiveEventSchedule,
+  StaffDutyRoster,
+  EventSettingsCentre
+} from "./pages/Phase2Pages";
+
+// ========================================
+// SHARED COMPONENTS
+// ========================================
+
+import ProtectedRoute from "./components/ProtectedRoute";
+import OfflineQueueStatus from "./components/OfflineQueueStatus";
+
+// ========================================
+// APPLICATION ROUTES
+// ========================================
 
 function AppRoutes() {
   return (
     <Routes>
 
-      {/* HOME */}
+      {/* ========================================
+          HOME
+      ======================================== */}
 
-      <Route path="/" element={<HomePage />} />
+      <Route
+        path="/"
+        element={<HomePage />}
+      />
 
-      {/* SCHOOL AUTHENTICATION */}
+      {/* ========================================
+          SCHOOL AUTHENTICATION
+      ======================================== */}
 
       <Route
         path="/login"
@@ -46,14 +94,18 @@ function AppRoutes() {
         element={<AuthPage mode="register" />}
       />
 
-      {/* ADMIN ACCESS */}
+      {/* ========================================
+          ADMIN ACCESS
+      ======================================== */}
 
       <Route
         path="/admin/access"
         element={<AdminAccessPage />}
       />
 
-      {/* ADMIN LOGIN PAGES */}
+      {/* ========================================
+          ADMIN LOGIN PAGES
+      ======================================== */}
 
       <Route
         path="/admin/login/main"
@@ -62,7 +114,9 @@ function AppRoutes() {
 
       <Route
         path="/admin/login/registration"
-        element={<AdminLogin adminType="registration" />}
+        element={
+          <AdminLogin adminType="registration" />
+        }
       />
 
       <Route
@@ -72,10 +126,14 @@ function AppRoutes() {
 
       <Route
         path="/admin/login/checkpoint"
-        element={<AdminLogin adminType="checkpoint" />}
+        element={
+          <AdminLogin adminType="checkpoint" />
+        }
       />
 
-      {/* SCHOOL PORTAL */}
+      {/* ========================================
+          SCHOOL PORTAL
+      ======================================== */}
 
       <Route
         path="/portal"
@@ -86,7 +144,9 @@ function AppRoutes() {
         }
       />
 
-      {/* SCHOOL PROFILE */}
+      {/* ========================================
+          SCHOOL PROFILE
+      ======================================== */}
 
       <Route
         path="/profile"
@@ -97,7 +157,9 @@ function AppRoutes() {
         }
       />
 
-      {/* MAIN ADMINISTRATOR */}
+      {/* ========================================
+          MAIN ADMINISTRATOR
+      ======================================== */}
 
       <Route
         path="/admin"
@@ -107,17 +169,10 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      
-      <Route
-        path="/admin/activity-centre"
-        element={
-          <ProtectedRoute mainOnly>
-            <ActivityCentre />
-          </ProtectedRoute>
-        }
-      />
-      
-      {/* ADMIN ACCOUNT MANAGEMENT */}
+
+      {/* ========================================
+          ADMIN ACCOUNT MANAGEMENT
+      ======================================== */}
 
       <Route
         path="/admin/accounts"
@@ -127,16 +182,10 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      
-      <Route
-        path="/admin/chat"
-        element={
-          <ProtectedRoute admin>
-            <AdminChat />
-          </ProtectedRoute>
-        }
-      />
-      {/* REGISTRATION ADMINISTRATOR */}
+
+      {/* ========================================
+          REGISTRATION ADMINISTRATOR
+      ======================================== */}
 
       <Route
         path="/admin/registration"
@@ -147,7 +196,9 @@ function AppRoutes() {
         }
       />
 
-      {/* EVENT ORGANISER */}
+      {/* ========================================
+          EVENT ORGANISER
+      ======================================== */}
 
       <Route
         path="/admin/events"
@@ -158,7 +209,9 @@ function AppRoutes() {
         }
       />
 
-      {/* CHECKPOINT ASSESSOR */}
+      {/* ========================================
+          CHECKPOINT ASSESSOR
+      ======================================== */}
 
       <Route
         path="/admin/checkpoints"
@@ -169,7 +222,9 @@ function AppRoutes() {
         }
       />
 
-      {/* QR PASS MANAGEMENT */}
+      {/* ========================================
+          QR PASS MANAGEMENT
+      ======================================== */}
 
       <Route
         path="/admin/qr"
@@ -180,7 +235,9 @@ function AppRoutes() {
         }
       />
 
-      {/* HIKE SCANNER */}
+      {/* ========================================
+          HIKE SCANNER
+      ======================================== */}
 
       <Route
         path="/admin/hike"
@@ -191,7 +248,9 @@ function AppRoutes() {
         }
       />
 
-      {/* EMERGENCY SOS */}
+      {/* ========================================
+          EMERGENCY SOS
+      ======================================== */}
 
       <Route
         path="/admin/emergency"
@@ -202,7 +261,9 @@ function AppRoutes() {
         }
       />
 
-      {/* LIVE COMMAND CENTRE */}
+      {/* ========================================
+          LIVE COMMAND CENTRE
+      ======================================== */}
 
       <Route
         path="/admin/command"
@@ -213,7 +274,9 @@ function AppRoutes() {
         }
       />
 
-      {/* INTERACTIVE HIKE ROUTE MAP */}
+      {/* ========================================
+          INTERACTIVE HIKE ROUTE MAP
+      ======================================== */}
 
       <Route
         path="/admin/hike-map"
@@ -224,7 +287,61 @@ function AppRoutes() {
         }
       />
 
-      {/* SHARED NOTIFICATION CENTRE */}
+      {/* ========================================
+          CERTIFICATE STUDIO
+      ======================================== */}
+
+      <Route
+        path="/admin/certificate-studio"
+        element={
+          <ProtectedRoute mainOnly>
+            <CertificateStudio />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          EVENT PRESENTATION
+      ======================================== */}
+
+      <Route
+        path="/admin/event-presentation"
+        element={
+          <ProtectedRoute mainOnly>
+            <EventPresentation />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          ADMIN CHAT
+      ======================================== */}
+
+      <Route
+        path="/admin/chat"
+        element={
+          <ProtectedRoute admin>
+            <AdminChat />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          ADVANCED ACTIVITY LOGS
+      ======================================== */}
+
+      <Route
+        path="/admin/activity-centre"
+        element={
+          <ProtectedRoute mainOnly>
+            <ActivityCentre />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          SHARED NOTIFICATION CENTRE
+      ======================================== */}
 
       <Route
         path="/notifications"
@@ -235,37 +352,101 @@ function AppRoutes() {
         }
       />
 
-      {/* 404 PAGE */}
+      {/* ========================================
+          PHASE 2 FEATURE 01
+          SCHOOL REGISTRATION CHECKLIST
+      ======================================== */}
 
-      <Route path="*" element={<NotFound />} />
-      
       <Route
-        path="/admin/event-presentation"
+        path="/registration-checklist"
         element={
-          <ProtectedRoute mainOnly>
-            <EventPresentation />
+          <ProtectedRoute shared>
+            <RegistrationChecklist />
           </ProtectedRoute>
         }
       />
-      
+
+      {/* ========================================
+          PHASE 2 FEATURE 02
+          LIVE EVENT SCHEDULE
+      ======================================== */}
+
       <Route
-        path="/admin/certificate-studio"
+        path="/event-schedule"
         element={
-          <ProtectedRoute mainOnly>
-            <CertificateStudio />
+          <ProtectedRoute shared>
+            <LiveEventSchedule />
           </ProtectedRoute>
         }
+      />
+
+      {/* ========================================
+          PHASE 2 FEATURE 03
+          PRINTABLE REGISTRATION PACK
+      ======================================== */}
+
+      <Route
+        path="/registration-pack"
+        element={
+          <ProtectedRoute shared>
+            <PrintableRegistrationPack />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          PHASE 2 FEATURE 04
+          STAFF DUTY ROSTER
+      ======================================== */}
+
+      <Route
+        path="/admin/duty-roster"
+        element={
+          <ProtectedRoute admin>
+            <StaffDutyRoster />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          PHASE 2 FEATURE 05
+          EVENT SETTINGS CENTRE
+      ======================================== */}
+
+      <Route
+        path="/admin/event-settings"
+        element={
+          <ProtectedRoute mainOnly>
+            <EventSettingsCentre />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ========================================
+          404 PAGE — KEEP LAST
+      ======================================== */}
+
+      <Route
+        path="*"
+        element={<NotFound />}
       />
 
     </Routes>
   );
 }
 
+// ========================================
+// MAIN APPLICATION
+// ========================================
+
 export default function App() {
   return (
     <AuthProvider>
+
       <AppRoutes />
+
       <OfflineQueueStatus />
+
     </AuthProvider>
   );
 }
