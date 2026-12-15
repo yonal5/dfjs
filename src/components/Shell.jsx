@@ -566,10 +566,19 @@ export default function Shell({ children, admin = false }) {
                   className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-all hover:bg-white/10"
                 >
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-scout-accent/15 text-scout-accent">
-                    <UserRound size={19} />
-                  </div>
+                 <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-scout-accent/15 text-scout-accent">
 
+                  {isDreamCore ? (
+                    <img
+                      src="/LOGO.png"
+                      alt="DreamCore"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <UserRound size={19} />
+                  )}
+                
+                </div>
                   <div className="max-w-[150px] text-left">
 
                     <p className="truncate text-xs font-bold text-white">
