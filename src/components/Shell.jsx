@@ -823,7 +823,15 @@ export default function Shell({ children, admin = false }) {
           <div className="mx-4 mt-5 flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
 
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
-              <UserRound size={24} />
+              {isDreamCore ? (
+                <img
+                  src="/LOGO.png"
+                  alt="DreamCore"
+                  className="h-full w-full rounded-xl object-contain"
+                />
+              ) : (
+                <UserRound size={24} />
+              )}
             </div>
 
             <div className="min-w-0">
