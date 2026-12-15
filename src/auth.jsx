@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -8,6 +9,10 @@ import {
 
 import api from "./api";
 
+// ========================================
+// AUTHENTICATION CONFIGURATION
+// ========================================
+
 const AuthContext = createContext(null);
 
 const tokenKey = "scout_token";
@@ -15,7 +20,10 @@ const sessionKey = "scout_offline_session";
 
 const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
 
+// ========================================
 // READ TOKEN EXPIRATION
+// ========================================
+
 function tokenExpiration(token) {
   try {
     const payload = token.split(".")[1];
@@ -29,12 +37,16 @@ function tokenExpiration(token) {
     );
 
     return Number(decoded.exp) * 1000 || 0;
+
   } catch {
     return 0;
   }
 }
 
+// ========================================
 // SAVE PREVIOUSLY VERIFIED SESSION
+// ========================================
+
 function saveSession(user, token) {
   const expiresAt = tokenExpiration(token);
 
@@ -44,18 +56,29 @@ function saveSession(user, token) {
       token,
       verifiedAt: Date.now(),
       expiresAt,
+
       user: {
         _id: user._id,
         id: user.id,
         name: user.name,
         role: user.role,
-        adminType: user.adminType
+        adminType: user.adminType,
+
+        // MONGODB CUSTOM ACCOUNT AVATAR
+
+        avatarUrl:
+          user.role === "admin"
+            ? user.avatarUrl || ""
+            : ""
       }
     })
   );
 }
 
+// ========================================
 // READ OFFLINE SESSION
+// ========================================
+
 function readSession(token) {
   try {
     const session = JSON.parse(
@@ -81,25 +104,39 @@ function readSession(token) {
     }
 
     return session.user;
+
   } catch {
     return null;
   }
 }
 
+// ========================================
+// AUTHENTICATION PROVIDER
+// ========================================
+
 export function AuthProvider({ children }) {
+
   const [user, setUser] = useState(null);
+
   const [loading, setLoading] = useState(true);
+
   const [offlineSession, setOfflineSession] =
     useState(false);
 
   const generation = useRef(0);
 
+  // ========================================
   // VERIFY SESSION
+  // ========================================
+
   useEffect(() => {
     let active = true;
 
     const verifySession = async () => {
-      const token = localStorage.getItem(tokenKey);
+
+      const token =
+        localStorage.getItem(tokenKey);
+
       const current = ++generation.current;
 
       const valid = () =>
@@ -107,18 +144,27 @@ export function AuthProvider({ children }) {
         current === generation.current &&
         localStorage.getItem(tokenKey) === token;
 
+      // NO ACTIVE SESSION
+
       if (!token) {
         setUser(null);
+        setOfflineSession(false);
         setLoading(false);
         return;
       }
 
       try {
-        const { data } = await api.get("/auth/me", {
-          timeout: 12000
-        });
+
+        const { data } = await api.get(
+          "/auth/me",
+          {
+            timeout: 12000
+          }
+        );
 
         if (!valid()) return;
+
+        // SAVE VERIFIED USER INCLUDING AVATAR
 
         saveSession(data.user, token);
 
@@ -126,52 +172,94 @@ export function AuthProvider({ children }) {
         setOfflineSession(false);
 
       } catch (error) {
+
         if (!valid()) return;
 
-        const status = error.response?.status;
+        const status =
+          error.response?.status;
 
+        // ========================================
         // INVALID OR REVOKED SESSION
+        // ========================================
+
         if (status === 401 || status === 403) {
+
           localStorage.removeItem(tokenKey);
           localStorage.removeItem(sessionKey);
 
           setUser(null);
           setOfflineSession(false);
 
-        } else if (!error.response || status >= 500) {
+        } else if (
+          !error.response ||
+          status >= 500
+        ) {
 
+          // ========================================
           // TEMPORARY NETWORK OR SERVER FAILURE
-          const cachedUser = readSession(token);
+          // ========================================
+
+          const cachedUser =
+            readSession(token);
 
           setUser(cachedUser);
-          setOfflineSession(Boolean(cachedUser));
+
+          setOfflineSession(
+            Boolean(cachedUser)
+          );
 
         } else {
+
           setUser(null);
           setOfflineSession(false);
+
         }
 
       } finally {
-        if (active && current === generation.current) {
+
+        if (
+          active &&
+          current === generation.current
+        ) {
           setLoading(false);
         }
+
       }
     };
 
     verifySession();
 
-    window.addEventListener("online", verifySession);
-    window.addEventListener("focus", verifySession);
+    // VERIFY WHEN CONNECTION RETURNS
+
+    window.addEventListener(
+      "online",
+      verifySession
+    );
+
+    // VERIFY WHEN WINDOW RECEIVES FOCUS
+
+    window.addEventListener(
+      "focus",
+      verifySession
+    );
+
+    // PERIODIC SESSION VERIFICATION
 
     const timer = setInterval(() => {
-      const token = localStorage.getItem(tokenKey);
+
+      const token =
+        localStorage.getItem(tokenKey);
 
       if (!token || !readSession(token)) {
         verifySession();
       }
+
     }, 60000);
 
+    // CLEANUP
+
     return () => {
+
       active = false;
 
       clearInterval(timer);
@@ -185,14 +273,20 @@ export function AuthProvider({ children }) {
         "focus",
         verifySession
       );
+
     };
+
   }, []);
 
+  // ========================================
   // AUTHENTICATE ONLINE
+  // ========================================
+
   const authenticate = async (
     endpoint,
     credentials
   ) => {
+
     if (!navigator.onLine) {
       throw new Error(
         "Internet connection is required to sign in."
@@ -206,9 +300,17 @@ export function AuthProvider({ children }) {
 
     generation.current++;
 
-    localStorage.setItem(tokenKey, data.token);
+    localStorage.setItem(
+      tokenKey,
+      data.token
+    );
 
-    saveSession(data.user, data.token);
+    // SAVE USER INCLUDING CUSTOM AVATAR
+
+    saveSession(
+      data.user,
+      data.token
+    );
 
     setUser(data.user);
     setOfflineSession(false);
@@ -217,21 +319,44 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = (schoolName, email, password) =>
+  // ========================================
+  // SCHOOL REGISTRATION
+  // ========================================
+
+  const register = (
+    schoolName,
+    email,
+    password
+  ) =>
     authenticate("/auth/register", {
       schoolName,
       email,
       password
     });
 
-  const login = (email, password) =>
+  // ========================================
+  // SCHOOL LOGIN
+  // ========================================
+
+  const login = (
+    email,
+    password
+  ) =>
     authenticate("/auth/login", {
       email,
       password,
       loginMode: "school"
     });
 
-  const loginAdmin = (adminType, email, password) =>
+  // ========================================
+  // ADMINISTRATOR LOGIN
+  // ========================================
+
+  const loginAdmin = (
+    adminType,
+    email,
+    password
+  ) =>
     authenticate("/auth/login", {
       email,
       password,
@@ -239,16 +364,27 @@ export function AuthProvider({ children }) {
       requestedDepartment: adminType
     });
 
+  // ========================================
+  // LOGOUT
+  // ========================================
+
   const logout = () => {
+
     generation.current++;
 
     localStorage.removeItem(tokenKey);
+
     localStorage.removeItem(sessionKey);
 
     setUser(null);
     setOfflineSession(false);
     setLoading(false);
+
   };
+
+  // ========================================
+  // AUTHENTICATION CONTEXT
+  // ========================================
 
   return (
     <AuthContext.Provider
@@ -267,7 +403,12 @@ export function AuthProvider({ children }) {
   );
 }
 
+// ========================================
+// AUTHENTICATION HOOK
+// ========================================
+
 export function useAuth() {
+
   const context = useContext(AuthContext);
 
   if (!context) {
