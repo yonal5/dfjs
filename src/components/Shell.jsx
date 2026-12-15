@@ -60,6 +60,27 @@ const departmentNames = {
 // MAIN SHELL
 // ========================================
 
+// Account avatar: show the assigned MongoDB image, with a safe fallback.
+function AccountAvatar({ user, size }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+  const url = typeof user?.avatarUrl === "string" ? user.avatarUrl : "";
+  const showImage =
+    user?.role === "admin" &&
+    /^\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif|svg)$/i.test(url) &&
+    failedUrl !== url;
+
+  return showImage ? (
+    <img
+      src={url}
+      alt=""
+      className="h-full w-full rounded-[inherit] object-contain"
+      onError={() => setFailedUrl(url)}
+    />
+  ) : (
+    <UserRound size={size} />
+  );
+}
+
 export default function Shell({ children, admin = false }) {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -74,12 +95,6 @@ export default function Shell({ children, admin = false }) {
 
   const isMainAdmin =
     isAdmin && user.adminType === "main";
-
-  // Show the special logo only for the DreamCore administrator.
-  const isDreamCore =
-    isMainAdmin &&
-    String(user?.id ?? user?._id ?? "") ===
-      "6b20e3970fc2ec772ef0b551";
 
   const canManageQR =
     isAdmin &&
@@ -529,22 +544,10 @@ export default function Shell({ children, admin = false }) {
 
         <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
 
-          {/* SCHOOL LOGO + DREAMCORE EXCLUSIVE LOGO */}
+          {/* SCHOOL LOGO */}
 
-          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-4">
-            <div className="min-w-0 shrink">
-              <SchoolLogo />
-            </div>
-
-            {isDreamCore && (
-              <div className="flex shrink-0 items-center border-l border-white/20 pl-2 sm:pl-4">
-                <img
-                  src="/LOGO.png"
-                  alt="DreamCore Logo"
-                  className="h-10 w-10 object-contain sm:h-16 sm:w-16 lg:h-20 lg:w-20"
-                />
-              </div>
-            )}
+          <div className="min-w-0 shrink">
+            <SchoolLogo />
           </div>
 
           {/* DESKTOP ACCOUNT SECTION */}
@@ -566,19 +569,10 @@ export default function Shell({ children, admin = false }) {
                   className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-all hover:bg-white/10"
                 >
 
-                 <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-scout-accent/15 text-scout-accent">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-scout-accent/15 text-scout-accent">
+                    <AccountAvatar key={user.id ?? user._id ?? user.name} user={user} size={19} />
+                  </div>
 
-                  {isDreamCore ? (
-                    <img
-                      src="/LOGO.png"
-                      alt="DreamCore"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <UserRound size={19} />
-                  )}
-                
-                </div>
                   <div className="max-w-[150px] text-left">
 
                     <p className="truncate text-xs font-bold text-white">
@@ -823,15 +817,7 @@ export default function Shell({ children, admin = false }) {
           <div className="mx-4 mt-5 flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
 
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
-              {isDreamCore ? (
-                <img
-                  src="/LOGO.png"
-                  alt="DreamCore"
-                  className="h-full w-full rounded-xl object-contain"
-                />
-              ) : (
-                <UserRound size={24} />
-              )}
+              <AccountAvatar key={user.id ?? user._id ?? user.name} user={user} size={24} />
             </div>
 
             <div className="min-w-0">
