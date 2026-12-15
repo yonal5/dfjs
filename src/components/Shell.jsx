@@ -60,21 +60,25 @@ const departmentNames = {
 // MAIN SHELL
 // ========================================
 
-// Account avatar: show the assigned MongoDB image, with a safe fallback.
+// Account avatar: use the assigned MongoDB image for every account.
+// Fall back to the school logo, then the default icon if it cannot load.
 function AccountAvatar({ user, size }) {
-  const [failedUrl, setFailedUrl] = useState(null);
-  const url = typeof user?.avatarUrl === "string" ? user.avatarUrl : "";
-  const showImage =
-    user?.role === "admin" &&
-    /^\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif|svg)$/i.test(url) &&
-    failedUrl !== url;
+  const [failedUrls, setFailedUrls] = useState([]);
+  const defaultUrl = "/school-logo.png";
+  const assignedUrl = typeof user?.avatarUrl === "string"
+    ? user.avatarUrl.trim()
+    : "";
+  const validUrl = /^\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif|svg)$/i.test(assignedUrl);
+  const url = [...new Set([validUrl ? assignedUrl : defaultUrl, defaultUrl])]
+    .find(candidate => !failedUrls.includes(candidate));
 
-  return showImage ? (
+  return url ? (
     <img
+      key={url}
       src={url}
       alt=""
       className="h-full w-full rounded-[inherit] object-contain"
-      onError={() => setFailedUrl(url)}
+      onError={() => setFailedUrls(previous => [...previous, url])}
     />
   ) : (
     <UserRound size={size} />
@@ -570,7 +574,7 @@ export default function Shell({ children, admin = false }) {
                 >
 
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-scout-accent/15 text-scout-accent">
-                    <AccountAvatar key={user.id ?? user._id ?? user.name} user={user} size={19} />
+                    <AccountAvatar key={`${user.id ?? user._id ?? user.name}:${user.avatarUrl || ""}`} user={user} size={19} />
                   </div>
 
                   <div className="max-w-[150px] text-left">
@@ -817,7 +821,7 @@ export default function Shell({ children, admin = false }) {
           <div className="mx-4 mt-5 flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
 
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-scout-accent/15 text-scout-accent">
-              <AccountAvatar key={user.id ?? user._id ?? user.name} user={user} size={24} />
+              <AccountAvatar key={`${user.id ?? user._id ?? user.name}:${user.avatarUrl || ""}`} user={user} size={24} />
             </div>
 
             <div className="min-w-0">
