@@ -75,6 +75,12 @@ export default function Shell({ children, admin = false }) {
   const isMainAdmin =
     isAdmin && user.adminType === "main";
 
+  // Show the special logo only for the DreamCore administrator.
+  const isDreamCore =
+    isMainAdmin &&
+    String(user?.id ?? user?._id ?? "") ===
+      "6b20e3970fc2ec772ef0b551";
+
   const canManageQR =
     isAdmin &&
     ["main", "registration"].includes(user.adminType);
@@ -523,10 +529,22 @@ export default function Shell({ children, admin = false }) {
 
         <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
 
-          {/* SCHOOL LOGO */}
+          {/* SCHOOL LOGO + DREAMCORE EXCLUSIVE LOGO */}
 
-          <div className="min-w-0 shrink">
-            <SchoolLogo />
+          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-4">
+            <div className="min-w-0 shrink">
+              <SchoolLogo />
+            </div>
+
+            {isDreamCore && (
+              <div className="flex shrink-0 items-center border-l border-white/20 pl-2 sm:pl-4">
+                <img
+                  src="/LOGO.png"
+                  alt="DreamCore Logo"
+                  className="h-10 w-10 object-contain sm:h-16 sm:w-16 lg:h-20 lg:w-20"
+                />
+              </div>
+            )}
           </div>
 
           {/* DESKTOP ACCOUNT SECTION */}
@@ -944,4 +962,3 @@ export default function Shell({ children, admin = false }) {
     </div>
   );
 }
-
