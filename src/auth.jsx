@@ -20,6 +20,33 @@ const sessionKey = "scout_offline_session";
 
 const OFFLINE_LIMIT = 8 * 60 * 60 * 1000;
 
+const DEFAULT_AVATAR = "/school-logo.png";
+
+// ========================================
+// ACCOUNT AVATAR CONFIGURATION
+// ========================================
+
+function normalizeUser(user) {
+  if (!user) return null;
+
+  const avatarUrl =
+    typeof user.avatarUrl === "string"
+      ? user.avatarUrl.trim()
+      : "";
+
+  const validAvatar =
+    /^\/[A-Za-z0-9_-]+\.(png|jpe?g|webp|gif|svg)$/i
+      .test(avatarUrl);
+
+  return {
+    ...user,
+
+    avatarUrl: validAvatar
+      ? avatarUrl
+      : DEFAULT_AVATAR
+  };
+}
+
 // ========================================
 // READ TOKEN EXPIRATION
 // ========================================
@@ -50,6 +77,8 @@ function tokenExpiration(token) {
 function saveSession(user, token) {
   const expiresAt = tokenExpiration(token);
 
+  const verifiedUser = normalizeUser(user);
+
   localStorage.setItem(
     sessionKey,
     JSON.stringify({
@@ -58,18 +87,15 @@ function saveSession(user, token) {
       expiresAt,
 
       user: {
-        _id: user._id,
-        id: user.id,
-        name: user.name,
-        role: user.role,
-        adminType: user.adminType,
+        _id: verifiedUser._id,
+        id: verifiedUser.id,
+        name: verifiedUser.name,
+        role: verifiedUser.role,
+        adminType: verifiedUser.adminType,
 
-        // MONGODB CUSTOM ACCOUNT AVATAR
+        // CUSTOM OR DEFAULT ACCOUNT AVATAR
 
-        avatarUrl:
-          user.role === "admin"
-            ? user.avatarUrl || ""
-            : ""
+        avatarUrl: verifiedUser.avatarUrl
       }
     })
   );
@@ -103,7 +129,7 @@ function readSession(token) {
       return null;
     }
 
-    return session.user;
+    return normalizeUser(session.user);
 
   } catch {
     return null;
@@ -164,11 +190,19 @@ export function AuthProvider({ children }) {
 
         if (!valid()) return;
 
-        // SAVE VERIFIED USER INCLUDING AVATAR
+        // APPLY DEFAULT OR CUSTOM AVATAR
 
-        saveSession(data.user, token);
+        const verifiedUser =
+          normalizeUser(data.user);
 
-        setUser(data.user);
+        // SAVE VERIFIED USER
+
+        saveSession(
+          verifiedUser,
+          token
+        );
+
+        setUser(verifiedUser);
         setOfflineSession(false);
 
       } catch (error) {
@@ -300,23 +334,26 @@ export function AuthProvider({ children }) {
 
     generation.current++;
 
+    const authenticatedUser =
+      normalizeUser(data.user);
+
     localStorage.setItem(
       tokenKey,
       data.token
     );
 
-    // SAVE USER INCLUDING CUSTOM AVATAR
+    // SAVE USER INCLUDING ACCOUNT AVATAR
 
     saveSession(
-      data.user,
+      authenticatedUser,
       data.token
     );
 
-    setUser(data.user);
+    setUser(authenticatedUser);
     setOfflineSession(false);
     setLoading(false);
 
-    return data.user;
+    return authenticatedUser;
   };
 
   // ========================================
