@@ -26,6 +26,13 @@ import {
   MessageCircle as AdminChatIcon
 } from "lucide-react";
 
+import {
+  ClipboardCheck as Phase2CheckIcon,
+  CalendarDays as Phase2CalendarIcon,
+  Printer as Phase2PrintIcon,
+  Users as Phase2RosterIcon
+} from "lucide-react";
+
 import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
 import EmergencyAlert from "./EmergencyAlert";
@@ -372,6 +379,48 @@ export default function Shell({ children, admin = false }) {
       path: "/notifications",
       icon: Bell,
       notification: true
+    });
+  }
+
+  // ========================================
+  // PHASE 2 NAVIGATION
+  // ========================================
+
+  if (user && (!isAdmin || ["main", "registration"].includes(user.adminType))) {
+    navItems.push({
+      title: "Registration Checklist",
+      path: "/registration-checklist",
+      icon: Phase2CheckIcon
+    });
+
+    navItems.push({
+      title: "Registration Pack",
+      path: "/registration-pack",
+      icon: Phase2PrintIcon
+    });
+  }
+
+  if (user) {
+    navItems.push({
+      title: "Event Schedule",
+      path: "/event-schedule",
+      icon: Phase2CalendarIcon
+    });
+  }
+
+  if (isAdmin) {
+    navItems.push({
+      title: "Staff Duty Roster",
+      path: "/admin/duty-roster",
+      icon: Phase2RosterIcon
+    });
+  }
+
+  if (isMainAdmin) {
+    navItems.push({
+      title: "Event Settings",
+      path: "/admin/event-settings",
+      icon: Settings
     });
   }
 
@@ -895,5 +944,4 @@ export default function Shell({ children, admin = false }) {
     </div>
   );
 }
-
 
