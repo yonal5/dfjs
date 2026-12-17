@@ -66,11 +66,16 @@ export function translate(value, language = "en") {
   return leading + translated + trailing;
 }
 
-export function translatedChildren(children, language) {
+export function translatedChildren(children, language, resolve = value => translate(value, language)) {
   if (Array.isArray(children)) {
-    return children.map(child => translatedChildren(child, language));
+    const full = textOnly(children);
+    if (full !== null && full.trim()) {
+      const translated = resolve(full);
+      if (translated !== full) return translated;
+    }
+    return children.map(child => translatedChildren(child, language, resolve));
   }
-  return translate(children, language);
+  return resolve(children);
 }
 
 function textOnly(children) {
@@ -87,7 +92,7 @@ function textOnly(children) {
 
 // Preserve the original option value even on older pages whose <option>
 // implicitly uses its English text as the form value.
-export function localizeProps(tag, props, language, ignored = false) {
+export function localizeProps(tag, props, language, ignored = false, resolve = value => translate(value, language)) {
   if (
     ignored ||
     language !== "si" ||
@@ -100,22 +105,22 @@ export function localizeProps(tag, props, language, ignored = false) {
 
   for (const attr of ["title", "placeholder", "aria-label", "aria-description", "alt", "label"]) {
     if (typeof props[attr] === "string") {
-      result[attr] = translate(props[attr], language);
+      result[attr] = resolve(props[attr]);
     }
   }
 
   // Do not change editable text values or literal source/code.
   if (!["textarea", "script", "style", "code", "pre", "kbd", "samp", "input"].includes(tag)) {
+    const localized = translatedChildren(props.children, language, resolve);
     if (tag === "option" && props.value == null) {
       const original = textOnly(props.children);
       if (original === null) return props;
       // HTML uses condensed ASCII whitespace for implicit option values.
-      const localized = translatedChildren(props.children, language);
       if (textOnly(localized) !== original) {
         result.value = original.replace(/[\t\n\f\r ]+/g, " ").trim();
       }
     }
-    result.children = translatedChildren(props.children, language);
+    result.children = localized;
   }
 
   return result;

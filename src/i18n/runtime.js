@@ -3,11 +3,13 @@ import React, {
   createContext,
   createElement,
   forwardRef,
-  useContext
+  useContext,
+  useEffect
 } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useLanguage } from "./language.js";
-import { localizeProps } from "./translate.js";
+import { localizeProps, translate } from "./translate.js";
+import { eligible } from "./online.js";
 
 const IgnoreContext = createContext(false);
 const cached = new Map();
@@ -32,13 +34,26 @@ export function localizedType(type) {
 
   if (!cached.has(type)) {
     const wrapped = forwardRef(function LocalizedElement(props, ref) {
-      const { language } = useLanguage();
+      const { language, online, store } = useLanguage();
       const parentIgnores = useContext(IgnoreContext);
       const ignores = parentIgnores ||
         props.translate === "no" ||
         props["data-i18n-ignore"] != null ||
         ["code", "pre", "kbd", "samp"].includes(type);
-      const next = localizeProps(type, props, language, ignores);
+      const needed = new Set();
+      const resolve = value => {
+        const local = translate(value, language);
+        if (local !== value || language !== "si" || !online || !eligible(value)) return local;
+        const plain = value.trim();
+        const known = store?.get(plain);
+        if (known !== undefined) return value.match(/^\s*/)[0] + known + value.match(/\s*$/)[0];
+        needed.add(plain);
+        return value;
+      };
+      const next = localizeProps(type, props, language, ignores, resolve);
+      useEffect(() => {
+        if (online && language === "si" && !ignores && needed.size) store?.enqueue(needed);
+      });
       const actualProps = type === Fragment
         ? { children: next.children }
         : { ...next, ...(ref == null ? {} : { ref }) };
