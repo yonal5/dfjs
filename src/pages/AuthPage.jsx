@@ -7,19 +7,35 @@ import Shell from "../components/Shell";
 export default function AuthPage({ mode }) {
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const isRegister = mode === "register";
   const [form, setForm] = useState({ schoolName: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async event => {
     event.preventDefault();
-    setBusy(true);
+    if (busy) return;
     setError("");
+
+    if (isRegister && new TextEncoder().encode(form.password).length > 72) {
+      setError("Password must not exceed 72 bytes.");
+      return;
+    }
+
+    setBusy(true);
     try {
-      const user = mode === "register" ? await register(form.schoolName, form.email, form.password) : await login(form.email, form.password);
-      navigate(user.role === "admin" ? "/admin" : "/portal");
+      const user = isRegister
+        ? await register(form.schoolName.trim(), form.email.trim(), form.password)
+        : await login(form.email.trim(), form.password);
+      const adminRoutes = {
+        main: "/admin",
+        registration: "/admin/registration",
+        event: "/admin/events",
+        checkpoint: "/admin/checkpoints"
+      };
+      navigate(user.role === "admin" ? (adminRoutes[user.adminType] || "/admin/access") : "/portal", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong.");
+      setError(err.response?.data?.message || (err.response ? "Something went wrong. Please try again." : "Unable to connect. Check your internet connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -45,27 +61,27 @@ export default function AuthPage({ mode }) {
           <span className="text-[10px] font-bold tracking-[2.5px] text-scout-golden">{mode === "register" ? "SCHOOL REGISTRATION" : "MEMBER ACCESS"}</span>
           <h2 className="mb-2 mt-3 font-serif text-[34px] font-medium">{mode === "register" ? "Register your school" : "Sign in"}</h2>
 
-          <form className="grid gap-4" onSubmit={submit}>
+          <form className="grid gap-4" onSubmit={submit} aria-busy={busy}>
             {mode === "register" && (
-              <label className="grid gap-2 text-[11px] font-semibold text-scout-brown">
+              <label htmlFor="schoolName" className="grid gap-2 text-[11px] font-semibold text-scout-brown">
                 School name
-                <input className={inputClass} required value={form.schoolName} onChange={e => setForm({ ...form, schoolName: e.target.value })} placeholder="School name" />
+                <input id="schoolName" name="schoolName" autoComplete="organization" maxLength={100} className={inputClass} required value={form.schoolName} onChange={e => setForm({ ...form, schoolName: e.target.value })} placeholder="School name" />
               </label>
             )}
 
-            <label className="grid gap-2 text-[11px] font-semibold text-scout-brown">
+            <label htmlFor="email" className="grid gap-2 text-[11px] font-semibold text-scout-brown">
               Email address
-              <input className={inputClass} type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="school@example.com" />
+              <input id="email" name="email" autoComplete="email" maxLength={254} className={inputClass} type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="school@example.com" />
             </label>
 
-            <label className="grid gap-2 text-[11px] font-semibold text-scout-brown">
+            <label htmlFor="password" className="grid gap-2 text-[11px] font-semibold text-scout-brown">
               Password
-              <input className={inputClass} type="password" minLength="8" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" />
+              <input id="password" name="password" autoComplete={isRegister ? "new-password" : "current-password"} className={inputClass} type="password" minLength={isRegister ? 8 : undefined} required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder={isRegister ? "At least 8 characters" : "Enter password"} />
             </label>
 
-            {error && <div className="my-3 bg-[#f7e5e1] px-3 py-2.5 text-xs text-[#963f36]">{error}</div>}
+            {error && <div role="alert" className="my-3 bg-[#f7e5e1] px-3 py-2.5 text-xs text-[#963f36]">{error}</div>}
 
-            <button className="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-scout-accent px-5 py-4 text-sm font-semibold text-scout-secondary disabled:opacity-60" disabled={busy}>
+            <button type="submit" className="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-scout-accent px-5 py-4 text-sm font-semibold text-scout-secondary disabled:opacity-60" disabled={busy}>
               {busy ? "Please wait..." : mode === "register" ? "Register school" : "Sign in"}<ArrowRight size={16} />
             </button>
           </form>
@@ -79,3 +95,4 @@ export default function AuthPage({ mode }) {
     </Shell>
   );
 }
+
