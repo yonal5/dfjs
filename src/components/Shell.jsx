@@ -37,6 +37,7 @@ import { useAuth } from "../auth";
 import SchoolLogo from "./SchoolLogo";
 import EmergencyAlert from "./EmergencyAlert";
 import api from "../api";
+import LanguageButton from "../i18n/LanguageButton";
 
 // ========================================
 // DEPARTMENT CONFIGURATION
@@ -546,12 +547,17 @@ export default function Shell({ children, admin = false }) {
 
       <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-scout-primary shadow-sm">
 
-        <div className="mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-4 px-4 sm:px-6 2xl:px-8">
+        <div className="relative mx-auto flex min-h-[76px] w-full max-w-[1920px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 2xl:px-8">
 
           {/* SCHOOL LOGO */}
 
           <div className="min-w-0 shrink">
             <SchoolLogo />
+          </div>
+
+          {/* LANGUAGE SWITCH */}
+          <div className="ml-auto shrink-0 2xl:absolute 2xl:left-1/2 2xl:ml-0 2xl:-translate-x-1/2">
+            <LanguageButton />
           </div>
 
           {/* DESKTOP ACCOUNT SECTION */}
@@ -579,7 +585,7 @@ export default function Shell({ children, admin = false }) {
 
                   <div className="max-w-[150px] text-left">
 
-                    <p className="truncate text-xs font-bold text-white">
+                    <p translate="no" className="truncate text-xs font-bold text-white">
                       {user.name}
                     </p>
 
@@ -615,7 +621,7 @@ export default function Shell({ children, admin = false }) {
 
                       <div className="border-b border-scout-border/50 bg-scout-surface p-4">
 
-                        <p className="truncate text-sm font-bold text-scout-primary">
+                        <p translate="no" className="truncate text-sm font-bold text-scout-primary">
                           {user.name}
                         </p>
 
@@ -826,7 +832,7 @@ export default function Shell({ children, admin = false }) {
 
             <div className="min-w-0">
 
-              <p className="truncate text-sm font-bold text-white">
+              <p translate="no" className="truncate text-sm font-bold text-white">
                 {user.name}
               </p>
 
