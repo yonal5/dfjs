@@ -1,0 +1,20 @@
+/* Local system fonts only: no third-party translation or font service. */
+html[lang="si"] body,
+html[lang="si"] .font-serif,
+html[lang="si"] .font-sans {
+  font-family: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", system-ui, sans-serif;
+}
+html[lang="si"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+html[lang="si"] h1,
+html[lang="si"] h2,
+html[lang="si"] h3 {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+html[lang="si"] label,
+html[lang="si"] button,
+html[lang="si"] small {
+  line-height: 1.5;
+}
