@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "./App.jsx";
+import { LanguageProvider } from "./i18n/language.js";
 import "./styles.css";
+import "./i18n/sinhala.css";
 
 // ========================================
 // REGISTER SERVICE WORKER
@@ -47,7 +49,9 @@ createRoot(
 ).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </BrowserRouter>
   </React.StrictMode>
 );
