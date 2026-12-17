@@ -36,7 +36,7 @@ export default function HomePage() {
 
             {/* MAIN TITLE */}
 
-            <h1 className="my-7 font-serif text-[clamp(32px,4vw,58px)] font-bold leading-[1.15] text-scout-surface">
+            <h1 className="my-7 font-serif text-[clamp(32px,4vw,50px)] font-bold leading-[1.15] text-scout-surface">
 
               G.L.GALAPPATHTHI MEMORIAL CHALLENGE TROPHY
 
